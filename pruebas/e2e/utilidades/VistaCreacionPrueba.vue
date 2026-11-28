@@ -14,6 +14,7 @@ import { esIdentificadorRecurso } from '@/compartido/contratos/recursos.contrato
 import { crearServicioRecurso } from '@/servicios/recursos'
 import { clienteApi } from '@/servicios/api/cliente'
 import { crearErrorApiSimulado, crearSolicitudSimulada } from '../../utilidades/solicitudSimulada'
+import { guardarRegistroPrueba } from './estadoRecursoPrueba'
 
 const ruta = useRoute()
 const router = useRouter()
@@ -58,6 +59,16 @@ clienteApi.defaults.adapter = async (config) => {
     new Promise((resolver) => setTimeout(resolver, 350)),
   ])
   if (procesada.status === 'rejected') throw procesada.reason
+  if (config.method?.toLowerCase() === 'post') {
+    const datos = JSON.parse(config.data)
+    guardarRegistroPrueba(0, {
+      nombre: datos.nombre,
+      cantidad: datos.cantidad,
+      activo: false,
+      importe: '9007199254740993.23',
+      fecha: '2024-02-29',
+    })
+  }
   return procesada.value
 }
 
@@ -76,16 +87,20 @@ async function despuesDeGuardar(respuesta) {
   // Los cambios hechos después de enviar el POST permanecen como un borrador pendiente.
   if (formulario.modificado.value) return
 
-  switch (ruta.params.despues) {
+  switch (ruta.params.despues ?? ruta.query.despues) {
     case 'listado':
-      return navegar({ name: 'listado' })
+      return navegar({ name: ruta.name === 'crear-registro' ? 'registros' : 'listado' })
     case 'detalle': {
       const id = respuesta.datos?.id
       if (!esIdentificadorRecurso(id)) {
         avisoPosterior.value = 'formulario.detalleCreacionSinIdentificador'
         return
       }
-      return navegar({ name: ruta.query.bloquear === 'si' ? 'detalle-bloqueado' : 'detalle', params: { id } })
+      return navegar({
+        name: ruta.query.bloquear === 'si' ? 'detalle-bloqueado'
+          : ruta.name === 'crear-registro' ? 'detalle-registro' : 'detalle',
+        params: { id },
+      })
     }
     case 'nuevo':
       recurso.iniciarCreacion()

@@ -174,7 +174,7 @@ test('protege el borrador al cambiar de ID, permite restablecer y comparte la gu
   await expect(consultas(page)).toHaveText('0,ABC-01')
 
   await nombre(page).fill('Borrador antes de salir')
-  await page.getByRole('button', { name: 'Cancelar', exact: true }).click()
+  await page.locator('.barra-acciones__grupo--secundario').getByRole('button', { name: 'Cancelar', exact: true }).click()
   await descarte.getByRole('button', { name: 'Descartar' }).click()
   await expect(page).toHaveURL(/#\/listado$/)
 })

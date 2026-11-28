@@ -16,7 +16,11 @@ const listado = defineComponent({
     h('h1', 'Listado de prueba'),
     h(RouterLink, { to: { name: 'crear' } }, () => 'Abrir creación'),
     h(RouterLink, { to: { name: 'editar', params: { id: 0 } } }, () => 'Editar registro 0'),
+    h(RouterLink, { to: { name: 'detalle', params: { id: 0 } } }, () => 'Ver detalle registro 0'),
   ]),
+})
+const bloqueado = defineComponent({
+  setup: () => () => h('h1', 'Detalle bloqueado'),
 })
 const detalle = defineComponent({
   props: { id: String },
@@ -27,10 +31,15 @@ const router = createRouter({
   routes: [
     { path: '/', redirect: { name: 'listado' } },
     { path: '/listado', name: 'listado', component: listado },
+    { path: '/registros', name: 'registros', component: () => import('./VistaListadoPrueba.vue') },
+    { path: '/registros/nuevo', name: 'crear-registro', component: () => import('./VistaCreacionPrueba.vue') },
+    { path: '/registros/:id/editar', name: 'editar-registro', component: () => import('./VistaEdicionPrueba.vue') },
+    { path: '/registros/:id', name: 'detalle-registro', component: () => import('./VistaDetallePrueba.vue') },
     { path: '/crear/:despues?', name: 'crear', component: () => import('./VistaCreacionPrueba.vue') },
     { path: '/editar/:id?', name: 'editar', component: () => import('./VistaEdicionPrueba.vue') },
     { path: '/detalle/:id', name: 'detalle', component: detalle, props: true },
-    { path: '/bloqueado/:id', name: 'detalle-bloqueado', component: detalle, beforeEnter: () => false },
+    { path: '/detalle-prueba/:id?', name: 'detalle-prueba', component: () => import('./VistaDetallePrueba.vue') },
+    { path: '/bloqueado/:id', name: 'detalle-bloqueado', component: bloqueado, beforeEnter: () => false },
   ],
 })
 const raiz = defineComponent({

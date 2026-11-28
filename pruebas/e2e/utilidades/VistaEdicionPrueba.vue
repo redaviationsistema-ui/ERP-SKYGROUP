@@ -14,6 +14,7 @@ import { crearServicioRecurso } from '@/servicios/recursos'
 import { clienteApi } from '@/servicios/api/cliente'
 import { crearErrorApiSimulado, crearSolicitudSimulada } from '../../utilidades/solicitudSimulada'
 import { configuracion, esquema } from './formularioRegistroPrueba'
+import { obtenerRegistroPrueba, guardarRegistroPrueba } from './estadoRecursoPrueba'
 
 const ruta = useRoute()
 const router = useRouter()
@@ -83,7 +84,8 @@ const respuestasEscritura = {
 clienteApi.defaults.adapter = async (config) => {
   const id = decodeURIComponent(config.url.split('/').at(-1))
   const consulta = config.method === 'get'
-  const registro = {
+  const almacenado = obtenerRegistroPrueba(id)
+  const registro = almacenado ?? {
     id, nombre: `Registro ${id}`, cantidad: 0, activo: false,
     importe: '9007199254740993.23', fecha: id === 'vacio' ? null : '2024-02-29', interno: 'Solo servidor',
   }
@@ -96,6 +98,16 @@ clienteApi.defaults.adapter = async (config) => {
   } else {
     const datos = JSON.parse(config.data)
     escrituras.value = [...escrituras.value, { metodo: config.method.toUpperCase(), id, datos }]
+    if (!Object.hasOwn(respuestasEscritura, ruta.query.escritura)
+      || ruta.query.escritura === 'sinContenido') {
+      const normalizados = {
+        nombre: datos.nombre ?? registro.nombre,
+        cantidad: Object.hasOwn(datos, 'cantidad') ? datos.cantidad : registro.cantidad,
+        activo: Object.hasOwn(datos, 'activo') ? datos.activo : registro.activo,
+        importe: Object.hasOwn(datos, 'importe') ? datos.importe : registro.importe,
+      }
+      guardarRegistroPrueba(id, normalizados)
+    }
     const fallo = ruta.query.escritura
     respuesta = Object.hasOwn(respuestasEscritura, fallo) ? respuestasEscritura[fallo] : { cuerpo: { ...registro, ...datos } }
   }
@@ -124,7 +136,7 @@ function cargar(id = ruta.params.id) {
 }
 
 watch(() => ruta.params.id, (id) => {
-  if (ruta.name === 'editar') cargar(id)
+  if (['editar', 'editar-registro'].includes(ruta.name)) cargar(id)
 }, { immediate: true })
 
 async function guardar() {
@@ -138,9 +150,11 @@ async function guardar() {
   if (ruta.query.notificar === 'si') notificaciones.notificarExito({ mensaje: t('mensajes.registroActualizado') })
   if (formulario.modificado.value) return
 
-  const destino = ruta.query.despues === 'listado' ? { name: 'listado' }
+  const destino = ruta.query.despues === 'listado'
+    ? { name: ruta.name === 'editar-registro' ? 'registros' : 'listado' }
     : ruta.query.despues === 'detalle' ? {
-      name: ruta.query.bloquear === 'si' ? 'detalle-bloqueado' : 'detalle',
+      name: ruta.query.bloquear === 'si' ? 'detalle-bloqueado'
+        : ruta.name === 'editar-registro' ? 'detalle-registro' : 'detalle',
       params: { id: recurso.identificador.value },
     } : null
   if (!destino) return
@@ -165,7 +179,9 @@ function restablecer() {
     :referencia="errorCarga ? undefined : ruta.params.id" :configuracion="configuracion" :recurso="recurso"
     :proteccion="proteccion" :acciones="acciones" :error-carga="errorCarga" :guardado-confirmado="Boolean(resultado)"
     :permitir-reintentar-carga="!errorCarga" permitir-recargar-conflicto
-    @guardar="guardar" @restablecer="restablecer" @salir="router.push({ name: 'listado' })" @reintentar-carga="cargar()"
+    @guardar="guardar" @restablecer="restablecer"
+    @salir="router.push({ name: ruta.name === 'editar-registro' ? 'registros' : 'listado' })"
+    @reintentar-carga="cargar()"
   >
     <template #navegacion>
       <RouterLink :to="{ name: 'editar', params: { id: 'ABC-01' }, query: ruta.query }">Editar ABC-01</RouterLink>

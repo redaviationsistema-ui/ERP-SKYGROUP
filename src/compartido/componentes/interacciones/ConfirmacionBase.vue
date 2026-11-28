@@ -59,6 +59,7 @@ async function confirmar() {
     @solicitar-cierre="cancelar"
   >
     <p v-if="mensaje" class="confirmacion-base__mensaje">{{ mensaje }}</p>
+    <slot />
     <template #acciones>
       <BotonBase
         :etiqueta="etiquetaCancelar || t('acciones.cancelar')"
