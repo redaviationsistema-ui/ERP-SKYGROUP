@@ -1,0 +1,58 @@
+{
+  "name": "frontend_erp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "verificar:idiomas": "node scripts/verificar-idiomas.js"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.82.0",
+    "@primeuix/themes": "^3.1.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tiptap/starter-kit": "^3.35.1",
+    "@tiptap/vue-3": "^3.35.1",
+    "@vueuse/core": "^15.1.0",
+    "axios": "^1.21.1",
+    "chart.js": "^4.6.2",
+    "pdfjs-dist": "^6.5.438",
+    "pinia": "^3.0.4",
+    "primevue": "^5.0.6",
+    "sortablejs": "^1.15.7",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.42",
+    "vue-i18n": "^11.4.24",
+    "vue-router": "^4.6.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/sortablejs": "^1.15.9",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-oxlint": "~1.82.0",
+    "eslint-plugin-vue": "~10.11.0",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "npm-run-all2": "^9.0.3",
+    "oxlint": "~1.82.0",
+    "playwright": "^1.65.1",
+    "prettier": "^3.10.1",
+    "vite": "^8.2.2",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vitest": "^5.1.2",
+    "vue-eslint-parser": "^10.4.1"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}

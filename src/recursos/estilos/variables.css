@@ -1,0 +1,70 @@
+:root {
+  /* Colores empresariales */
+  --erp-color-primario: #1e3a5f;
+  --erp-color-primario-hover: #172c46;
+  --erp-color-navegacion: #172c46;
+  --erp-color-secundario: #64748b;
+
+  /* Superficies */
+  --erp-color-fondo: #f1f5f9;
+  --erp-color-superficie: #ffffff;
+  --erp-color-superficie-secundaria: #f8fafc;
+
+  /* Textos */
+  --erp-color-texto: #1e293b;
+  --erp-color-texto-secundario: #475569;
+  --erp-color-texto-inverso: #ffffff;
+  --erp-color-texto-sobre-primario: #ffffff;
+  --erp-color-texto-sobre-navegacion: #ffffff;
+
+  /* Bordes */
+  --erp-color-borde: #e2e8f0;
+  --erp-color-borde-activo: #1e3a5f;
+  --erp-color-borde-control: #64748b;
+
+  /* Estados */
+  --erp-color-correcto: #15803d;
+  --erp-color-advertencia: #b45309;
+  --erp-color-error: #b91c1c;
+  --erp-color-informacion: #0369a1;
+
+  /* Tipografía */
+  --erp-fuente-principal: Inter, Arial, sans-serif;
+  --erp-texto-xs: 0.75rem;
+  --erp-texto-sm: 0.8125rem;
+  --erp-texto-base: 0.875rem;
+  --erp-texto-md: 1rem;
+  --erp-texto-lg: 1.125rem;
+  --erp-texto-xl: 1.25rem;
+  --erp-texto-2xl: 1.5rem;
+
+  /* Espaciado */
+  --erp-espacio-1: 4px;
+  --erp-espacio-2: 8px;
+  --erp-espacio-3: 12px;
+  --erp-espacio-4: 16px;
+  --erp-espacio-5: 20px;
+  --erp-espacio-6: 24px;
+  --erp-espacio-8: 32px;
+
+  /* Bordes y radios */
+  --erp-radio-sm: 4px;
+  --erp-radio-md: 6px;
+  --erp-radio-lg: 8px;
+  --erp-borde-grosor: 1px;
+
+  /* Sombras */
+  --erp-sombra-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --erp-sombra-md: 0 4px 12px rgb(0 0 0 / 0.08);
+  --erp-sombra-lg: 0 10px 24px rgb(0 0 0 / 0.12);
+
+  /* Dimensiones iniciales */
+  --erp-altura-barra-superior: 52px;
+  --erp-ancho-menu-lateral: 240px;
+  --erp-ancho-menu-colapsado: 64px;
+
+  /* Transiciones */
+  --erp-transicion-rapida: 120ms;
+  --erp-transicion-normal: 180ms;
+  --erp-transicion-lenta: 250ms;
+}

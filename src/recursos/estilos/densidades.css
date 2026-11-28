@@ -1,0 +1,42 @@
+:root,
+:root.densidad-compacta {
+  --erp-altura-campo: 32px;
+  --erp-altura-boton: 32px;
+  --erp-altura-fila: 36px;
+  --erp-altura-elemento-menu: 36px;
+
+  --erp-celda-padding-vertical: 6px;
+  --erp-celda-padding-horizontal: 10px;
+
+  --erp-separacion-elementos: 8px;
+  --erp-padding-contenedor: 12px;
+  --erp-padding-formulario: 12px;
+}
+
+:root.densidad-normal {
+  --erp-altura-campo: 40px;
+  --erp-altura-boton: 40px;
+  --erp-altura-fila: 44px;
+  --erp-altura-elemento-menu: 44px;
+
+  --erp-celda-padding-vertical: 10px;
+  --erp-celda-padding-horizontal: 14px;
+
+  --erp-separacion-elementos: 12px;
+  --erp-padding-contenedor: 16px;
+  --erp-padding-formulario: 16px;
+}
+
+:root.densidad-amplia {
+  --erp-altura-campo: 48px;
+  --erp-altura-boton: 48px;
+  --erp-altura-fila: 56px;
+  --erp-altura-elemento-menu: 52px;
+
+  --erp-celda-padding-vertical: 14px;
+  --erp-celda-padding-horizontal: 18px;
+
+  --erp-separacion-elementos: 16px;
+  --erp-padding-contenedor: 24px;
+  --erp-padding-formulario: 24px;
+}

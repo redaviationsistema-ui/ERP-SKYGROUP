@@ -1,0 +1,5 @@
+{
+  "compilerOptions": {"target":"ESNext","module":"ESNext","moduleResolution":"Bundler","allowJs":true,"checkJs":false,"paths":{"@/*":["./src/*"]}},
+  "include":["src/**/*.js","src/**/*.vue","vite.config.js"],
+  "exclude":["node_modules","dist","coverage"]
+}

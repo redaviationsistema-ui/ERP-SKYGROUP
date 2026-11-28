@@ -1,0 +1,30 @@
+:root,
+:root.tema-claro {
+  color-scheme: light;
+}
+
+:root.tema-oscuro {
+  color-scheme: dark;
+
+  --erp-color-fondo: #0f172a;
+  --erp-color-superficie: #1e293b;
+  --erp-color-superficie-secundaria: #334155;
+
+  --erp-color-texto: #f1f5f9;
+  --erp-color-texto-secundario: #cbd5e1;
+  --erp-color-texto-sobre-primario: #0f172a;
+  --erp-color-texto-sobre-navegacion: #f8fafc;
+
+  --erp-color-borde: #334155;
+  --erp-color-borde-activo: #60a5fa;
+  --erp-color-borde-control: #94a3b8;
+
+  --erp-color-navegacion: #020617;
+  --erp-color-primario: #60a5fa;
+  --erp-color-primario-hover: #93c5fd;
+
+  --erp-color-correcto: #4ade80;
+  --erp-color-advertencia: #fbbf24;
+  --erp-color-error: #f87171;
+  --erp-color-informacion: #38bdf8;
+}
