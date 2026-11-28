@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-MX">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas de retroalimentación</title>
+  <div id="app"></div>
+  <script type="module">
+    import { createApp, h, ref } from 'vue'
+    import { createMemoryHistory, createRouter } from 'vue-router'
+    import App from '/src/App.vue'
+    import { registrarPrimeVue } from '/src/aplicacion/complementos/primevue.js'
+    import { internacionalizacion } from '/src/idiomas/index.js'
+    import CargandoBase from '/src/compartido/componentes/estados/CargandoBase.vue'
+    import EsqueletoBase from '/src/compartido/componentes/estados/EsqueletoBase.vue'
+    import AlertaBase from '/src/compartido/componentes/notificaciones/AlertaBase.vue'
+    import ProgresoBase from '/src/compartido/componentes/estados/ProgresoBase.vue'
+    import { useNotificaciones } from '/src/compartido/composables/useNotificaciones.js'
+    import '/src/recursos/estilos/principal.css'
+    import SolicitudIntegrada from './SolicitudIntegrada.vue'
+
+    const escenario = {
+      setup() {
+        const carga = ref(true)
+        const alerta = ref(true)
+        const { notificarExito, notificarErrorApi } = useNotificaciones()
+        return () => [
+          h('button', { onClick: () => { carga.value = false } }, 'Finalizar carga'),
+          h('button', { onClick: () => {
+            notificarExito({ persistente: true, mensaje: 'A'.repeat(120) })
+            notificarExito({ persistente: true, mensaje: 'A'.repeat(120) })
+          } }, 'Mostrar éxito'),
+          h('button', { onClick: () => notificarErrorApi({ response: { status: 503 } }, { duracion: 300 }) }, 'Mostrar error'),
+          h(CargandoBase, { visible: carga.value, bloquearContenido: true, mensaje: 'Cargando ficha' }, {
+            default: () => h('button', 'Acción bloqueable'),
+          }),
+          h(EsqueletoBase, { tipo: 'formulario' }),
+          h(AlertaBase, { mensaje: 'Aviso persistente', cerrable: true, visible: alerta.value, 'onUpdate:visible': (valor) => { alerta.value = valor } }),
+          h(ProgresoBase, { mensaje: 'Importación', indeterminado: true }),
+          h(SolicitudIntegrada),
+        ]
+      },
+    }
+    const enrutador = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: escenario }] })
+    const aplicacion = createApp(App)
+    aplicacion.use(internacionalizacion)
+    registrarPrimeVue(aplicacion)
+    aplicacion.use(enrutador)
+    await enrutador.isReady()
+    aplicacion.mount('#app')
+  </script>
+</html>

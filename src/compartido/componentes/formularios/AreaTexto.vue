@@ -17,7 +17,7 @@ const propiedadesCampo = computed(() => extraerPropiedadesCampo(propiedades))
         :auto-resize="autoRedimensionar" :required="campo.required" :disabled="campo.disabled" :readonly="campo.readonly" :invalid="campo.invalid"
         :aria-invalid="campo.invalid ? 'true' : undefined" :aria-describedby="campo.describedBy" :aria-labelledby="campo.etiquetaId" @update:model-value="emitir('update:modelValue', $event ?? '')"
         @blur="emitir('blur', $event)" @focus="emitir('focus', $event)" />
-      <span v-if="contador" class="area-texto__contador" aria-live="polite">{{ modelValue.length }}<template v-if="longitudMaxima"> / {{ longitudMaxima }}</template></span>
+      <span v-if="contador" class="area-texto__contador" aria-live="polite">{{ modelValue?.length ?? 0 }}<template v-if="longitudMaxima"> / {{ longitudMaxima }}</template></span>
     </div>
   </CampoBase>
 </template>

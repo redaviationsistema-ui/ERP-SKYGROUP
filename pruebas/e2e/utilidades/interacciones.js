@@ -13,14 +13,46 @@ export async function cambiarIdioma(pagina, idioma, etiquetaActual) {
   return selector
 }
 
-/** Cambia el tema desde el control visible de preferencias. */
-export async function cambiarTema(pagina, tema, etiquetaActual) {
-  await pagina.getByRole('combobox', { name: etiquetaActual, exact: true }).selectOption(tema)
+export const selectorTema = (pagina) => pagina.getByRole('combobox', { name: /^(Tema|Theme)$/ })
+export const selectorDensidad = (pagina) => pagina.getByRole('combobox', { name: /^(Densidad visual|Display density)$/ })
+export const panelPreferencias = (pagina) => pagina.getByRole('dialog', { name: /^(Preferencias|Preferences)$/ })
+export const accesoPreferencias = (pagina) => pagina.getByRole('button', { name: /^(Preferencias|Preferences)$/ })
+
+export async function abrirPreferencias(pagina) {
+  const panel = panelPreferencias(pagina)
+  if (!await panel.isVisible()) await accesoPreferencias(pagina).click()
+  await expect(panel).toBeVisible()
+  return panel
 }
 
-/** Cambia la densidad desde el control visible de preferencias. */
-export async function cambiarDensidad(pagina, densidad, etiquetaActual) {
-  await pagina.getByRole('combobox', { name: etiquetaActual, exact: true }).selectOption(densidad)
+export async function cerrarPreferencias(pagina) {
+  const panel = panelPreferencias(pagina)
+  await panel.getByRole('button', { name: /^(Cerrar|Close)$/ }).click()
+  await expect(panel).toBeHidden()
+}
+
+export async function cambiarTema(pagina, tema) {
+  await selectorTema(pagina).selectOption(tema)
+}
+
+export async function cambiarDensidad(pagina, densidad) {
+  const estabaAbierto = await panelPreferencias(pagina).isVisible()
+  await abrirPreferencias(pagina)
+  await selectorDensidad(pagina).selectOption(densidad)
+  if (!estabaAbierto) await cerrarPreferencias(pagina)
+}
+
+export async function comprobarDensidad(pagina, densidad) {
+  const estabaAbierto = await panelPreferencias(pagina).isVisible()
+  await abrirPreferencias(pagina)
+  await expect(selectorDensidad(pagina)).toHaveValue(densidad)
+  if (!estabaAbierto) await cerrarPreferencias(pagina)
+}
+
+export async function restablecerPreferencias(pagina) {
+  const panel = await abrirPreferencias(pagina)
+  await panel.getByRole('button', { name: /^(Restablecer preferencias|Reset preferences)$/ }).click()
+  await cerrarPreferencias(pagina)
 }
 
 /** Comprueba el título localizado del documento. */

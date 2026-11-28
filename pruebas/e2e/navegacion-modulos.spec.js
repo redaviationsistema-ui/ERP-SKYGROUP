@@ -23,7 +23,7 @@ test('navega entre inicio y módulos conservando el enlace activo', async ({ pag
 test('permite acceso directo a una ruta registrada y actualiza el título', async ({ page }) => {
   await navegarVista(page, '/ventas')
   await expect(page.getByRole('heading', { name: 'Ventas' })).toBeVisible()
-  await comprobarTitulo(page, 'Ventas | ERP Empresarial')
+  await comprobarTitulo(page, 'Ventas | ERP')
   await expect(page.locator('html')).toHaveClass(/tema-claro/)
   await expect(page.locator('.estado-base')).toContainText('Pendiente')
   await expect(page.locator('.panel-modulo-pendiente')).toContainText('Las funcionalidades de este módulo se implementarán en una misión posterior.')
@@ -45,8 +45,8 @@ test('cambia el idioma, conserva la navegación y actualiza el título del módu
 
 test('conserva tema y densidad al navegar a un módulo', async ({ page }) => {
   await navegarVista(page, '/')
-  await cambiarTema(page, 'oscuro', 'Tema guardado')
-  await cambiarDensidad(page, 'compacta', 'Densidad guardada')
+  await cambiarTema(page, 'oscuro')
+  await cambiarDensidad(page, 'compacta')
   await navegarModulo(page, 'Ventas')
 
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
@@ -58,8 +58,8 @@ test('conserva tema y densidad al navegar a un módulo', async ({ page }) => {
 test('la ruta inexistente mantiene la página 404 y el regreso al inicio', async ({ page }) => {
   await navegarVista(page, '/ruta-inexistente')
   await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible()
-  await comprobarTitulo(page, 'Página no encontrada | ERP Empresarial')
+  await comprobarTitulo(page, 'Página no encontrada | ERP')
   await page.getByRole('link', { name: 'Regresar al inicio' }).click()
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('heading', { name: 'ERP Empresarial' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'ERP', exact: true })).toBeVisible()
 })

@@ -1,5 +1,6 @@
 <script setup>
 import { onUnmounted } from 'vue'
+import NotificacionesBase from '@/compartido/componentes/notificaciones/NotificacionesBase.vue'
 import { RouterView } from 'vue-router'
 import { usePrimeVue } from 'primevue/config'
 import { registrarActualizadorLocalePrimeVue } from '@/aplicacion/complementos/primevue'
@@ -14,4 +15,5 @@ onUnmounted(detenerActualizadorLocale)
 
 <template>
   <RouterView />
+  <NotificacionesBase />
 </template>

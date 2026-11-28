@@ -85,3 +85,15 @@ export function normalizarErrorApi(error) {
 export function obtenerIdentificadorDesdeRespuesta(respuesta) {
   return obtenerIdentificadorSolicitud(respuesta?.headers)
 }
+
+const CLAVES_PRESENTACION = new Set([
+  ...Object.values(CLAVES_POR_ESTADO).map(([, clave]) => clave),
+  'errores.api.conexion',
+  'errores.api.inesperado',
+])
+
+export function obtenerClaveMensajeErrorApi(error) {
+  const normalizado = typeof error?.claveMensaje === 'string' ? error : normalizarErrorApi(error)
+  if (normalizado.cancelado || normalizado.claveMensaje === 'errores.api.cancelada') return null
+  return CLAVES_PRESENTACION.has(normalizado.claveMensaje) ? normalizado.claveMensaje : 'errores.api.inesperado'
+}

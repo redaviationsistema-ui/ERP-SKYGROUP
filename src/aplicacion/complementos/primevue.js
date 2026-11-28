@@ -1,4 +1,5 @@
 import PrimeVue from 'primevue/config'
+import ToastService from 'primevue/toastservice'
 import Aura from '@primeuix/themes/aura'
 import { PREFERENCIAS_PREDETERMINADAS } from '@/compartido/contratos/preferencias.contratos'
 import { obtenerLocalePrimeVue } from '@/idiomas/primevue'
@@ -26,6 +27,7 @@ export function registrarPrimeVue(aplicacion, idioma = PREFERENCIAS_PREDETERMINA
   idiomaConfigurado = idioma
   configuracionPrimeVue.locale = obtenerLocalePrimeVue(idiomaConfigurado)
   aplicacion.use(PrimeVue, configuracionPrimeVue)
+  aplicacion.use(ToastService)
 }
 
 /**

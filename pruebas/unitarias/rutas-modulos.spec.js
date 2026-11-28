@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { obtenerModulos } from '@/modulos'
-import { rutas } from '@/rutas'
+import enrutador from '@/rutas'
 import { rutasModulos } from '@/rutas/modulos'
 
 describe('rutas empresariales', () => {
@@ -33,8 +33,36 @@ describe('rutas empresariales', () => {
   it('mantiene autenticación fuera del menú, PDF transversal sin ruta y página 404 al final', () => {
     expect(rutasModulos.find(({ name }) => name === 'autenticacion')).toBeDefined()
     expect(rutasModulos.find(({ name }) => name === 'pdf')).toBeUndefined()
-    expect(rutas.at(-1).name).toBe('pagina-no-encontrada')
-    expect(rutas.at(-1).path).toContain('rutaNoEncontrada')
+    const desconocida = enrutador.resolve('/ruta-no-registrada/subruta')
+    expect(desconocida.name).toBe('pagina-no-encontrada')
+    expect(desconocida.params.rutaNoEncontrada).toEqual(['ruta-no-registrada', 'subruta'])
+    expect(enrutador.resolve('/pdf').name).toBe('pagina-no-encontrada')
+  })
+
+  it('resuelve los nombres y las URL existentes bajo layouts independientes', async () => {
+    const inicio = enrutador.resolve({ name: 'inicio' })
+    const empresarial = inicio.matched[0]
+    expect(inicio.path).toBe('/')
+    for (const modulo of rutasModulos) {
+      const porNombre = enrutador.resolve({ name: modulo.name })
+      expect(porNombre.path).toBe(modulo.path)
+      const directa = enrutador.resolve(modulo.path)
+      expect(directa.name).toBe(modulo.name)
+      expect(directa.meta).toMatchObject(modulo.meta)
+      expect(directa.matched[0] === empresarial).toBe(modulo.name !== 'autenticacion')
+    }
+    const autenticacion = enrutador.resolve({ name: 'autenticacion' }).matched[0]
+    const publico = enrutador.resolve('/ruta-no-registrada').matched[0]
+    expect(new Set([empresarial, autenticacion, publico]).size).toBe(3)
+    for (const [registro, nombre] of [
+      [empresarial, 'LayoutEmpresarial'],
+      [autenticacion, 'LayoutAutenticacion'],
+      [publico, 'LayoutPublico'],
+    ]) {
+      const cargar = registro.components.default
+      expect(typeof cargar).toBe('function')
+      expect((await cargar()).default.__name).toBe(nombre)
+    }
   })
 
   it('mantiene el componente de módulo como importación diferida', async () => {

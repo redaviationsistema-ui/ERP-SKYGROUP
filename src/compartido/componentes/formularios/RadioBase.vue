@@ -8,12 +8,17 @@ defineOptions({ inheritAttrs: false })
 const propiedades = defineProps({ ...crearPropiedadesCampo(), modelValue: { type: [String, Number, Boolean, Object], default: null }, opciones: { type: Array, default: () => [] }, campoEtiqueta: { type: String, default: 'etiqueta' }, campoValor: { type: String, default: 'valor' }, campoDeshabilitado: { type: String, default: 'deshabilitado' }, orientacion: { type: String, default: 'vertical', validator: (valor) => ['vertical', 'horizontal'].includes(valor) } })
 const emitir = defineEmits(['update:modelValue', 'change'])
 const propiedadesCampo = computed(() => extraerPropiedadesCampo(propiedades))
+
+function claveOpcion(opcion, indice) {
+  const valor = obtenerValorCampo(opcion, propiedades.campoValor)
+  return typeof valor === 'object' ? indice : `${typeof valor}:${String(valor)}`
+}
 </script>
 
 <template>
   <CampoBase v-bind="{ ...propiedadesCampo, grupo: true }" v-slot="campo">
     <div class="radio-base" :class="`radio-base--${orientacion}`" role="radiogroup" :aria-labelledby="campo.etiquetaId" :aria-describedby="campo.describedBy" :aria-required="campo.required">
-      <div v-for="(opcion, indice) in opciones" :key="String(obtenerValorCampo(opcion, campoValor))" class="radio-base__opcion">
+      <div v-for="(opcion, indice) in opciones" :key="claveOpcion(opcion, indice)" class="radio-base__opcion">
         <RadioButton v-bind="$attrs" :input-id="`${campo.id}-opcion-${indice}`" :name="campo.id" :model-value="modelValue" :value="obtenerValorCampo(opcion, campoValor)"
           :disabled="campo.disabled || Boolean(obtenerValorCampo(opcion, campoDeshabilitado))" :readonly="campo.readonly" :invalid="campo.invalid" :aria-invalid="campo.invalid ? 'true' : undefined" :aria-describedby="campo.describedBy"
           :required="campo.required && indice === 0" @update:model-value="(valor) => { emitir('update:modelValue', valor); emitir('change', valor) }" />

@@ -14,6 +14,7 @@ export function useSolicitud(operacion, opciones = {}) {
   const cargando = ref(false)
   const error = ref(null)
   const estado = ref('inactivo')
+  let liberada = false
   let secuencia = 0
   let controladorActivo = null
   let retirarSenalExternaActiva = null
@@ -31,11 +32,12 @@ export function useSolicitud(operacion, opciones = {}) {
   }
 
   async function ejecutar(...argumentos) {
+    if (liberada) return undefined
+    const senalExterna = typeof opciones.signal === 'function' ? opciones.signal(...argumentos) : opciones.signal
     cancelar()
     const identificador = ++secuencia
     const controlador = new AbortController()
     controladorActivo = controlador
-    const senalExterna = opciones.signal
     let retirarSenalExterna = null
 
     if (senalExterna) {
@@ -77,7 +79,7 @@ export function useSolicitud(operacion, opciones = {}) {
         error.value = null
         return undefined
       }
-      error.value = errorNormalizado
+      error.value = opciones.interpretarError?.(errorSolicitud, errorNormalizado) ?? errorNormalizado
       estado.value = 'error'
       if (opciones.lanzarError) throw errorSolicitud
       return undefined
@@ -91,16 +93,24 @@ export function useSolicitud(operacion, opciones = {}) {
     }
   }
 
-  function restablecer() {
+  function restablecer({ conservarDatos = false } = {}) {
     cancelar()
     secuencia += 1
-    datos.value = null
+    if (!conservarDatos) datos.value = null
     error.value = null
     cargando.value = false
     estado.value = 'inactivo'
   }
 
-  if (getCurrentScope()) onScopeDispose(cancelar)
+  function limpiarError() {
+    error.value = null
+    if (estado.value === 'error') estado.value = 'inactivo'
+  }
+
+  if (getCurrentScope()) onScopeDispose(() => {
+    liberada = true
+    cancelar()
+  })
 
   return {
     datos,
@@ -110,6 +120,7 @@ export function useSolicitud(operacion, opciones = {}) {
     ejecutar,
     cancelar,
     restablecer,
+    limpiarError,
     estadosDisponibles: ESTADOS_SOLICITUD,
     exitosa: computed(() => estado.value === 'exitoso'),
   }

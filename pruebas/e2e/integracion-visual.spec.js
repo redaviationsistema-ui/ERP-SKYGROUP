@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
+import { cambiarTema, cambiarDensidad, comprobarDensidad, selectorTema } from './utilidades/interacciones'
 
 const opciones = {
   claro: 'claro',
@@ -19,17 +20,9 @@ const combinacionesExplicitas = [
   ['oscuro', 'amplia'],
 ]
 
-function selectorTema(page, nombre = 'Tema guardado') {
-  return page.getByRole('combobox', { name: nombre, exact: true })
-}
-
-function selectorDensidad(page, nombre = 'Densidad guardada') {
-  return page.getByRole('combobox', { name: nombre, exact: true })
-}
-
 async function seleccionar(page, tema, densidad) {
-  await selectorTema(page).selectOption(tema)
-  await selectorDensidad(page).selectOption(densidad)
+  await cambiarTema(page, tema)
+  await cambiarDensidad(page, densidad)
 }
 
 async function leerEstadoVisual(page) {
@@ -74,7 +67,7 @@ for (const [tema, densidad] of combinacionesExplicitas) {
     await page.goto('/')
     await seleccionar(page, tema, densidad)
     await expect(selectorTema(page)).toHaveValue(tema)
-    await expect(selectorDensidad(page)).toHaveValue(densidad)
+    await comprobarDensidad(page, densidad)
 
     const estado = await leerEstadoVisual(page)
     const esOscuro = tema === 'oscuro'
@@ -132,13 +125,11 @@ for (const idioma of ['es-MX', 'en-US']) {
     await page.goto('/')
     const selectorIdioma = page.getByRole('combobox', { name: 'Idioma', exact: true })
     await selectorIdioma.selectOption(idioma)
-    const nombreTema = idioma === 'es-MX' ? 'Tema guardado' : 'Saved theme'
-    const nombreDensidad = idioma === 'es-MX' ? 'Densidad guardada' : 'Saved density'
-    await selectorTema(page, nombreTema).selectOption('oscuro')
-    await selectorDensidad(page, nombreDensidad).selectOption('amplia')
+    await cambiarTema(page, 'oscuro')
+    await cambiarDensidad(page, 'amplia')
 
     await expect(page.locator('html')).toHaveAttribute('lang', idioma)
-    await expect(page).toHaveTitle(idioma === 'es-MX' ? 'Inicio | ERP Empresarial' : 'Home | Enterprise ERP')
+    await expect(page).toHaveTitle(idioma === 'es-MX' ? 'Inicio | ERP' : 'Home | Enterprise ERP')
     await expect(page.getByRole('textbox', { name: idioma === 'es-MX' ? 'Campo de texto de ejemplo' : 'Sample text field' })).toBeVisible()
     await expect(page.getByRole('button', { name: idioma === 'es-MX' ? 'Botón de ejemplo' : 'Sample button' })).toBeEnabled()
     await expect(page.locator('.formatos-regionales dd').nth(5)).toContainText(idioma === 'es-MX' ? '27 nov 2026' : 'Nov 27, 2026')
@@ -241,7 +232,7 @@ test('genera capturas representativas para revisión visual automatizada', async
     const paginaMovil = await contextoMovil.newPage()
     await paginaMovil.goto('http://127.0.0.1:5174/')
     for (const tema of ['claro', 'oscuro']) {
-      await paginaMovil.getByRole('combobox', { name: 'Tema guardado', exact: true }).selectOption(tema)
+      await cambiarTema(paginaMovil, tema)
       await expect(paginaMovil.locator('html')).toHaveClass(new RegExp(`tema-${tema}`))
       await paginaMovil.screenshot({ path: `${directorio}/${tema}-compacto-movil.png`, fullPage: true })
     }

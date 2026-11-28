@@ -1,0 +1,25 @@
+export const configuracion = {
+  columnas: 3,
+  secciones: [
+    { id: 'general', claveTitulo: 'formulario.datosGenerales', claveDescripcion: 'formulario.camposObligatorios', icono: 'editar' },
+    { id: 'adicional', claveTitulo: 'formulario.informacionAdicional', columnas: 4 },
+  ],
+  campos: [
+    { id: 'nombre', ruta: 'contactos.0.nombre', tipo: 'texto', claveEtiqueta: 'formulario.nombre', valorInicial: '',
+      obligatorio: true, seccion: 'general', columnas: 2 },
+    { id: 'cantidad', ruta: 'cantidad', tipo: 'numero', claveEtiqueta: 'tabla.cantidad', valorInicial: 0, seccion: 'general' },
+    { id: 'fiscal', ruta: 'fiscal', tipo: 'casilla', claveEtiqueta: 'tabla.estado', valorInicial: false, seccion: 'general' },
+    { id: 'correo', ruta: 'contactos.0.correo', tipo: 'texto', claveEtiqueta: 'formulario.correo', seccion: 'general',
+      valorInicial: 'fiscal@example.com', visible: ({ valores }) => valores.fiscal, propiedades: { tipo: 'correo' } },
+    { id: 'referencia', ruta: 'referencia', tipo: 'personalizado', claveEtiqueta: 'tabla.referencia', valorInicial: null,
+      seccion: 'general', soloLectura: true },
+    { id: 'importe', ruta: 'importe', tipo: 'moneda', claveEtiqueta: 'tabla.importe', valorInicial: '9007199254740993.23',
+      seccion: 'adicional', propiedades: { moneda: 'USD' } },
+    { id: 'fecha', ruta: 'fecha', tipo: 'fecha', claveEtiqueta: 'tabla.fecha', valorInicial: '2024-02-29', seccion: 'adicional' },
+    { id: 'hora', ruta: 'hora', tipo: 'hora', claveEtiqueta: 'diagnostico.formatosRegionales.horaCalendario', valorInicial: '09:30', seccion: 'adicional', deshabilitado: true },
+    { id: 'pais', ruta: 'pais', tipo: 'selector', claveEtiqueta: 'formulario.pais', valorInicial: 0, seccion: 'adicional',
+      opciones: ({ valores }) => [{ etiqueta: 'México', valor: 0 }, ...(valores.fiscal ? [{ etiqueta: 'Canadá', valor: '0' }] : [])] },
+    { id: 'observaciones', ruta: 'observaciones', tipo: 'areaTexto', claveEtiqueta: 'formulario.observaciones',
+      valorInicial: null, seccion: 'adicional', columnas: 4, propiedades: { contador: true } },
+  ],
+}

@@ -45,7 +45,7 @@ describe('infraestructura reutilizable de pruebas', () => {
       },
     })
     const { wrapper } = await montarComponente(componente, { internacionalizacion })
-    expect(wrapper.text()).toBe('ERP Empresarial')
+    expect(wrapper.text()).toBe('ERP')
     internacionalizacion.global.locale.value = 'en-US'
     await nextTick()
     expect(wrapper.text()).toBe('Enterprise ERP')
@@ -89,7 +89,7 @@ describe('infraestructura reutilizable de pruebas', () => {
       enrutador,
       complementos: [complementoPrueba],
     })
-    expect(wrapper.text()).toContain('ERP Empresarial')
+    expect(wrapper.text()).toContain('ERP')
     expect(wrapper.text()).toContain('Listo')
     expect(wrapper.getComponent(RouterLink).text()).toBe('Ir')
     desmontar()

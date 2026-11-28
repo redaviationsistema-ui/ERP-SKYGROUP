@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-const tema = (page) => page.getByRole('combobox', { name: 'Tema guardado', exact: true })
-const densidad = (page) => page.getByRole('combobox', { name: 'Densidad guardada', exact: true })
+import { cambiarDensidad, comprobarDensidad, restablecerPreferencias, selectorTema as tema } from './utilidades/interacciones'
+
 const idioma = (page) => page.getByRole('combobox', { name: 'Idioma', exact: true })
 
 async function leerDimensiones(page) {
@@ -36,11 +36,11 @@ test('actualiza dimensiones reales mediante los controles de densidad', async ({
   await page.goto('/')
   await expect(page.getByTestId('diagnostico-densidades')).toBeVisible()
   const compacta = await leerDimensiones(page)
-  await densidad(page).selectOption('normal')
+  await cambiarDensidad(page, 'normal')
   const normal = await leerDimensiones(page)
-  await densidad(page).selectOption('amplia')
+  await cambiarDensidad(page, 'amplia')
   const amplia = await leerDimensiones(page)
-  await densidad(page).selectOption('compacta')
+  await cambiarDensidad(page, 'compacta')
   const restaurada = await leerDimensiones(page)
 
   expect(normal.campo).toBeGreaterThan(compacta.campo)
@@ -82,11 +82,11 @@ test('mantiene temas explícitos aunque cambie el esquema del sistema', async ({
 test('recupera tema oscuro y densidad amplia tras recargar', async ({ page }) => {
   await page.goto('/')
   await tema(page).selectOption('oscuro')
-  await densidad(page).selectOption('amplia')
+  await cambiarDensidad(page, 'amplia')
   await page.reload()
 
   await expect(tema(page)).toHaveValue('oscuro')
-  await expect(densidad(page)).toHaveValue('amplia')
+  await comprobarDensidad(page, 'amplia')
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
   await expect(page.locator('html')).toHaveClass(/densidad-amplia/)
   await expect.poll(() => leerDimensiones(page)).toMatchObject({ campo: 48, boton: 48, fila: 56 })
@@ -110,15 +110,15 @@ test('recupera automatico y continúa reaccionando al sistema tras recargar', as
 test('restablece las tres preferencias predeterminadas y las conserva al recargar', async ({ page }) => {
   await page.goto('/')
   await tema(page).selectOption('oscuro')
-  await densidad(page).selectOption('amplia')
+  await cambiarDensidad(page, 'amplia')
   await idioma(page).selectOption('en-US')
-  await page.getByRole('button', { name: 'Reset preferences' }).click()
+  await restablecerPreferencias(page)
 
-  await expect(page.locator('h1')).toHaveText('ERP Empresarial')
+  await expect(page.locator('h1')).toHaveText('ERP')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-MX')
-  await expect(page).toHaveTitle('Inicio | ERP Empresarial')
+  await expect(page).toHaveTitle('Inicio | ERP')
   await expect(tema(page)).toHaveValue('claro')
-  await expect(densidad(page)).toHaveValue('compacta')
+  await comprobarDensidad(page, 'compacta')
   await expect(page.locator('html')).toHaveClass(/tema-claro/)
   await expect(page.locator('html')).toHaveClass(/densidad-compacta/)
   await expect(page.locator('.formatos-regionales dd').first()).toContainText('1,250,000')
@@ -126,7 +126,7 @@ test('restablece las tres preferencias predeterminadas y las conserva al recarga
   await page.reload()
   await expect(idioma(page)).toHaveValue('es-MX')
   await expect(tema(page)).toHaveValue('claro')
-  await expect(densidad(page)).toHaveValue('compacta')
+  await comprobarDensidad(page, 'compacta')
   await expect(page.locator('html')).toHaveClass(/tema-claro/)
   await expect(page.locator('html')).toHaveClass(/densidad-compacta/)
 })
@@ -134,7 +134,7 @@ test('restablece las tres preferencias predeterminadas y las conserva al recarga
 test('conserva preferencias visuales, idioma, formatos y navegación integrados', async ({ page }) => {
   await page.goto('/')
   await tema(page).selectOption('oscuro')
-  await densidad(page).selectOption('amplia')
+  await cambiarDensidad(page, 'amplia')
   await idioma(page).selectOption('en-US')
 
   await expect(page).toHaveTitle('Home | Enterprise ERP')

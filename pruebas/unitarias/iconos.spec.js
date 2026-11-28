@@ -27,6 +27,12 @@ describe('catálogo semántico de iconos', () => {
     }
   })
 
+  it('resuelve un icono diferente para cada modo de tema', () => {
+    const iconos = ['claro', 'oscuro', 'automatico'].map((tema) => obtenerIcono(`temas.${tema}`))
+    expect(new Set(iconos).size).toBe(3)
+    expect(iconos).not.toContain(CATALOGO_ICONOS.estados.desconocido)
+  })
+
   it('devuelve un icono de respaldo para nombres desconocidos o inválidos', () => {
     const respaldo = CATALOGO_ICONOS.estados.desconocido
     expect(obtenerIcono('noExiste')).toBe(respaldo)

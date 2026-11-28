@@ -1,17 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { cambiarTema, cambiarDensidad } from './utilidades/interacciones'
 
 const selectorIdioma = (page, idioma) => page.getByRole('combobox', {
   name: idioma === 'es-MX' ? 'Idioma' : 'Language',
-  exact: true,
-})
-
-const selectorTema = (page, idioma = 'es-MX') => page.getByRole('combobox', {
-  name: idioma === 'es-MX' ? 'Tema guardado' : 'Saved theme',
-  exact: true,
-})
-
-const selectorDensidad = (page, idioma = 'es-MX') => page.getByRole('combobox', {
-  name: idioma === 'es-MX' ? 'Densidad guardada' : 'Saved density',
   exact: true,
 })
 
@@ -28,7 +19,7 @@ async function abrirDatePicker(page, idioma) {
 test('inicializa PrimeVue en español con etiquetas internas y calendario regional', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-MX')
-  await expect(page).toHaveTitle('Inicio | ERP Empresarial')
+  await expect(page).toHaveTitle('Inicio | ERP')
   await expect(page.getByRole('heading', { name: 'Localización interna de PrimeVue' })).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Fecha de demostración' })).toHaveValue('15/09/2026')
 
@@ -89,8 +80,8 @@ test('conserva tema y densidad al cambiar locale PrimeVue y mantener funcionales
   const errores = []
   page.on('pageerror', (error) => errores.push(error.message))
   await page.goto('/')
-  await selectorTema(page).selectOption('oscuro')
-  await selectorDensidad(page).selectOption('amplia')
+  await cambiarTema(page, 'oscuro')
+  await cambiarDensidad(page, 'amplia')
   await selectorIdioma(page, 'es-MX').selectOption('en-US')
 
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)

@@ -47,9 +47,10 @@ const idiomaSeleccionado = computed({
 </template>
 
 <style scoped>
-.selector-idioma { display: inline-flex; flex-direction: column; gap: 0.375rem; }
-.selector-idioma__etiqueta { font-size: 0.8125rem; font-weight: 500; }
-.selector-idioma__control { min-height: 2.125rem; padding: 0.375rem 0.625rem; border: 1px solid currentColor; border-radius: 0.375rem; font: inherit; color: inherit; background: transparent; }
+.selector-idioma { display: inline-flex; flex-direction: column; gap: var(--erp-espacio-1); }
+.selector-idioma__etiqueta { font-size: var(--erp-texto-sm); font-weight: 500; }
+.selector-idioma__control { min-height: var(--erp-altura-campo); max-width: 100%; padding: var(--erp-espacio-1) var(--erp-espacio-2); border: var(--erp-borde-grosor) solid var(--erp-color-borde-control); border-radius: var(--erp-radio-md); font: inherit; color: inherit; background: var(--erp-color-superficie); }
 .selector-idioma__control:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .selector-idioma__control:disabled { opacity: 0.6; cursor: not-allowed; }
+@media (pointer: coarse) { .selector-idioma__control { min-height: max(44px, var(--erp-altura-campo)); } }
 </style>

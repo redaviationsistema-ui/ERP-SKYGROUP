@@ -1,6 +1,6 @@
 {
   "sistema": {
-    "nombre": "ERP Empresarial",
+    "nombre": "ERP ",
     "descripcion": "Sistema de gestión empresarial"
   },
   "acciones": {
@@ -34,6 +34,16 @@
     "restablecer": "Restablecer",
     "verDetalle": "Ver detalle",
     "cerrarSesion": "Cerrar sesión"
+  },
+  "notificaciones": {
+    "operacionCompletada": "Operación completada",
+    "informacion": "Información",
+    "advertencia": "Advertencia",
+    "error": "Error"
+  },
+  "interacciones": {
+    "descartarCambios": "¿Descartar los cambios?",
+    "descartar": "Descartar"
   },
   "estados": {
     "activo": "Activo",
@@ -79,6 +89,12 @@
     "valorMaximo": "El valor máximo permitido es {valor}."
   },
   "navegacion": {
+    "buscarModulo": "Buscar módulo",
+    "contextual": "Navegación contextual",
+    "accesosRapidos": "Accesos rápidos",
+    "modulosRecientes": "Módulos recientes",
+    "limpiarHistorial": "Limpiar historial",
+    "saltarContenido": "Saltar al contenido principal",
     "inicio": "Inicio",
     "menuPrincipal": "Menú principal",
     "miCuenta": "Mi cuenta",
@@ -92,6 +108,7 @@
     "modulosEmpresariales": "Módulos empresariales"
   },
   "preferencias": {
+    "apariencia": "Apariencia",
     "titulo": "Preferencias",
     "idioma": "Idioma",
     "tema": "Tema",
@@ -139,7 +156,52 @@
     },
     "funcionalidadPendiente": "Las funcionalidades de este módulo se implementarán en una misión posterior."
   },
+  "filtros": {
+    "titulo": "Filtros",
+    "operador": "Operador",
+    "nulo": "Nulo",
+    "cualquierValor": "Sin valor",
+    "vacio": "Cadena vacía",
+    "desde": "Desde",
+    "hasta": "Hasta",
+    "valorInvalido": "Revisa el valor del filtro",
+    "cantidad": "{cantidad} filtros activos",
+    "quitar": "Quitar filtro {filtro}",
+    "limpiarBusqueda": "Limpiar búsqueda",
+    "recargar": "Recargar",
+    "operadores": {
+      "igual": "Igual a",
+      "diferente": "Distinto de",
+      "contiene": "Contiene",
+      "comienzaCon": "Empieza con",
+      "mayorQue": "Mayor que",
+      "menorQue": "Menor que",
+      "mayorOIgual": "Mayor o igual",
+      "menorOIgual": "Menor o igual",
+      "entre": "Entre",
+      "incluido": "Incluido en",
+      "noIncluido": "Excluido de",
+      "esNulo": "Es nulo",
+      "noEsNulo": "No es nulo"
+    }
+  },
+  "paginacion": {
+    "titulo": "Paginación",
+    "pagina": "Página {pagina}",
+    "total": "{total} registros",
+    "rango": "Registros {desde}–{hasta}"
+  },
   "tabla": {
+    "registros": "Registros",
+    "seleccionarRegistro": "Seleccionar registro {id}",
+    "deseleccionarRegistro": "Deseleccionar registro {id}",
+    "seleccionarPagina": "Seleccionar página",
+    "asc": "Orden ascendente",
+    "desc": "Orden descendente",
+    "sinOrden": "Sin orden",
+    "cargandoRegistros": "Cargando registros",
+    "si": "Sí",
+    "no": "No",
     "acciones": "Acciones",
     "estado": "Estado",
     "nombre": "Nombre",
@@ -159,6 +221,19 @@
     "resultados": "Mostrando {desde}–{hasta} de {total} registros"
   },
   "formulario": {
+    "referenciaRegistro": "Referencia del registro: {referencia}",
+    "consultarNuevamente": "Consultar nuevamente",
+    "confirmarRecargaEdicion": "¿Descartar los cambios y consultar nuevamente?",
+    "consultaEdicionCancelada": "La consulta del registro se canceló.",
+    "edicionIncierta": "No se pudo confirmar si el registro se actualizó. Verifica el resultado antes de intentar guardarlo de nuevo.",
+    "navegacionTrasEdicionFallida": "Los cambios se guardaron. No fue posible abrir la página de destino.",
+    "creacionIncierta": "No se pudo confirmar si el registro se creó. Verifica el resultado antes de intentar guardarlo de nuevo.",
+    "confirmarRestablecimiento": "¿Restablecer los valores del formulario?",
+    "navegacionTrasCreacionFallida": "El registro se creó. No fue posible abrir la página de destino.",
+    "detalleCreacionSinIdentificador": "El registro se creó. La respuesta no incluyó un identificador para abrir su detalle.",
+    "resumenErrores": "Revisa los errores del formulario",
+    "sinCambios": "Sin cambios pendientes.",
+    "guardando": "Guardando cambios.",
     "datosGenerales": "Datos generales",
     "informacionAdicional": "Información adicional",
     "camposObligatorios": "Campos obligatorios",

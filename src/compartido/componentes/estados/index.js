@@ -1,0 +1,7 @@
+export { default as CargandoBase } from './CargandoBase.vue'
+export { default as EsqueletoBase } from './EsqueletoBase.vue'
+export { default as EstadoBase } from './EstadoBase.vue'
+export { default as EstadoError } from './EstadoError.vue'
+export { default as EstadoSolicitud } from './EstadoSolicitud.vue'
+export { default as EstadoVacio } from './EstadoVacio.vue'
+export { default as ProgresoBase } from './ProgresoBase.vue'

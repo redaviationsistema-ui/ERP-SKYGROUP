@@ -15,10 +15,13 @@ function convertirMensajes(error, nombreCampo) {
 }
 
 /** Centraliza identidad y asociaciones accesibles de un campo sin duplicar su modelValue. */
-export function useCampoFormulario({ id, error, nombreCampo } = {}) {
+export function useCampoFormulario(propiedades = {}) {
   const identificadorInterno = `campo-${useId()}`
-  const identificador = computed(() => typeof id === 'string' && id.trim() ? id.trim() : identificadorInterno)
-  const mensajesError = computed(() => convertirMensajes(error, nombreCampo))
+  const identificador = computed(() => {
+    const id = propiedades.id
+    return typeof id === 'string' && id.trim() ? id.trim() : identificadorInterno
+  })
+  const mensajesError = computed(() => convertirMensajes(propiedades.error, propiedades.nombreCampo))
   const identificadorEtiqueta = computed(() => `${identificador.value}-etiqueta`)
   const identificadorAyuda = computed(() => `${identificador.value}-ayuda`)
   const identificadorError = computed(() => `${identificador.value}-error`)

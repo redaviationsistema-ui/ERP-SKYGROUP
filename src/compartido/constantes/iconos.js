@@ -27,6 +27,8 @@ import {
   ListFilter,
   LoaderCircle,
   Menu,
+  Monitor,
+  Moon,
   Pencil,
   Plus,
   Printer,
@@ -37,6 +39,7 @@ import {
   Settings2,
   ShieldAlert,
   ShoppingCart,
+  Sun,
   TriangleAlert,
   UserRoundCog,
   UsersRound,
@@ -85,6 +88,11 @@ export const CATALOGO_ICONOS = Object.freeze({
     menu: Menu,
     opciones: Ellipsis,
   }),
+  temas: Object.freeze({
+    claro: Sun,
+    oscuro: Moon,
+    automatico: Monitor,
+  }),
   estados: Object.freeze({
     correcto: Check,
     advertencia: TriangleAlert,
@@ -103,6 +111,7 @@ const GRUPOS_ICONOS = Object.freeze([
   CATALOGO_ICONOS.modulos,
   CATALOGO_ICONOS.acciones,
   CATALOGO_ICONOS.estados,
+  CATALOGO_ICONOS.temas,
 ])
 
 /**

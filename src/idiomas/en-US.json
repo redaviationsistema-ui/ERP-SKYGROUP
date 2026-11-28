@@ -35,6 +35,16 @@
     "verDetalle": "View details",
     "cerrarSesion": "Sign out"
   },
+  "notificaciones": {
+    "operacionCompletada": "Operation completed",
+    "informacion": "Information",
+    "advertencia": "Warning",
+    "error": "Error"
+  },
+  "interacciones": {
+    "descartarCambios": "Discard changes?",
+    "descartar": "Discard"
+  },
   "estados": {
     "activo": "Active",
     "inactivo": "Inactive",
@@ -79,6 +89,12 @@
     "valorMaximo": "The maximum allowed value is {valor}."
   },
   "navegacion": {
+    "buscarModulo": "Search modules",
+    "contextual": "Contextual navigation",
+    "accesosRapidos": "Quick links",
+    "modulosRecientes": "Recent modules",
+    "limpiarHistorial": "Clear history",
+    "saltarContenido": "Skip to main content",
     "inicio": "Home",
     "menuPrincipal": "Main menu",
     "miCuenta": "My account",
@@ -92,6 +108,7 @@
     "modulosEmpresariales": "Business modules"
   },
   "preferencias": {
+    "apariencia": "Appearance",
     "titulo": "Preferences",
     "idioma": "Language",
     "tema": "Theme",
@@ -139,7 +156,52 @@
     },
     "funcionalidadPendiente": "The features for this module will be implemented in a later mission."
   },
+  "filtros": {
+    "titulo": "Filters",
+    "operador": "Operator",
+    "nulo": "Null",
+    "cualquierValor": "Any value",
+    "vacio": "Empty string",
+    "desde": "From",
+    "hasta": "To",
+    "valorInvalido": "Check the filter value",
+    "cantidad": "{cantidad} active filters",
+    "quitar": "Remove filter {filtro}",
+    "limpiarBusqueda": "Clear search",
+    "recargar": "Reload",
+    "operadores": {
+      "igual": "Equals",
+      "diferente": "Does not equal",
+      "contiene": "Contains",
+      "comienzaCon": "Starts with",
+      "mayorQue": "Greater than",
+      "menorQue": "Less than",
+      "mayorOIgual": "Greater than or equal",
+      "menorOIgual": "Less than or equal",
+      "entre": "Between",
+      "incluido": "Included in",
+      "noIncluido": "Excluded from",
+      "esNulo": "Is null",
+      "noEsNulo": "Is not null"
+    }
+  },
+  "paginacion": {
+    "titulo": "Pagination",
+    "pagina": "Page {pagina}",
+    "total": "{total} records",
+    "rango": "Records {desde}–{hasta}"
+  },
   "tabla": {
+    "registros": "Records",
+    "seleccionarRegistro": "Select record {id}",
+    "deseleccionarRegistro": "Deselect record {id}",
+    "seleccionarPagina": "Select page",
+    "asc": "Ascending order",
+    "desc": "Descending order",
+    "sinOrden": "Unsorted",
+    "cargandoRegistros": "Loading records",
+    "si": "Yes",
+    "no": "No",
     "acciones": "Actions",
     "estado": "Status",
     "nombre": "Name",
@@ -159,6 +221,19 @@
     "resultados": "Showing {desde}–{hasta} of {total} records"
   },
   "formulario": {
+    "referenciaRegistro": "Record reference: {referencia}",
+    "consultarNuevamente": "Reload record",
+    "confirmarRecargaEdicion": "Discard changes and reload the record?",
+    "consultaEdicionCancelada": "The record lookup was canceled.",
+    "edicionIncierta": "We could not confirm whether the record was updated. Check the result before trying to save again.",
+    "navegacionTrasEdicionFallida": "The changes were saved. The destination page could not be opened.",
+    "creacionIncierta": "We could not confirm whether the record was created. Check the result before trying to save again.",
+    "confirmarRestablecimiento": "Reset the form values?",
+    "navegacionTrasCreacionFallida": "The record was created. The destination page could not be opened.",
+    "detalleCreacionSinIdentificador": "The record was created. The response did not include an identifier for opening its details.",
+    "resumenErrores": "Review the form errors",
+    "sinCambios": "No pending changes.",
+    "guardando": "Saving changes.",
     "datosGenerales": "General information",
     "informacionAdicional": "Additional information",
     "camposObligatorios": "Required fields",

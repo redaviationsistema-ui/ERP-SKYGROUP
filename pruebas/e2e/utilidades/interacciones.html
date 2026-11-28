@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es-MX">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas de interacciones</title>
+  <div id="app"></div>
+  <script type="module">
+    import { createApp, h, ref } from 'vue'
+    import { registrarPrimeVue } from '/src/aplicacion/complementos/primevue.js'
+    import { internacionalizacion } from '/src/idiomas/index.js'
+    import { ConfirmacionBase, DialogoFormulario, MenuAcciones, ModalBase, PanelLateral, PopoverBase } from '/src/compartido/componentes/interacciones/index.js'
+    import { BarraAcciones, BotonIcono } from '/src/compartido/componentes/botones/index.js'
+    import EstadoBase from '/src/compartido/componentes/estados/EstadoBase.vue'
+    import { createPinia } from 'pinia'
+    import { useAlmacenPreferencias } from '/src/almacenes/preferencias.almacen.js'
+    import FormularioIntegrado from './FormularioIntegrado.vue'
+    import '/src/recursos/estilos/principal.css'
+
+    const aplicacion = createApp({
+      setup() {
+        const modal = ref(false)
+        const panel = ref(false)
+        const formulario = ref(false)
+        const popover = ref(false)
+        const texto = ref('')
+        const seleccion = ref('')
+        const confirmacion = ref(false)
+        const confirmadas = ref(0)
+        const ayudaPanel = ref(false)
+        const modelo = (estado) => ({ modelValue: estado.value, 'onUpdate:modelValue': (valor) => { estado.value = valor } })
+        const abrir = (estado, etiqueta) => h('button', { onClick: () => { estado.value = true } }, etiqueta)
+        return () => [
+          abrir(modal, 'Abrir modal'),
+          abrir(panel, 'Abrir panel'),
+          h('span', { 'data-testid': 'confirmadas' }, confirmadas.value),
+          h(FormularioIntegrado),
+          abrir(formulario, 'Abrir formulario'),
+          h('input', { 'aria-label': 'Estado exterior' }),
+          h('output', seleccion.value),
+          h(ModalBase, { ...modelo(modal), titulo: 'Detalle', cerrarAlExterior: true }, {
+            default: () => h('button', 'Contenido del modal'),
+          }),
+          h(PanelLateral, { ...modelo(panel), titulo: 'Panel', tamano: 'grande' }, {
+            default: () => h('div', { style: { minHeight: '180vh' } }, 'Contenido desplazable'),
+            acciones: () => [
+              h('button', 'Acción del panel'),
+              h(BarraAcciones, {}, {
+                default: () => [
+                  h(EstadoBase, { etiqueta: 'Disponible', variante: 'exito', icono: 'correcto' }),
+                  h(MenuAcciones, {
+                    etiqueta: 'Acciones del panel',
+                    acciones: [
+                      { id: 'bloqueada', etiqueta: 'Bloqueada', deshabilitado: true },
+                      { id: 'confirmar', etiqueta: 'Confirmar operación', icono: 'confirmar' },
+                    ],
+                    onSeleccionar: () => { confirmacion.value = true },
+                  }),
+                  h(PopoverBase, { ...modelo(ayudaPanel), titulo: 'Ayuda del panel' }, {
+                    disparador: ({ atributos, alternar }) => h(BotonIcono, { ...atributos, icono: 'informacion', etiqueta: 'Ayuda del panel', onClick: alternar }),
+                    default: () => h('p', 'Ayuda contextual'),
+                  }),
+                ],
+              }),
+              h(ConfirmacionBase, {
+                ...modelo(confirmacion), titulo: 'Confirmar en panel', variante: 'advertencia',
+                onConfirmar: () => { confirmadas.value += 1; confirmacion.value = false },
+              }),
+            ],
+          }),
+          h(DialogoFormulario, { ...modelo(formulario), titulo: 'Editar ficha', modo: 'editar', modificado: Boolean(texto.value) }, {
+            default: () => h('input', {
+              autofocus: true, 'aria-label': 'Nombre', value: texto.value,
+              onInput: (evento) => { texto.value = evento.target.value },
+            }),
+          }),
+          h(MenuAcciones, {
+            etiqueta: 'Más acciones',
+            acciones: [
+              { id: 'bloqueada', etiqueta: 'Bloqueada', deshabilitado: true },
+              { id: 'editar', etiqueta: 'Editar', icono: 'editar' },
+            ],
+            onSeleccionar: (id) => { seleccion.value = id },
+          }),
+          h(PopoverBase, { ...modelo(popover), titulo: 'Ayuda' }, {
+            default: () => h('p', 'Contenido de ayuda'),
+          }),
+        ]
+      },
+    })
+    const idioma = new URLSearchParams(location.search).get('idioma') === 'en-US' ? 'en-US' : 'es-MX'
+    const pinia = createPinia()
+    aplicacion.use(pinia)
+    useAlmacenPreferencias(pinia).cambiarIdioma(idioma)
+    internacionalizacion.global.locale.value = idioma
+    aplicacion.use(internacionalizacion)
+    registrarPrimeVue(aplicacion, idioma)
+    aplicacion.mount('#app')
+  </script>
+</html>

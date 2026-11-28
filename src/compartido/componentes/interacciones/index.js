@@ -1,0 +1,6 @@
+export { default as ConfirmacionBase } from './ConfirmacionBase.vue'
+export { default as DialogoFormulario } from './DialogoFormulario.vue'
+export { default as MenuAcciones } from './MenuAcciones.vue'
+export { default as ModalBase } from './ModalBase.vue'
+export { default as PanelLateral } from './PanelLateral.vue'
+export { default as PopoverBase } from './PopoverBase.vue'

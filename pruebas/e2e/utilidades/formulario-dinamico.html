@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulario dinámico de prueba</title>
+<div id="app"></div>
+<script type="module">
+  import { createApp, watch } from 'vue'
+  import { createPinia } from 'pinia'
+  import { useAlmacenPreferencias } from '/src/almacenes/preferencias.almacen.js'
+  import { registrarPrimeVue } from '/src/aplicacion/complementos/primevue.js'
+  import { internacionalizacion } from '/src/idiomas/index.js'
+  import VistaFormularioPrueba from './VistaFormularioPrueba.vue'
+  import '/src/recursos/estilos/principal.css'
+
+  const aplicacion = createApp(VistaFormularioPrueba)
+  const pinia = createPinia()
+  aplicacion.use(pinia)
+  aplicacion.use(internacionalizacion)
+  registrarPrimeVue(aplicacion)
+  const preferencias = useAlmacenPreferencias(pinia)
+  watch(() => preferencias.idioma, (idioma) => { internacionalizacion.global.locale.value = idioma }, { immediate: true })
+  aplicacion.mount('#app')
+</script>
+</html>
