@@ -1,5 +1,7 @@
 import { computed, getCurrentScope, onScopeDispose, readonly, shallowRef } from 'vue'
 import { copiarIdentificadoresSeleccionados, normalizarResultadoMasivo } from '../contratos/acciones.contratos'
+import { autorizarEnSesionActual } from './useAutorizacion'
+import { puedeIniciarEscrituraSolicitud, registrarSolicitudContextual } from '@/servicios/api/gestor-solicitudes'
 
 export function useAccionesMasivas(opciones = {}) {
   const ejecutando = shallowRef(false)
@@ -20,17 +22,40 @@ export function useAccionesMasivas(opciones = {}) {
     const ids = copiarIdentificadoresSeleccionados(identificadores)
     if (!ids.length) return undefined
 
+    const requisitos = (typeof accion === 'object' && accion !== null
+      ? accion.requisitosAutorizacion ?? accion.autorizacion
+      : undefined) ?? opciones.requisitosAutorizacion
+    if (!autorizarEnSesionActual(requisitos)) {
+      resultado.value = { ...normalizarResultadoMasivo(ids.length), noEjecutados: ids.map((identificador) => ({ identificador })) }
+      return resultado.value
+    }
+    if (!puedeIniciarEscrituraSolicitud(opciones.alcanceSolicitud ?? 'contexto')) {
+      resultado.value = { ...normalizarResultadoMasivo(ids.length), noEjecutados: ids.map((identificador) => ({ identificador })) }
+      return resultado.value
+    }
+
     const turno = ++revision
+    const seguimiento = registrarSolicitudContextual(undefined, {
+      tipo: 'escritura',
+      alcance: opciones.alcanceSolicitud ?? 'contexto',
+      alInvalidar: () => {
+        resultado.value = normalizarResultadoMasivo(0)
+        ejecutando.value = false
+        procesando.value = null
+        revision += 1
+      },
+    })
     const operacionMasiva = opciones.operacionMasiva
     const ejecutarIndividual = opciones.ejecutarIndividual
     ejecutando.value = true
     detenido.value = false
     resultado.value = normalizarResultadoMasivo(ids.length)
 
+    try {
     if (typeof operacionMasiva === 'function') {
       try {
         const respuesta = await operacionMasiva(ids, accion)
-        if (turno !== revision || liberado) return undefined
+        if (turno !== revision || liberado || !seguimiento.sigueVigente()) return undefined
         if (respuesta && ['confirmados', 'fallidos', 'inciertos', 'noEjecutados'].some((clave) => Array.isArray(respuesta[clave]))) {
           for (const clave of ['confirmados', 'fallidos', 'inciertos', 'noEjecutados']) {
             resultado.value[clave] = (Array.isArray(respuesta[clave]) ? respuesta[clave] : []).map((item) =>
@@ -51,17 +76,18 @@ export function useAccionesMasivas(opciones = {}) {
           resultado.value.fallidos = ids.map((identificador) => ({ identificador }))
         }
       } catch (error) {
-        if (turno !== revision || liberado) return undefined
+        if (turno !== revision || liberado || !seguimiento.sigueVigente()) return undefined
         resultado.value.fallidos = ids.map((identificador) => ({ identificador, error }))
       }
     } else if (typeof ejecutarIndividual === 'function' && opciones.individualesExplicitas === true) {
       for (let indice = 0; indice < ids.length; indice += 1) {
-        if (turno !== revision || liberado || detenido.value) break
+        if (turno !== revision || liberado || detenido.value || !seguimiento.sigueVigente()) break
+        if (!autorizarEnSesionActual(requisitos)) { detenido.value = true; break }
         const identificador = ids[indice]
         procesando.value = identificador
         try {
           const respuesta = await ejecutarIndividual(identificador, accion)
-          if (turno !== revision || liberado) break
+          if (turno !== revision || liberado || !seguimiento.sigueVigente()) break
           if (!respuesta) {
             agregarResultado('fallidos', identificador, {})
             break
@@ -72,7 +98,7 @@ export function useAccionesMasivas(opciones = {}) {
           }
           agregarResultado('confirmados', identificador, {})
         } catch (error) {
-          if (turno !== revision || liberado) break
+          if (turno !== revision || liberado || !seguimiento.sigueVigente()) break
           agregarResultado('fallidos', identificador, { error })
           break
         }
@@ -95,7 +121,11 @@ export function useAccionesMasivas(opciones = {}) {
     ejecutando.value = false
     procesando.value = null
     if (!detenido.value && resultado.value.confirmados.length) await opciones.recargar?.()
+    if (!seguimiento.sigueVigente()) return undefined
     return resultado.value
+    } finally {
+      seguimiento.cerrar()
+    }
   }
 
   function detener() {

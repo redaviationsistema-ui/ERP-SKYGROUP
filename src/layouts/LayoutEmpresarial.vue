@@ -10,6 +10,8 @@ import ContenedorPrincipal from './componentes/ContenedorPrincipal.vue'
 import PiePagina from './componentes/PiePagina.vue'
 import MenuLateral from './componentes/menu/MenuLateral.vue'
 import MenuMovil from './componentes/menu/MenuMovil.vue'
+import IndicadorContexto from './componentes/barra-superior/IndicadorContexto.vue'
+import MenuUsuario from './componentes/barra-superior/MenuUsuario.vue'
 
 defineProps({ mostrarPie: Boolean })
 
@@ -45,7 +47,10 @@ function alCerrarMovil() {
       {{ t('navegacion.saltarContenido') }}
     </a>
 
-    <BarraSuperior class="layout-empresarial__encabezado" :movil="esMovil" @navegar="principal?.enfocar()" />
+    <BarraSuperior class="layout-empresarial__encabezado" :movil="esMovil" @navegar="principal?.enfocar()">
+      <template #contexto><IndicadorContexto /></template>
+      <template #perfil><MenuUsuario /></template>
+    </BarraSuperior>
     <MenuMovil :habilitado="esMovil" @cerrar="alCerrarMovil" />
 
     <MenuLateral

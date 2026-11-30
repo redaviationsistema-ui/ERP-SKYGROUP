@@ -88,15 +88,15 @@ test('en móvil oculta el menú del teclado y lo cierra al navegar o pulsar Esca
   await expect(main).toBeFocused()
 })
 
-test('separa autenticación pendiente y 404 de los módulos empresariales', async ({ page }) => {
+test('separa el inicio de sesión y 404 de los módulos empresariales', async ({ page }) => {
   await page.goto('/autenticacion')
   await expect(page.locator('.layout-autenticacion')).toBeVisible()
   await expect(page.getByRole('main')).toHaveCount(1)
-  await expect(page.getByRole('heading', { name: 'Autenticación' })).toBeVisible()
-  await expect(page.getByText('Las funcionalidades de este módulo se implementarán en una misión posterior.')).toBeVisible()
+  await expect(page).toHaveURL(/\/autenticacion\/iniciar-sesion$/)
+  await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible()
   await expect(page.getByTestId('navegacion-modulos')).toHaveCount(0)
   await cambiarIdioma(page, 'en-US', 'Idioma')
-  await expect(page.getByRole('heading', { name: 'Authentication' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
   await page.goto('/ruta-inexistente/ejemplo')
   await expect(page.locator('.layout-publico')).toBeVisible()
   await expect(page.getByRole('main')).toHaveCount(1)

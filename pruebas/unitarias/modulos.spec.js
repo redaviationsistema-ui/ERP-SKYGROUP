@@ -38,10 +38,12 @@ describe('registro centralizado de módulos', () => {
     expect(new Set(rutas).size).toBe(rutas.length)
   })
 
-  it('satisface el contrato y conserva los 17 módulos pendientes', () => {
+  it('satisface el contrato y marca disponible únicamente el panel frontend', () => {
     expect(validarRegistroModulos()).toEqual([])
-    expect(obtenerModulosPorEstado('pendiente')).toHaveLength(17)
-    expect(obtenerModulosPorEstado('disponible')).toEqual([])
+    expect(obtenerModulosPorEstado('pendiente')).toHaveLength(16)
+    expect(obtenerModulosPorEstado('disponible').map(({ id }) => id)).toEqual(['panel'])
+    expect(obtenerModuloPorId('panel').requiereAutenticacion).toBe(true)
+    expect(obtenerModuloPorId('panel').requiereEmpresa).toBe(true)
   })
 
   it('usa iconos reales del catálogo y títulos existentes en ambos idiomas', () => {

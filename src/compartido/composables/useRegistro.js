@@ -1,15 +1,16 @@
-import { computed, readonly, shallowRef } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, readonly, shallowRef } from 'vue'
 import { esIdentificadorRecurso } from '../contratos/recursos.contratos'
 import { interpretarErrorRecurso } from '../contratos/colecciones.contratos'
 import { useSolicitud } from './useSolicitud'
+import { registrarObservadorSolicitudes } from '@/servicios/api/gestor-solicitudes'
 
-export function useRegistro(servicio, { opcionesSolicitud = {} } = {}) {
+export function useRegistro(servicio, { opcionesSolicitud = {}, alcanceSolicitud = 'contexto' } = {}) {
   const identificador = shallowRef(null)
   let opcionesVigentes = {}
   const solicitud = useSolicitud((id, opciones, { signal }) => {
     if (typeof servicio.consultar !== 'function') throw new TypeError('La operación consultar no está habilitada.')
     return servicio.consultar(id, { ...opciones, signal })
-  }, { signal: (_, opciones) => opciones.signal, interpretarError: interpretarErrorRecurso })
+  }, { signal: (_, opciones) => opciones.signal, interpretarError: interpretarErrorRecurso, alcanceSolicitud, tipoOperacion: 'lectura' })
 
   function consultar(id, opciones = {}) {
     if (!esIdentificadorRecurso(id)) throw new TypeError('Identificador de recurso ausente o inválido.')
@@ -30,6 +31,9 @@ export function useRegistro(servicio, { opcionesSolicitud = {} } = {}) {
     identificador.value = null
     opcionesVigentes = {}
   }
+
+  const retirarObservadorContexto = registrarObservadorSolicitudes(restablecer)
+  if (getCurrentScope()) onScopeDispose(retirarObservadorContexto)
 
   return {
     registro: computed(() => solicitud.datos.value?.datos ?? null),

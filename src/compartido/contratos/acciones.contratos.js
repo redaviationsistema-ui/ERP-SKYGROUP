@@ -27,8 +27,10 @@ export function prepararAcciones(acciones, tipoEsperado) {
   }).filter((accion) => accion.visible !== false)
 }
 
-export function accionDisponible(accion, registro) {
+export function accionDisponible(accion, registro, puedeAutorizar = () => true) {
   if (!accion || accion.visible === false || accion.deshabilitado === true) return false
+  const requisitos = accion.requisitosAutorizacion ?? accion.autorizacion
+  if (requisitos != null && !puedeAutorizar(requisitos)) return false
   if (typeof accion.disponible === 'function') return accion.disponible(registro) !== false
   if (typeof accion.visible === 'function') return accion.visible(registro) !== false
   return accion.disponible !== false

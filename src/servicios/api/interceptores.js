@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { normalizarErrorApi } from './errores'
+import { crearErrorRespuestaObsoleta, finalizarSolicitudAxios, registrarSolicitudAxios } from './gestor-solicitudes'
 
 const registros = new WeakMap()
 
@@ -37,10 +38,15 @@ export function registrarInterceptores(instanciaAxios) {
   const existentes = registros.get(instanciaAxios)
   if (existentes) return existentes.retirar
 
-  const idSolicitud = instanciaAxios.interceptors.request.use(prepararSolicitud)
+  const idSolicitud = instanciaAxios.interceptors.request.use((configuracion) => prepararSolicitud(registrarSolicitudAxios(configuracion)))
   const idRespuesta = instanciaAxios.interceptors.response.use(
-    (respuesta) => respuesta,
+    (respuesta) => {
+      const { vigente } = finalizarSolicitudAxios(respuesta.config)
+      if (!vigente) throw crearErrorRespuestaObsoleta()
+      return respuesta
+    },
     (error) => {
+      finalizarSolicitudAxios(error?.config, error)
       if (axios.isAxiosError(error) || error instanceof Error) {
         error.api = normalizarErrorApi(error)
       }

@@ -3,6 +3,1089 @@
     "nombre": "Enterprise ERP",
     "descripcion": "Enterprise management system"
   },
+  "crm": {
+    "titulo": "Enterprise CRM",
+    "descripcion": "Manage commercial relationships within the active business context.",
+    "dashboard": {
+      "titulo": "Commercial overview",
+      "descripcion": "Authorized indicators and current opportunity distribution for the active context.",
+      "actualizar": "Refresh overview",
+      "demostracion": "Local synthetic demonstration data; it does not represent real commercial activity.",
+      "servicioNoDisponible": "Commercial indicators will be available when Laravel publishes the authorized contract. No guessed endpoint was requested.",
+      "noDisponible": "Commercial information unavailable",
+      "etapas": "Opportunities by current stage",
+      "etapasNota": "Current opportunity distribution; it does not represent historical conversion for a cohort.",
+      "distribucionActual": "Current opportunities",
+      "sinDistribucion": "There is no confirmed distribution to display.",
+      "valoresSeparados": "Estimated pipeline amounts separated by currency",
+      "pipelineMoneda": "Estimated pipeline in {moneda}: {valor}",
+      "indicadores": {
+        "clientesActivos": { "titulo": "Active customers", "descripcion": "Customer records with active status." },
+        "prospectosNuevos": { "titulo": "Prospects", "descripcion": "Prospects included in the queried set." },
+        "prospectosCalificados": { "titulo": "Qualified prospects", "descripcion": "Prospects with a recorded commercial qualification." },
+        "oportunidadesAbiertas": { "titulo": "Open opportunities", "descripcion": "Opportunities with open status." },
+        "valorPipeline": { "titulo": "Estimated pipeline", "descripcion": "Open estimated amount in one currency; it is not sales or revenue." },
+        "oportunidadesGanadas": { "titulo": "Won opportunities", "descripcion": "Opportunities confirmed with won status." },
+        "oportunidadesPerdidas": { "titulo": "Lost opportunities", "descripcion": "Opportunities confirmed with lost status." },
+        "tasaConversion": { "titulo": "Closed opportunity conversion", "descripcion": "Won opportunities divided by closed opportunities (won or lost) in the queried set." },
+        "llamadasCompletadas": { "titulo": "Completed calls", "descripcion": "Calls with completed status." },
+        "seguimientosPendientes": { "titulo": "Pending follow-ups", "descripcion": "Pending or scheduled follow-ups." },
+        "seguimientosVencidos": { "titulo": "Overdue follow-ups", "descripcion": "Pending follow-ups whose scheduled date has passed." },
+        "tareasPendientes": { "titulo": "Pending tasks", "descripcion": "Pending or in-progress tasks." },
+        "tareasVencidas": { "titulo": "Overdue tasks", "descripcion": "Pending tasks whose due date has passed." }
+      }
+    },
+    "reportes": {
+      "titulo": "Commercial reports",
+      "descripcion": "Paginated commercial queries with filters and a summary for the active context.",
+      "disponibilidad": "In demonstration, reports use authorized local records. Production requires Laravel endpoints and specific permissions.",
+      "demostracion": "Report generated from local synthetic data; it does not represent real commercial activity.",
+      "servicioNoDisponible": "The CRM reporting service is not configured yet.",
+      "actualizar": "Refresh report",
+      "aplicar": "Apply filters",
+      "error": "The report could not be loaded.",
+      "totalConfirmado": "Confirmed records: {total}",
+      "conversionDefinicion": "Won closures: {ganadas} of {cerradas}.",
+      "conversionGrafico": { "titulo": "Closed opportunity outcomes", "ganadas": "Won", "perdidas": "Lost", "serie": "Opportunities" },
+      "sinDenominador": "No compatible denominator",
+      "pipelineMoneda": "Estimated open pipeline ({moneda}): {valor}",
+      "sinRegistros": "No records match the applied filters.",
+      "paginacion": "Report pagination",
+      "pagina": "Page {pagina} of {total}",
+      "anterior": "Previous",
+      "siguiente": "Next",
+      "filtros": {
+        "fechaInicial": "Start date", "fechaFinal": "End date", "estado": "Status (code)",
+        "etapa": "Stage (code)", "categoria": "Category (code)", "origen": "Source (code)",
+        "responsable": "Owner (ID)", "responsableNoDisponible": "The production owner catalog is not available yet.", "moneda": "Currency (ISO 4217)"
+      },
+      "columnas": {
+        "razonSocial": "Legal name", "nombre": "Name", "titulo": "Opportunity", "asunto": "Subject", "estado": "Status",
+        "etapaComercial": "Commercial stage", "categoriaComercial": "Category", "origenComercial": "Source", "calificacionComercial": "Qualification",
+        "resultado": "Result", "fechaHoraProgramada": "Scheduled at", "prioridad": "Priority", "venceEn": "Due", "responsableAsignado": "Owner", "importeEstimado": "Estimated amount",
+        "prospectosAsignados": "Assigned prospects", "oportunidadesGestionadas": "Managed opportunities", "oportunidadesGanadas": "Won opportunities", "llamadasCompletadas": "Completed calls", "seguimientosRealizados": "Completed follow-ups", "tareasAsignadas": "Assigned tasks", "tareasCompletadas": "Completed tasks"
+      },
+      "tipos": {
+        "clientes": { "titulo": "Customers", "descripcion": "Customers registered in the authorized business context." },
+        "prospectos": { "titulo": "Prospects", "descripcion": "Prospects and their recorded commercial qualification." },
+        "oportunidades": { "titulo": "Opportunities", "descripcion": "Status, stage, and estimated pipeline by currency." },
+        "conversion": { "titulo": "Conversion", "descripcion": "Won opportunities compared with closed opportunities." },
+        "llamadas": { "titulo": "Calls", "descripcion": "Recorded calls and their outcomes." },
+        "seguimientos": { "titulo": "Follow-ups", "descripcion": "Follow-ups and scheduled dates." },
+        "tareas": { "titulo": "Tasks", "descripcion": "Tasks, priorities, and due dates." },
+        "ejecutivos": { "titulo": "Performance by executive", "descripcion": "Tasks attributable to an explicitly authorized owner." }
+      }
+    },
+    "navegacion": "CRM sections",
+    "contextoEmpresa": "Active company",
+    "disponibilidad": {
+      "titulo": "Section in preparation",
+      "descripcion": "Operations and their data will be available when the corresponding business services are implemented."
+    },
+    "errores": {
+      "servicioNoDisponible": "The commercial service is not configured yet.",
+      "contratoInvalido": "The data does not match the format required by CRM."
+    },
+    "validaciones": {
+      "campoInvalido": "Check this field's value.",
+      "relacionNoDisponible": "The selected relationship is unavailable in the active business context."
+    },
+    "grupos": {
+      "gestionComercial": "Commercial management",
+      "oportunidades": "Opportunities",
+      "actividades": "Activities",
+      "analisis": "Analysis"
+    },
+    "secciones": {
+      "empresas": {
+        "titulo": "Companies",
+        "descripcion": "Manage relationships with companies and commercial accounts."
+      },
+      "clientes": {
+        "titulo": "Customers",
+        "descripcion": "Business relationships and customer information."
+      },
+      "contactos": {
+        "titulo": "Contacts",
+        "descripcion": "People linked to companies and commercial relationships."
+      },
+      "prospectos": {
+        "titulo": "Prospects",
+        "descripcion": "Organize commercial prospects for follow-up."
+      },
+      "oportunidades": {
+        "titulo": "Business opportunities",
+        "descripcion": "Track the business opportunity process."
+      },
+      "pipeline": {
+        "titulo": "Sales pipeline",
+        "descripcion": "View the progress of commercial opportunities."
+      },
+      "llamadas": {
+        "titulo": "Calls",
+        "descripcion": "Record commercial calls when call management is enabled."
+      },
+      "seguimientos": {
+        "titulo": "Follow-ups",
+        "descripcion": "Organize commercial follow-up actions."
+      },
+      "actividades": {
+        "titulo": "Activities",
+        "descripcion": "Review activities related to customers and opportunities."
+      },
+      "tareas": {
+        "titulo": "Tasks",
+        "descripcion": "Track assigned commercial tasks."
+      },
+      "historial": {
+        "titulo": "Commercial history",
+        "descripcion": "Review available commercial history by account."
+      },
+      "reportes": {
+        "titulo": "CRM reports",
+        "descripcion": "Analysis and reports for the commercial process."
+      }
+    },
+    "empresas": {
+      "titulo": "Companies and commercial accounts",
+      "buscar": "Search by legal or trade name",
+      "sinRegistros": "No companies match this query.",
+      "noDisponible": "The companies service is not configured yet.",
+      "errorConsulta": "Companies could not be loaded. Try again.",
+      "demostracion": "Local demonstration: changes are temporary and stored in memory only.",
+      "campos": {
+        "id": "Identifier",
+        "razonSocial": "Legal name",
+        "nombreComercial": "Trade name",
+        "identificacionFiscal": "Tax identification",
+        "pais": "Country",
+        "sector": "Business sector",
+        "correo": "Email",
+        "telefono": "Phone",
+        "sitioWeb": "Website",
+        "responsable": "Account manager",
+        "estado": "Status",
+        "region": "State or province",
+        "ciudad": "City",
+        "codigoPostal": "Postal code",
+        "calle": "Street and address",
+        "observaciones": "Notes",
+        "creadoEn": "Created at",
+        "actualizadoEn": "Updated at"
+      },
+      "formulario": {
+        "general": "General information",
+        "contacto": "Contact information",
+        "direccion": "Address",
+        "gestion": "Commercial management"
+      },
+      "crear": {
+        "titulo": "Create company",
+        "accion": "New company"
+      },
+      "editar": {
+        "titulo": "Edit company",
+        "accion": "Edit"
+      },
+      "detalle": {
+        "titulo": "Company details",
+        "accion": "View"
+      },
+      "relaciones": {
+        "titulo": "Commercial relationships",
+        "pendientes": "Contacts, customers, opportunities, follow-ups and history will be available when their services are implemented."
+      }
+    },
+    "relaciones": {
+      "noDisponibles": "Related records are unavailable in this context."
+    },
+    "clientes": {
+      "titulo": "Commercial customers",
+      "buscar": "Search customers by name or legal name",
+      "sinRegistros": "No customers match this query.",
+      "noDisponible": "The customers service is not configured yet.",
+      "errorConsulta": "Customers could not be loaded. Try again.",
+      "tipos": {
+        "individual": "Individual",
+        "corporativo": "Corporate"
+      },
+      "campos": {
+        "tipo": "Customer type",
+        "nombre": "Name",
+        "razonSocial": "Legal name",
+        "empresa": "Associated company",
+        "correo": "Email",
+        "telefono": "Phone",
+        "pais": "Country",
+        "categoria": "Business category",
+        "ejecutivo": "Account manager",
+        "estado": "Status",
+        "direccion": "Address",
+        "identificacionFiscal": "Tax identification",
+        "monedaPreferida": "Preferred currency",
+        "observaciones": "Notes",
+        "id": "Identifier",
+        "creadoEn": "Created at",
+        "actualizadoEn": "Updated at"
+      },
+      "formulario": {
+        "general": "General information",
+        "contacto": "Contact information",
+        "comercial": "Tax and commercial information"
+      },
+      "crear": {
+        "titulo": "Create customer",
+        "accion": "New customer"
+      },
+      "editar": {
+        "titulo": "Edit customer",
+        "accion": "Edit"
+      },
+      "detalle": {
+        "titulo": "Customer details",
+        "accion": "View"
+      }
+    },
+    "contactos": {
+      "titulo": "Business contacts",
+      "buscar": "Search contacts by name or email",
+      "sinRegistros": "No contacts match this query.",
+      "noDisponible": "The contacts service is not configured yet.",
+      "errorConsulta": "Contacts could not be loaded. Try again.",
+      "campos": {
+        "nombre": "Name",
+        "apellidos": "Last name",
+        "cargo": "Job title",
+        "empresa": "Associated company",
+        "cliente": "Associated customer",
+        "correo": "Email",
+        "telefono": "Phone",
+        "canal": "Preferred contact channel",
+        "principal": "Primary contact",
+        "estado": "Status",
+        "observaciones": "Notes",
+        "id": "Identifier",
+        "creadoEn": "Created at",
+        "actualizadoEn": "Updated at"
+      },
+      "formulario": {
+        "personal": "Personal information",
+        "relaciones": "Business relationships",
+        "comunicacion": "Communication",
+        "gestion": "Management"
+      },
+      "crear": {
+        "titulo": "Create contact",
+        "accion": "New contact"
+      },
+      "editar": {
+        "titulo": "Edit contact",
+        "accion": "Edit"
+      },
+      "detalle": {
+        "titulo": "Contact details",
+        "accion": "View"
+      }
+    },
+    "prospectos": {
+      "titulo": "Commercial prospects",
+      "buscar": "Search prospects by name, email, or phone",
+      "sinRegistros": "No prospects match this query.",
+      "noDisponible": "The prospects service is not configured yet.",
+      "errorConsulta": "Prospects could not be loaded. Try again.",
+      "campos": {
+        "id": "Identifier",
+        "nombre": "Prospect name",
+        "empresa": "Related company",
+        "correo": "Email",
+        "telefono": "Phone",
+        "origen": "Commercial source",
+        "categoria": "Interest category",
+        "producto": "Requested product or service",
+        "presupuesto": "Estimated budget",
+        "importe": "Estimated amount",
+        "moneda": "Currency",
+        "calificacion": "Commercial qualification",
+        "estado": "Commercial status",
+        "ejecutivo": "Assigned executive",
+        "seguimiento": "Next follow-up",
+        "observaciones": "Notes",
+        "creadoEn": "Created at",
+        "actualizadoEn": "Updated at"
+      },
+      "formulario": {
+        "general": "General information",
+        "interes": "Commercial interest",
+        "presupuesto": "Budget",
+        "gestion": "Commercial management"
+      },
+      "crear": {
+        "titulo": "Register prospect",
+        "accion": "New prospect"
+      },
+      "editar": {
+        "titulo": "Edit prospect",
+        "accion": "Edit"
+      },
+      "detalle": {
+        "titulo": "Prospect details",
+        "accion": "View"
+      },
+      "presupuesto": {
+        "indicarMoneda": "Enter a three-letter ISO 4217 currency code to capture an amount.",
+        "informacion": "The amount uses exact decimals; zero is valid and a blank field means no budget was specified."
+      },
+      "ejecutivo": {
+        "noDisponible": "The authorized executive catalog is unavailable in this context."
+      }
+    },
+    "oportunidades": {
+      "titulo": "Commercial opportunities",
+      "abrirListado": "View opportunities",
+      "buscar": "Search opportunities by title",
+      "sinRegistros": "No opportunities match this query.",
+      "noDisponible": "The opportunities service is not configured yet.",
+      "errorConsulta": "Opportunities could not be loaded. Try again.",
+      "campos": {
+        "id": "Identifier",
+        "titulo": "Opportunity title",
+        "empresa": "Company",
+        "cliente": "Customer",
+        "prospecto": "Prospect",
+        "categoria": "Business category",
+        "producto": "Product or service",
+        "etapa": "Commercial stage",
+        "estado": "Commercial status",
+        "importe": "Estimated amount",
+        "moneda": "Currency",
+        "probabilidad": "Closing probability",
+        "cierre": "Estimated close date",
+        "ejecutivo": "Assigned executive",
+        "seguimiento": "Next follow-up",
+        "observaciones": "Notes",
+        "creadoEn": "Created at",
+        "actualizadoEn": "Updated at"
+      },
+      "formulario": {
+        "general": "General information",
+        "relaciones": "Business relationships",
+        "economica": "Financial information",
+        "gestion": "Commercial management"
+      },
+      "crear": {
+        "titulo": "Register opportunity",
+        "accion": "New opportunity"
+      },
+      "editar": {
+        "titulo": "Edit opportunity",
+        "accion": "Edit"
+      },
+      "detalle": {
+        "titulo": "Opportunity details",
+        "accion": "View"
+      },
+      "estados": {
+        "abierta": "Open",
+        "ganada": "Won",
+        "perdida": "Lost"
+      },
+      "importe": {
+        "indicarMoneda": "Enter a three-letter ISO 4217 currency code to capture an amount."
+      }
+    },
+    "llamadas": {
+      "buscar": "Search calls by subject or phone",
+      "sinRegistros": "No calls have been recorded.",
+      "noDisponible": "The calls service is not available in this environment yet.",
+      "crear": {
+        "titulo": "Schedule call",
+        "accion": "New call"
+      },
+      "editar": {
+        "titulo": "Edit call",
+        "accion": "Edit"
+      },
+      "detalle": {
+        "titulo": "Call details",
+        "accion": "View"
+      },
+      "registro": {
+        "titulo": "Active call log"
+      },
+      "formulario": {
+        "general": "General information",
+        "relaciones": "Business relationships",
+        "gestion": "Call management"
+      },
+      "campos": {
+        "id": "Identifier",
+        "asunto": "Subject",
+        "direccion": "Direction",
+        "telefono": "Phone",
+        "programada": "Scheduled date and time",
+        "fechaHoraProgramada": "Scheduled date and time",
+        "empresa": "Company",
+        "cliente": "Customer",
+        "contacto": "Contact",
+        "prospecto": "Lead",
+        "oportunidad": "Opportunity",
+        "responsable": "Sales representative",
+        "observaciones": "Notes",
+        "relaciones": "Business relationship",
+        "duracion": "Confirmed duration",
+        "estado": "Status",
+        "resultado": "Outcome",
+        "inicioReal": "Confirmed start",
+        "finReal": "Confirmed finish",
+        "creadoEn": "Created at",
+        "actualizadoEn": "Updated at"
+      },
+      "direcciones": {
+        "entrante": "Inbound",
+        "saliente": "Outbound"
+      },
+      "estados": {
+        "programada": "Scheduled",
+        "enCurso": "In progress",
+        "completada": "Completed",
+        "cancelada": "Cancelled",
+        "sinRespuesta": "No answer"
+      },
+      "resultados": {
+        "contactoEstablecido": "Contact established",
+        "informacionSolicitada": "Information requested",
+        "interesComercial": "Commercial interest",
+        "sinRespuesta": "No answer",
+        "solicitudCotizacion": "Quote requested",
+        "requiereSeguimiento": "Follow-up required"
+      },
+      "iniciar": "Start call log",
+      "finalizar": "Finish call log",
+      "cancelar": "Cancel call",
+      "registrarResultado": "Record outcome",
+      "crearSeguimiento": "Create follow-up",
+      "seleccionarResultado": "Select an outcome",
+      "continuarRegistro": "Continue call log",
+      "volverListado": "Back to calls",
+      "volverDetalle": "Back to details",
+      "inicioConfirmado": "Confirmed start",
+      "tiempoTranscurrido": "Elapsed time",
+      "registroNoActivo": "This call is no longer in progress.",
+      "reconciliar": "Query to reconcile",
+      "zonaHorariaNoDisponible": "Select an active business context with a time zone to schedule the call.",
+      "horaLocalInvalida": "This time does not exist in the selected business time zone.",
+      "errores": {
+        "transicionNoPermitida": "The status transition is not allowed.",
+        "mutacionEnCurso": "An operation is already processing for this call.",
+        "resultadoNoDisponible": "An outcome can only be recorded after the call is finished."
+      }
+    },
+    "seguimientos": {
+      "titulo": "Commercial follow-ups",
+      "buscar": "Search follow-ups",
+      "sinRegistros": "There are no follow-ups to show.",
+      "noDisponible": "The follow-up service is not available in this environment.",
+      "errorConsulta": "Follow-ups could not be loaded.",
+      "crear": {
+        "titulo": "Create follow-up",
+        "accion": "New follow-up"
+      },
+      "editar": {
+        "titulo": "Edit follow-up",
+        "accion": "Edit"
+      },
+      "detalle": {
+        "titulo": "Follow-up details",
+        "accion": "View"
+      },
+      "abrirAgenda": "Open agenda",
+      "volverListado": "Back to follow-ups",
+      "completar": "Complete follow-up",
+      "reprogramar": "Reschedule",
+      "cancelar": "Cancel follow-up",
+      "registrarResultado": "Record outcome",
+      "seleccionarResultado": "Select an outcome",
+      "reconciliar": "Query to reconcile",
+      "vencido": "Overdue follow-up",
+      "resultadoIncierto": "The operation result is uncertain. Query this follow-up before trying another action.",
+      "secciones": {
+        "general": "General information",
+        "relaciones": "Business relationships",
+        "programacion": "Scheduling",
+        "resultado": "Outcome"
+      },
+      "campos": {
+        "id": "Identifier",
+        "asunto": "Subject",
+        "descripcion": "Description",
+        "tipo": "Follow-up type",
+        "empresa": "Company",
+        "cliente": "Customer",
+        "contacto": "Contact",
+        "prospecto": "Lead",
+        "oportunidad": "Opportunity",
+        "llamada": "Source call",
+        "relacion": "Business relationship",
+        "responsable": "Sales representative",
+        "fechaHoraProgramada": "Scheduled date and time",
+        "prioridad": "Priority",
+        "estado": "Status",
+        "resultado": "Outcome",
+        "fechaHoraFinalizacion": "Effective completion",
+        "proximoSeguimiento": "Next follow-up",
+        "observaciones": "Notes"
+      },
+      "tipos": {
+        "llamada": "Call",
+        "correo": "Recorded email",
+        "reunion": "Meeting",
+        "visita": "Sales visit",
+        "mensaje": "Sales message",
+        "otro": "Other"
+      },
+      "prioridades": {
+        "baja": "Low",
+        "normal": "Normal",
+        "alta": "High",
+        "urgente": "Urgent"
+      },
+      "estados": {
+        "pendiente": "Pending",
+        "programado": "Scheduled",
+        "enCurso": "In progress",
+        "completado": "Completed",
+        "cancelado": "Cancelled"
+      },
+      "resultados": {
+        "contactoEstablecido": "Contact established",
+        "requiereRespuesta": "Response required",
+        "interesComercial": "Commercial interest",
+        "sinRespuesta": "No response",
+        "completado": "Completed",
+        "otro": "Other"
+      },
+      "agenda": {
+        "titulo": "Sales agenda",
+        "descripcion": "Review scheduled follow-ups by day or week.",
+        "controles": "Agenda controls",
+        "fecha": "Reference date",
+        "periodo": "Period",
+        "dia": "Day",
+        "semana": "Week",
+        "anterior": "Previous period",
+        "siguiente": "Next period",
+        "sinRegistros": "There are no follow-ups scheduled in this period.",
+        "zonaHorariaNoDisponible": "Select a business context with a time zone to view the agenda."
+      },
+      "errores": {
+        "transicionNoPermitida": "The status transition is not allowed.",
+        "mutacionEnCurso": "An operation is already processing for this follow-up.",
+        "rangoAgendaInvalido": "The agenda range is invalid."
+      }
+    },
+    "actividades": {
+      "titulo": "Commercial activities",
+      "buscar": "Search activities",
+      "sinRegistros": "There are no activities to show.",
+      "noDisponible": "The activity service is not available in this environment.",
+      "errorConsulta": "Activities could not be loaded.",
+      "crear": {
+        "titulo": "Record activity",
+        "accion": "New activity"
+      },
+      "editar": {
+        "titulo": "Edit activity",
+        "accion": "Edit"
+      },
+      "detalle": {
+        "titulo": "Activity details",
+        "accion": "View"
+      },
+      "secciones": {
+        "general": "General information",
+        "relaciones": "Business relationships",
+        "resultado": "Outcome and notes"
+      },
+      "campos": {
+        "id": "Identifier",
+        "tipo": "Activity type",
+        "asunto": "Subject",
+        "descripcion": "Description",
+        "fechaHora": "Date and time",
+        "empresa": "Company",
+        "cliente": "Customer",
+        "contacto": "Contact",
+        "prospecto": "Lead",
+        "oportunidad": "Opportunity",
+        "llamada": "Related call",
+        "seguimiento": "Related follow-up",
+        "relacion": "Business relationship",
+        "responsableComercial": "Sales representative",
+        "resultado": "Outcome",
+        "estado": "Status",
+        "observaciones": "Notes"
+      },
+      "tipos": {
+        "correo": "Recorded email",
+        "mensaje": "Sales message",
+        "reunion": "Meeting",
+        "visita": "Sales visit",
+        "nota": "Note",
+        "documentacion": "Documents sent",
+        "cotizacion": "Quote sent",
+        "otro": "Other activity"
+      },
+      "resultados": {
+        "contactoEstablecido": "Contact established",
+        "informacionCompartida": "Information shared",
+        "requiereRespuesta": "Response required",
+        "interesComercial": "Commercial interest",
+        "sinResultado": "No outcome",
+        "otro": "Other"
+      },
+      "estados": {
+        "registrada": "Recorded",
+        "borrador": "Draft",
+        "cancelada": "Cancelled"
+      }
+    },
+    "pipeline": {
+      "titulo": "Commercial pipeline",
+      "descripcion": "Review opportunities by stage. Stage changes are explicitly validated.",
+      "abrir": "Open pipeline",
+      "noDisponible": "The opportunities service or authorized stage catalog is unavailable.",
+      "catalogoNoDisponible": "The stage catalog could not be validated; the board cannot be displayed.",
+      "errorConsulta": "Pipeline opportunities could not be loaded.",
+      "resultadosParciales": "Showing {visibles} of {total} opportunities. Columns contain only this page.",
+      "totalConfirmado": "Confirmed total: {total} opportunities.",
+      "etapaVacia": "There are no opportunities in this stage.",
+      "sinRegistrosVisibles": "No opportunities for this stage appear on the visible page; the stage total is unknown.",
+      "visibles": "visible",
+      "registrosVisibles": "{cantidad} visible records",
+      "tarjetasDeEtapa": "Opportunities in stage {etapa}",
+      "cambiarEtapa": "Change stage",
+      "cambiarEtapaOportunidad": "Change stage for {titulo}",
+      "cambioProcesando": "Confirming stage change…",
+      "cambioConfirmado": "The stage was updated with a confirmed response.",
+      "transicionNoConfirmada": "The change was not confirmed. The view was refreshed with a query.",
+      "cambioNoConfirmado": "Result not confirmed. Query explicitly to reconcile the board.",
+      "resultadoIncierto": "The change was not retried because its result is uncertain.",
+      "reconciliar": "Query to reconcile",
+      "transicionNoPermitida": "The stage transition is not allowed.",
+      "arrastrar": "Drag opportunity to another stage",
+      "alternativaAccesible": "You can also change stages using each card’s accessible selector.",
+      "arrastreNoDisponible": "Dragging is unavailable; use the stage selector.",
+      "filtros": {
+        "titulo": "Pipeline filters"
+      },
+      "errores": {
+        "etapaNoDisponible": "The stage is not in the demonstration catalog.",
+        "mutacionEnCurso": "A change is already processing for this opportunity.",
+        "etapaOrigenCambiante": "The origin stage changed; refresh the board before trying again.",
+        "transicionNoPermitida": "The requested transition is not allowed."
+      },
+      "etapas": {
+        "nueva": "New opportunity",
+        "calificada": "Qualified",
+        "negociacion": "Negotiation",
+        "propuesta": "Proposal sent",
+        "ganada": "Won",
+        "perdida": "Lost"
+      }
+    },
+    "tareas": {
+      "titulo": "Commercial tasks",
+      "buscar": "Search tasks by title or description",
+      "noDisponible": "The commercial task service is not configured yet.",
+      "sinRegistros": "No tasks match this query.",
+      "errorConsulta": "Tasks could not be loaded. Try again.",
+      "vencida": "Overdue task",
+      "crearDesdeRecurso": "Create related task",
+      "volverListado": "Back to tasks",
+      "iniciar": "Start task",
+      "completar": "Complete task",
+      "cancelar": "Cancel task",
+      "reprogramar": "Reschedule task",
+      "reabrir": "Reopen task",
+      "reconciliar": "Refresh current status",
+      "resultadoIncierto": "The operation result is unconfirmed. Check the current status before trying another action.",
+      "estados": {
+        "pendiente": "Pending",
+        "enProceso": "In progress",
+        "completada": "Completed",
+        "cancelada": "Cancelled"
+      },
+      "tipos": {
+        "llamada": "Call",
+        "correo": "Email",
+        "reunion": "Meeting",
+        "visita": "Visit",
+        "revision": "Review",
+        "documentacion": "Documentation",
+        "otro": "Other"
+      },
+      "prioridades": {
+        "baja": "Low",
+        "normal": "Normal",
+        "alta": "High",
+        "urgente": "Urgent"
+      },
+      "resultados": {
+        "completada": "Completed",
+        "sinRespuesta": "No response",
+        "requiereSeguimiento": "Follow-up required",
+        "noProcede": "Not applicable",
+        "otro": "Other"
+      },
+      "campos": {
+        "id": "Identifier",
+        "titulo": "Title",
+        "descripcion": "Description",
+        "tipo": "Task type",
+        "prioridad": "Priority",
+        "estado": "Status",
+        "responsable": "Owner",
+        "responsableAsignado": "Assigned owner",
+        "usuarioCreador": "Created by",
+        "empresa": "Related commercial company",
+        "cliente": "Customer",
+        "contacto": "Contact",
+        "prospecto": "Lead",
+        "oportunidad": "Opportunity",
+        "llamada": "Call",
+        "seguimiento": "Follow-up",
+        "actividad": "Activity",
+        "inicioPrevisto": "Planned start",
+        "venceEn": "Due date",
+        "finalizadaEn": "Completed at",
+        "resultado": "Result",
+        "observaciones": "Notes",
+        "relacion": "Commercial relation",
+        "venceDesde": "Due from",
+        "venceHasta": "Due through"
+      },
+      "secciones": {
+        "general": "General information",
+        "relaciones": "Commercial relations",
+        "programacion": "Schedule",
+        "asignacion": "Assignment",
+        "resultado": "Results and notes"
+      },
+      "crear": {
+        "titulo": "Create commercial task",
+        "accion": "New task"
+      },
+      "editar": {
+        "titulo": "Edit commercial task",
+        "accion": "Edit task"
+      },
+      "detalle": {
+        "titulo": "Commercial task details",
+        "accion": "View details"
+      },
+      "misTareas": {
+        "titulo": "My tasks",
+        "accion": "My tasks"
+      },
+      "asignaciones": {
+        "titulo": "Commercial assignments",
+        "descripcion": "Assign or reassign tasks to authorized owners in the active business context.",
+        "accion": "Manage assignments",
+        "tarea": "Task",
+        "seleccionarTarea": "Select a task",
+        "responsableActual": "Current owner",
+        "sinResponsable": "Unassigned",
+        "nuevoResponsable": "New owner",
+        "seleccionarResponsable": "Select an authorized owner",
+        "motivo": "Reason for assignment or reassignment",
+        "asignar": "Assign",
+        "reasignar": "Reassign",
+        "confirmarAsignar": "Confirm assigning “{tarea}”?",
+        "confirmarReasignar": "Confirm reassigning “{tarea}”?",
+        "confirmada": "The assignment was confirmed.",
+        "selectorNoDisponible": "The authorized owner catalog is available only in local demonstration mode.",
+        "noDisponible": "Assignment management is not available yet.",
+        "error": "The assignment could not be completed. Check its status before retrying."
+      },
+      "errores": {
+        "transicionNoPermitida": "This transition is not allowed for the current status.",
+        "mutacionEnCurso": "An operation for this task is already in progress.",
+        "yaAsignada": "The task already has an owner. Use reassignment.",
+        "sinAsignacion": "The task has no assignment to reassign.",
+        "asignacion": "The assignment could not be updated."
+      }
+    },
+    "historial": {
+      "titulo": "Commercial history",
+      "descripcion": "Review confirmed commercial events in the active context in chronological order.",
+      "cronologia": "Commercial timeline",
+      "buscar": "Search history",
+      "todos": "All",
+      "aplicar": "Apply filters",
+      "limpiar": "Clear filters",
+      "sinEventos": "There are no commercial events for the selected filters.",
+      "noDisponible": "Commercial history is unavailable until its authorized service is configured.",
+      "reintentar": "Refresh history",
+      "verDetalle": "View event",
+      "verHistorialEntidad": "View commercial history",
+      "verHistorialEntidadDe": "View history for {nombre}",
+      "relaciones": "Related commercial records",
+      "programado": "Scheduled event; it has not occurred yet.",
+      "volver": "Back to history",
+      "volverCrm": "Back to CRM",
+      "paginacion": "Commercial history pagination",
+      "resultados": "Visible events {desde}–{hasta} of {total}",
+      "anterior": "Previous page",
+      "siguiente": "Next page",
+      "campos": { "tipo": "Event type", "recurso": "Commercial resource", "responsable": "Responsible user", "responsableId": "Authorized responsible user", "entidadTipo": "Related entity type", "entidadId": "Entity identifier", "desde": "From", "hasta": "To", "fecha": "Date and time", "registro": "Related record", "descripcion": "Description", "estadoAnterior": "Previous state", "estadoPosterior": "Current state", "resultado": "Outcome" },
+      "detalle": { "titulo": "Commercial event details" },
+      "entidad": { "titulo": "Commercial entity history", "referenciaInvalida": "The entity type or identifier is invalid." },
+      "tipos": { "registroCreado": "Record created", "registroActualizado": "Record updated", "etapaCambiada": "Stage changed", "llamadaIniciada": "Call started", "llamadaFinalizada": "Call completed", "seguimientoCompletado": "Follow-up completed", "seguimientoReprogramado": "Follow-up rescheduled", "actividadRegistrada": "Activity recorded", "tareaAsignada": "Task assigned", "tareaReasignada": "Task reassigned", "tareaFinalizada": "Task completed", "tareaActualizada": "Task updated" }
+    },
+    "recursos": { "empresas": "Companies", "clientes": "Customers", "contactos": "Contacts", "prospectos": "Leads", "oportunidades": "Opportunities", "llamadas": "Calls", "seguimientos": "Follow-ups", "actividades": "Activities", "tareas": "Tasks" }
+  },
+  "panel": {
+    "descripcion": "Overview of the active business context.",
+    "actualizadoEn": "Last updated:",
+    "filtros": {
+      "titulo": "Dashboard filters",
+      "periodo": "Period",
+      "comparativa": "Comparison",
+      "fechaInicial": "Start date",
+      "fechaFinal": "End date",
+      "aplicar": "Apply filters",
+      "restablecer": "Reset",
+      "actualizar": "Refresh information",
+      "resumen": "Applied filters:",
+      "consultando": "Updating indicators and charts…",
+      "contextoRequerido": "Confirm a company and branch with a time zone to query the dashboard.",
+      "rangoInvalido": "Review the range: enter valid dates and ensure the start date is not after the end date.",
+      "sinContexto": "There is no confirmed business context.",
+      "periodos": {
+        "hoy": "Today",
+        "ayer": "Yesterday",
+        "semana-actual": "This week (Monday through today)",
+        "semana-anterior": "Previous week (Monday through Sunday)",
+        "mes-actual": "This month (to date)",
+        "mes-anterior": "Previous month",
+        "trimestre-actual": "This quarter (to date)",
+        "anio-actual": "This year (to date)",
+        "personalizado": "Custom period"
+      },
+      "comparativas": {
+        "sin-comparativa": "No comparison",
+        "periodo-anterior-equivalente": "Previous period of equal duration",
+        "mismo-periodo-anio-anterior": "Same range last year"
+      }
+    },
+    "contexto": {
+      "empresa": "Active company",
+      "sucursal": "Active branch",
+      "confirmado": "Context confirmed",
+      "noDisponible": "There is no confirmed business context available."
+    },
+    "secciones": {
+      "indicadores": "Business indicators",
+      "accesos": "Quick links",
+      "descripcionAccesos": "Navigation to registered and authorized modules.",
+      "resumenes": "Module summaries",
+      "descripcionResumenes": "Information for authorized modules in the active context.",
+      "descripcionIndicadores": "Overview of the company’s main modules.",
+      "graficos": "Analysis and trends",
+      "descripcionGraficos": "Visualizations will be available when their data sources are integrated.",
+      "operaciones": "Daily operations",
+      "descripcionOperaciones": "Activity, tasks, and alerts for the active context."
+    },
+    "widgets": {
+      "disponibilidadPendiente": "Information will appear when the corresponding business services are integrated.",
+      "ventas": {
+        "titulo": "Sales"
+      },
+      "compras": {
+        "titulo": "Purchases"
+      },
+      "clientes": {
+        "titulo": "Customers"
+      },
+      "inventario": {
+        "titulo": "Inventory"
+      },
+      "cuentasPorCobrar": {
+        "titulo": "Accounts receivable"
+      },
+      "cuentasPorPagar": {
+        "titulo": "Accounts payable"
+      },
+      "resumenVentas": {
+        "titulo": "Sales summary"
+      },
+      "ingresosEgresos": {
+        "titulo": "Income and expenses"
+      },
+      "actividadComercial": {
+        "titulo": "Commercial activity"
+      },
+      "resumenesModulos": {
+        "titulo": "Business summary by module"
+      },
+      "resumenesDescripcion": "Available indicators and status of registered modules.",
+      "actividadReciente": {
+        "titulo": "Recent activity"
+      },
+      "tareas": {
+        "titulo": "Tasks"
+      },
+      "alertasEmpresariales": {
+        "titulo": "Business alerts"
+      },
+      "accesosRapidos": {
+        "titulo": "Quick links"
+      }
+    },
+    "operaciones": {
+      "respuestaParcial": "This section contains only valid records from a partial response.",
+      "errorContrato": "The service returned operational records in an invalid format.",
+      "prioridad": "Priority",
+      "actividad": {
+        "titulo": "Recent activity"
+      },
+      "tareas": {
+        "titulo": "Pending tasks",
+        "fechaVencimiento": "Due",
+        "pendiente": "Pending",
+        "completada": "Completed",
+        "vencida": "Overdue"
+      },
+      "alertas": {
+        "titulo": "Business alerts"
+      },
+      "prioridades": {
+        "baja": "Low",
+        "normal": "Normal",
+        "alta": "High",
+        "urgente": "Urgent"
+      },
+      "severidades": {
+        "informativa": "Informational",
+        "advertencia": "Warning",
+        "critica": "Critical"
+      },
+      "tiposActividad": {
+        "creacion": "Created",
+        "actualizacion": "Updated",
+        "eliminacion": "Deleted",
+        "aprobacion": "Approved",
+        "comentario": "Comment",
+        "completado": "Completed"
+      },
+      "modulos": {
+        "crm": "CRM",
+        "ventas": "Sales",
+        "inventario": "Inventory",
+        "compras": "Purchases",
+        "finanzas": "Finance",
+        "facturacion": "Invoicing"
+      }
+    },
+    "accesos": {
+      "lista": "Quick links to business modules"
+    },
+    "personalizacion": {
+      "abrir": "Customize dashboard",
+      "titulo": "Customize dashboard",
+      "descripcion": "Organize, show, or hide the {cantidad} available widgets.",
+      "listaWidgets": "Dashboard widget arrangement",
+      "mostrarWidget": "Show {nombre}",
+      "dimension": "Width",
+      "dimensionWidget": "Width of {nombre}",
+      "columnas": "{cantidad} columns",
+      "orden": "Widget order",
+      "subir": "Move {nombre} up",
+      "bajar": "Move {nombre} down",
+      "arrastrar": "Drag to reorder",
+      "errorPersistencia": "Browser storage is blocked. This arrangement will only remain active for this session.",
+      "guardar": "Save arrangement",
+      "restablecer": "Reset arrangement"
+    },
+    "resumenes": {
+      "respuestaParcial": "Only valid summaries from the response are shown.",
+      "operacionesPendientes": "Pending operations",
+      "abrirModulo": "View module",
+      "noDisponibleDescripcion": "No summary data is available for this module.",
+      "errorDescripcion": "The received summary could not be validated.",
+      "estados": {
+        "disponible": "Data available",
+        "vacio": "No data",
+        "error": "Data error",
+        "noDisponible": "Unavailable",
+        "noAutorizado": "Not authorized"
+      }
+    },
+    "estados": {
+      "datosDisponibles": "Indicator available",
+      "noAutorizado": "Information not authorized",
+      "noAutorizadoDescripcion": "This information is hidden because authorization is not confirmed.",
+      "noDisponible": "Information unavailable",
+      "noDisponibleDescripcion": "This content will be enabled when its module and service are implemented.",
+      "vacio": "No information to display",
+      "vacioDescripcion": "There is no information for the selected filters.",
+      "error": "This information could not be loaded.",
+      "errorDescripcion": "Try again when the service is available."
+    },
+    "errores": {
+      "servicioNoConfigurado": "The indicator service is not configured yet.",
+      "respuestaInvalida": "The service returned data in an invalid format."
+    },
+    "kpi": {
+      "valorNoDisponible": "Value unavailable",
+      "periodosSeries": "Series periods",
+      "valorInvalido": "Invalid value",
+      "sinComparativa": "No comparison data",
+      "variacion": "Indicator change",
+      "periodoAnterior": "Comparison period",
+      "valorPeriodoAnterior": "Comparison period value",
+      "variacionAbsoluta": "Absolute change",
+      "variacionPorcentual": "Percentage change",
+      "aumento": "Increase",
+      "disminucion": "Decrease",
+      "sinCambio": "No change",
+      "interpretacionNeutral": "The direction of a change does not determine whether the result is favorable.",
+      "monedasIncompatibles": "The comparison is hidden because the currencies do not match.",
+      "porcentajeInvalido": "Percentage unavailable",
+      "personas": "people",
+      "unidades": "units",
+      "actualizadoEn": "Updated"
+    },
+    "graficos": {
+      "consultarTabla": "View data as a table",
+      "serie": "Series",
+      "etiqueta": "Period or category",
+      "valor": "Value",
+      "valorNoDisponible": "Value unavailable",
+      "descripcionVentas": "Sales line for the current period and comparison when compatible series are provided.",
+      "descripcionFinanciera": "Grouped bars for income and expenses received for the period.",
+      "descripcionActividad": "Proportional distribution of the commercial activity categories received.",
+      "noAutorizado": "Chart not authorized",
+      "noAutorizadoDescripcion": "Data is hidden because authorization for this information was not confirmed.",
+      "respuestaInvalida": "The service returned a chart series in an invalid format.",
+      "errorCarga": "The chart component could not be loaded.",
+      "monedasIncompatibles": "Series with different currencies cannot be compared.",
+      "series": {
+        "ventas-periodo-actual": "Current period sales",
+        "ventas-periodo-comparativo": "Comparison period sales",
+        "ingresos": "Income",
+        "egresos": "Expenses",
+        "actividad-comercial": "Commercial activity"
+      },
+      "categorias": {
+        "prospectos": "Prospects",
+        "oportunidades": "Opportunities",
+        "cotizaciones": "Quotes",
+        "negociaciones": "Negotiations",
+        "ganadas": "Won transactions"
+      }
+    }
+  },
   "acciones": {
     "nuevo": "New",
     "crear": "Create",
@@ -48,7 +1131,6 @@
     "fallidos": "Failed",
     "inciertos": "Uncertain",
     "noEjecutados": "Not executed",
-    "verDetalle": "View details",
     "cerrarSesion": "Sign out"
   },
   "notificaciones": {
@@ -123,6 +1205,20 @@
     "colapsarMenu": "Collapse menu",
     "modulosEmpresariales": "Business modules"
   },
+  "cuenta": {
+    "descripcion": "Review confirmed information about your user, context, and preferences.",
+    "identidad": "Identity",
+    "nombre": "Name",
+    "correo": "Email address",
+    "identificador": "User identifier",
+    "roles": "Confirmed roles",
+    "contexto": "Business context",
+    "preferencias": "Current preferences",
+    "sesion": "Session",
+    "estadoSesion": "Status",
+    "sesionActiva": "Authenticated session",
+    "expiracionSesion": "Available validity"
+  },
   "preferencias": {
     "apariencia": "Appearance",
     "titulo": "Preferences",
@@ -137,6 +1233,68 @@
     "amplia": "Spacious",
     "espanol": "Spanish",
     "ingles": "English"
+  },
+  "autenticacion": {
+    "marca": "Enterprise ERP",
+    "iniciarSesion": "Sign in",
+    "errorTitulo": "We could not sign you in",
+    "descripcionAcceso": "Enter your details to continue to the system.",
+    "correo": "Email address",
+    "contrasena": "Password",
+    "acceder": "Access the system",
+    "autenticando": "Validating access…",
+    "sesionConfirmada": "Session confirmed",
+    "estadoNoConfirmado": "Access has not been confirmed yet.",
+    "verificandoSesion": "Verifying session…",
+    "sinSesionActiva": "There is no active session.",
+    "cerrandoSesion": "Signing out…",
+    "sesionNoVerificable": "The session could not be verified.",
+    "servicioNoDisponible": "The authentication service is unavailable. Please try again later.",
+    "reintentarVerificacion": "Retry verification",
+    "errorAcceso": "We could not validate your access. Check your details and try again.",
+    "errorNavegacion": "Your session was confirmed, but the dashboard could not be opened. You can continue from the system navigation.",
+    "panelInstitucional": "Business management in one place",
+    "descripcionInstitucional": "View your organization’s tools and information through a centralized experience.",
+    "beneficioModular": "Modules organized by work area",
+    "beneficioContexto": "Business context available according to your access",
+    "beneficioPreferencias": "Configurable language and appearance preferences",
+    "mostrarContrasena": "Show password",
+    "ocultarContrasena": "Hide password",
+    "olvidasteContrasena": "Forgot your password?",
+    "recuperarContrasena": "Recover password",
+    "descripcionRecuperacion": "Request instructions to reset your password.",
+    "enviarInstrucciones": "Send instructions",
+    "solicitudAceptada": "Request received",
+    "recuperacionAceptada": "If an account is associated with this email address, you will receive instructions to reset your password.",
+    "errorRecuperacion": "We could not process the request. Please try again later.",
+    "restablecerContrasena": "Reset password",
+    "errorRestablecimientoTitulo": "We could not reset the password",
+    "botonRestablecer": "Reset password",
+    "descripcionRestablecimiento": "Enter the associated email address and create a new password.",
+    "nuevaContrasena": "New password",
+    "confirmarContrasena": "Confirm password",
+    "contrasenasNoCoinciden": "Passwords do not match.",
+    "restablecimientoConfirmado": "The password change request was accepted. You can return to sign in.",
+    "errorRestablecimiento": "We could not reset the password. Check the link and try again.",
+    "enlaceIncompleto": "The link is incomplete or does not contain a usable token. Request new instructions.",
+    "enlaceIncompletoTitulo": "Incomplete reset link",
+    "restablecimientoConfirmadoTitulo": "Request accepted",
+    "solicitarNuevoEnlace": "Request new instructions",
+    "regresarInicioSesion": "Return to sign in",
+    "cierreRemotoPendienteTitulo": "Local access closed",
+    "cierreRemotoPendiente": "Access was closed on this device, but the server sign-out could not be confirmed.",
+    "modoDemostracion": "Local demo mode",
+    "ingresarDemostracion": "Continue without credentials (demo)",
+    "transporteDemostracionBloqueado": "External requests are blocked during the demo session.",
+    "operacionDemostracionNoDisponible": "This operation is unavailable in the local demo."
+  },
+  "autorizacion": {
+    "accesoDenegado": {
+      "titulo": "Access denied",
+      "descripcion": "Your session cannot access this option. Contact your organization administrator if you need assistance.",
+      "estado": "Access restricted",
+      "regresar": "Continue to home"
+    }
   },
   "modulos": {
     "autenticacion": "Authentication",
@@ -283,6 +1441,37 @@
     "seleccionarSucursal": "Select branch",
     "sucursalActual": "Current branch"
   },
+  "contexto": {
+    "titulo": "Select company and branch",
+    "descripcion": "Choose the authorized business context to continue.",
+    "buscarEmpresa": "Search company",
+    "empresa": "Company",
+    "empresaAyuda": "Only companies authorized for your user are shown.",
+    "seleccionarEmpresa": "Select a company",
+    "sucursal": "Branch",
+    "sucursalAyuda": "Available branches belong to the selected company.",
+    "seleccionarSucursal": "Select a branch",
+    "sinSucursal": "Continue without a branch",
+    "noSeleccionada": "No company selected",
+    "resumen": "Selected context",
+    "sinSeleccion": "Select a company to continue.",
+    "sinEmpresas": "No companies available",
+    "sinEmpresasDescripcion": "Your user has no available authorized companies, or they could not be retrieved.",
+    "moneda": "Currency",
+    "zonaHoraria": "Time zone",
+    "confirmacionExitosa": "The business context was confirmed.",
+    "confirmado": "Context confirmed by the server",
+    "porConfirmar": "Provisional selection; server confirmation is pending",
+    "escrituraPendiente": "Finish the operation in progress before changing the business context.",
+    "continuar": "Continue",
+    "cargandoEmpresas": "Loading authorized companies…",
+    "errorTitulo": "Could not load or confirm the context",
+    "confirmacionPendiente": "This selection has not yet been confirmed by the server.",
+    "cambiarEmpresa": "Change company or branch",
+    "cambiando": "Context change in progress",
+    "sinConfirmar": "No confirmed business context",
+    "estado": "Context status"
+  },
   "pdf": {
     "generar": "Generate PDF",
     "descargar": "Download PDF",
@@ -335,6 +1524,7 @@
       "inesperado": "An unexpected error occurred while processing the request.",
       "solicitudIncorrecta": "The request has an invalid format.",
       "autenticacion": "Authentication is required to continue.",
+      "credencialesInvalidas": "We could not sign in with those credentials.",
       "demasiadasSolicitudes": "Too many requests were received. Wait before trying again.",
       "errorServidor": "The server could not complete the request.",
       "cancelada": "The request was canceled."

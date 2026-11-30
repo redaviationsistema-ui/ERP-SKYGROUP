@@ -9,6 +9,8 @@ export function useRecurso(servicio, opciones = {}) {
   const seleccion = useSeleccionRegistros(() => coleccion.datos.value?.datos, opciones)
   const mutaciones = useMutacionesRecurso(servicio, {
     opcionesSolicitud: opciones.opcionesSolicitud,
+    requisitosAutorizacion: opciones.requisitosAutorizacion,
+    requisitosPorOperacion: opciones.requisitosPorOperacion,
     trasExito: opciones.recargarTrasMutacion && typeof servicio.listar === 'function'
       ? () => coleccion.recargar() : undefined,
   })

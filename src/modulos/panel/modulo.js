@@ -10,5 +10,5 @@ export const moduloPanel = Object.freeze({
   requiereAutenticacion: true,
   requiereEmpresa: true,
   alcanceEmpresarial: 'empresa',
-  estadoImplementacion: 'pendiente',
+  estadoImplementacion: 'disponible',
 })

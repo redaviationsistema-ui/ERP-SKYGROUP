@@ -1,5 +1,6 @@
 import { computed, getCurrentScope, onScopeDispose, ref } from 'vue'
 import { normalizarErrorApi } from '@/servicios/api/errores'
+import { puedeIniciarSolicitudContextual, registrarSolicitudContextual } from '@/servicios/api/gestor-solicitudes'
 
 const ESTADOS_SOLICITUD = Object.freeze(['inactivo', 'cargando', 'exitoso', 'error', 'cancelado'])
 
@@ -33,11 +34,30 @@ export function useSolicitud(operacion, opciones = {}) {
 
   async function ejecutar(...argumentos) {
     if (liberada) return undefined
+    if (!puedeIniciarSolicitudContextual(opciones.alcanceSolicitud ?? 'contexto')) {
+      cancelar()
+      datos.value = null
+      error.value = Object.freeze({ tipo: 'autorizacion', estado: 403, claveMensaje: 'errores.api.accesoDenegado', cancelado: false, reintentable: false })
+      estado.value = 'error'
+      return undefined
+    }
     const senalExterna = typeof opciones.signal === 'function' ? opciones.signal(...argumentos) : opciones.signal
     cancelar()
     const identificador = ++secuencia
     const controlador = new AbortController()
     controladorActivo = controlador
+    const seguimiento = registrarSolicitudContextual(controlador.signal, {
+      tipo: opciones.tipoOperacion ?? 'lectura',
+      alcance: opciones.alcanceSolicitud ?? 'contexto',
+      cancelar: () => controlador.abort(),
+      alInvalidar: () => {
+        if (identificador !== secuencia) return
+        datos.value = null
+        error.value = null
+        cargando.value = false
+        estado.value = 'cancelado'
+      },
+    })
     let retirarSenalExterna = null
 
     if (senalExterna) {
@@ -67,12 +87,12 @@ export function useSolicitud(operacion, opciones = {}) {
     try {
       if (controlador.signal.aborted) return undefined
       const resultado = await operacion(...argumentos, { signal: controlador.signal })
-      if (identificador !== secuencia || controlador.signal.aborted) return undefined
+      if (identificador !== secuencia || controlador.signal.aborted || !seguimiento.sigueVigente()) return undefined
       datos.value = resultado
       estado.value = 'exitoso'
       return resultado
     } catch (errorSolicitud) {
-      if (identificador !== secuencia) return undefined
+      if (identificador !== secuencia || !seguimiento.sigueVigente()) return undefined
       const errorNormalizado = normalizarErrorApi(errorSolicitud)
       if (errorNormalizado.cancelado || controlador.signal.aborted) {
         estado.value = 'cancelado'
@@ -84,6 +104,7 @@ export function useSolicitud(operacion, opciones = {}) {
       if (opciones.lanzarError) throw errorSolicitud
       return undefined
     } finally {
+      seguimiento.cerrar()
       retirarSenalExterna?.()
       if (identificador === secuencia) {
         cargando.value = false

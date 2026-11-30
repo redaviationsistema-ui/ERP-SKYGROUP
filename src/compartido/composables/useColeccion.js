@@ -8,6 +8,7 @@ export function useColeccion(servicio, {
   parametrosIniciales = {},
   conservarDatosDuranteCarga = true,
   opcionesSolicitud = {},
+  alcanceSolicitud = 'contexto',
 } = {}) {
   const iniciales = copiarParametros(parametrosIniciales)
   const parametros = shallowRef(copiarParametros(iniciales))
@@ -15,7 +16,7 @@ export function useColeccion(servicio, {
   const solicitud = useSolicitud((consulta, opciones, { signal }) => {
     if (typeof servicio.listar !== 'function') throw new TypeError('La operación listar no está habilitada.')
     return servicio.listar(consulta, { ...opciones, signal })
-  }, { signal: (_, opciones) => opciones.signal, interpretarError: interpretarErrorRecurso })
+  }, { signal: (_, opciones) => opciones.signal, interpretarError: interpretarErrorRecurso, alcanceSolicitud, tipoOperacion: 'lectura' })
 
   const resultadoVisible = computed(() => conservarDatosDuranteCarga || solicitud.estado.value === 'exitoso'
     ? solicitud.datos.value : null)

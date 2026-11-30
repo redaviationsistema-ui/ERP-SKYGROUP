@@ -88,6 +88,7 @@ export function obtenerIdentificadorDesdeRespuesta(respuesta) {
 
 const CLAVES_PRESENTACION = new Set([
   ...Object.values(CLAVES_POR_ESTADO).map(([, clave]) => clave),
+  'errores.api.credencialesInvalidas',
   'errores.api.conexion',
   'errores.api.inesperado',
 ])

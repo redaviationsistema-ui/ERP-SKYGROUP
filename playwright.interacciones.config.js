@@ -7,11 +7,12 @@ export default defineConfig({
   testMatch: ['interacciones.e2e.js', 'listado.e2e.js', 'formulario-dinamico.e2e.js', 'creacion.e2e.js', 'edicion.e2e.js', 'detalle.e2e.js', 'acciones.e2e.js', 'crud-integracion.e2e.js'],
   use: {
     ...configuracion.use,
-    baseURL: 'http://127.0.0.1:5175',
+    baseURL: 'http://127.0.0.1:5173',
   },
   webServer: {
     ...configuracion.webServer,
-    url: 'http://127.0.0.1:5175',
-    command: 'npm run dev -- --host 127.0.0.1 --port 5175 --strictPort --bypass-lock',
+    url: 'http://127.0.0.1:5173',
+    command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
+    reuseExistingServer: true,
   },
 })

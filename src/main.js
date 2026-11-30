@@ -4,5 +4,5 @@ import { inicializarAplicacion } from '@/aplicacion/inicializacion'
 import './recursos/estilos/principal.css'
 
 const aplicacion = createApp(App)
-inicializarAplicacion(aplicacion)
+await inicializarAplicacion(aplicacion)
 aplicacion.mount('#app')

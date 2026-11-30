@@ -1,0 +1,6 @@
+export * from './crm.contratos'
+export * from './empresas.contratos'
+export * from './clientes.contratos'
+export * from './contactos.contratos'
+export * from './prospectos.contratos'
+export * from './oportunidades.contratos'

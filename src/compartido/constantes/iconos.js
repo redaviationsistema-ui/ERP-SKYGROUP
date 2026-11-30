@@ -27,6 +27,7 @@ import {
   ListFilter,
   LoaderCircle,
   Menu,
+  Minus,
   Monitor,
   Moon,
   Pencil,
@@ -41,6 +42,8 @@ import {
   ShoppingCart,
   Sun,
   TriangleAlert,
+  TrendingDown,
+  TrendingUp,
   UserRoundCog,
   UsersRound,
   Wallet,
@@ -104,6 +107,11 @@ export const CATALOGO_ICONOS = Object.freeze({
     cancelado: Ban,
     desconocido: CircleHelp,
   }),
+  indicadores: Object.freeze({
+    aumento: TrendingUp,
+    disminucion: TrendingDown,
+    neutral: Minus,
+  }),
 })
 
 const ICONO_RESPALDO = CATALOGO_ICONOS.estados.desconocido
@@ -111,6 +119,7 @@ const GRUPOS_ICONOS = Object.freeze([
   CATALOGO_ICONOS.modulos,
   CATALOGO_ICONOS.acciones,
   CATALOGO_ICONOS.estados,
+  CATALOGO_ICONOS.indicadores,
   CATALOGO_ICONOS.temas,
 ])
 

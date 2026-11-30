@@ -1,10 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import SelectorIdioma from '@/compartido/componentes/navegacion/SelectorIdioma.vue'
 import SelectorTema from '@/compartido/componentes/preferencias/SelectorTema.vue'
 import PanelPreferencias from '@/compartido/componentes/preferencias/PanelPreferencias.vue'
+import { EVENTO_ABRIR_PREFERENCIAS } from '@/compartido/constantes/eventos-interfaz'
 
 const panelAbierto = ref(false)
+function abrirPreferencias() { panelAbierto.value = true }
+onMounted(() => window.addEventListener(EVENTO_ABRIR_PREFERENCIAS, abrirPreferencias))
+onBeforeUnmount(() => window.removeEventListener(EVENTO_ABRIR_PREFERENCIAS, abrirPreferencias))
 </script>
 
 <template>

@@ -5,6 +5,7 @@ import BotonBase from '../botones/BotonBase.vue'
 import BotonIcono from '../botones/BotonIcono.vue'
 import MenuAcciones from '../interacciones/MenuAcciones.vue'
 import { accionDisponible, prepararAcciones } from '../../contratos/acciones.contratos'
+import { useAutorizacion } from '@/compartido/composables/useAutorizacion'
 
 const propiedades = defineProps({
   registro: { type: Object, required: true },
@@ -20,8 +21,9 @@ const propiedades = defineProps({
 })
 const emitir = defineEmits(['seleccionar', 'detalle', 'editar', 'eliminar'])
 const { t } = useI18n()
+const autorizacion = useAutorizacion()
 const disponibles = computed(() => prepararAcciones(propiedades.acciones, 'individual')
-  .filter((accion) => accionDisponible(accion, propiedades.registro)))
+  .filter((accion) => accionDisponible(accion, propiedades.registro, autorizacion.puede)))
 const modeloMenu = computed(() => disponibles.value.map((accion) => ({
   id: accion.id,
   etiqueta: accion.claveEtiqueta ? t(accion.claveEtiqueta) : accion.etiqueta,
@@ -32,6 +34,8 @@ const modeloMenu = computed(() => disponibles.value.map((accion) => ({
 
 const seleccionar = (accion) => {
   const configurada = disponibles.value.find(({ id }) => id === accion) ?? { id: accion }
+  const requisitos = configurada.requisitosAutorizacion ?? configurada.autorizacion
+  if (requisitos != null && !autorizacion.puede(requisitos)) return
   emitir('seleccionar', {
     accion: configurada,
     accionId: configurada.id,

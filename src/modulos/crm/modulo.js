@@ -9,6 +9,7 @@ export const moduloCrm = Object.freeze({
   tipo: 'empresarial',
   requiereAutenticacion: true,
   requiereEmpresa: true,
+  requisitosAutorizacion: Object.freeze({ permiso: 'crm.consultar', alcanceEmpresarial: 'empresa' }),
   alcanceEmpresarial: 'empresa',
-  estadoImplementacion: 'pendiente',
+  estadoImplementacion: 'desarrollo',
 })

@@ -7,6 +7,7 @@ import { usePaginacion } from './usePaginacion'
 import { useSeleccionRegistros } from './useSeleccionRegistros'
 import { construirParametrosConsulta } from '../utilidades/consultas/construirParametrosConsulta'
 import { copiarValorConsulta } from '../contratos/consultas.contratos'
+import { registrarObservadorSolicitudes } from '@/servicios/api/gestor-solicitudes'
 
 export function useConsultaRecurso(servicio, opciones = {}) {
   const filtros = useFiltros(opciones.filtros)
@@ -114,8 +115,13 @@ export function useConsultaRecurso(servicio, opciones = {}) {
     }
   }
 
+  const retirarObservadorContexto = registrarObservadorSolicitudes(() => {
+    if (!liberada) restablecerConsulta()
+  })
+
   if (getCurrentScope()) onScopeDispose(() => {
     liberada = true
+    retirarObservadorContexto()
     cancelar()
   })
 

@@ -13,6 +13,8 @@ export function crearRutaModulo(modulo) {
       moduloId: modulo.id,
       claveTitulo: modulo.claveTitulo,
       requiereAutenticacion: modulo.requiereAutenticacion,
+      clasificacionAcceso: modulo.requiereAutenticacion ? 'privada' : 'publica',
+      ...(modulo.requisitosAutorizacion ? { requisitosAutorizacion: modulo.requisitosAutorizacion } : {}),
       requiereEmpresa: modulo.requiereEmpresa,
       alcanceEmpresarial: modulo.alcanceEmpresarial,
       estadoImplementacion: modulo.estadoImplementacion,

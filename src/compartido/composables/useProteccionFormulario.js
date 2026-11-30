@@ -1,5 +1,6 @@
 import { onScopeDispose, readonly, shallowRef } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+import { salidaForzosaSolicitud } from '@/servicios/api/gestor-solicitudes'
 
 /** Vincula la protección del borrador a la vista registrada en el router. */
 export function useProteccionFormulario(formulario, { identificarBorrador } = {}) {
@@ -27,7 +28,13 @@ export function useProteccionFormulario(formulario, { identificarBorrador } = {}
   }
 
   // Regresar, Cancelar y las demás navegaciones comparten esta única guardia.
-  onBeforeRouteLeave(() => solicitar('salir'))
+  onBeforeRouteLeave(() => {
+    if (salidaForzosaSolicitud()) {
+      resolverConfirmacion(false)
+      return true
+    }
+    return solicitar('salir')
+  })
   if (identificarBorrador) {
     onBeforeRouteUpdate((destino, origen) => Object.is(identificarBorrador(destino), identificarBorrador(origen))
       || solicitar('salir'))

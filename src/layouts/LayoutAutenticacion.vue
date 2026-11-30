@@ -2,6 +2,7 @@
 import { RouterView } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SelectorIdioma from '@/compartido/componentes/navegacion/SelectorIdioma.vue'
+import SelectorTema from '@/compartido/componentes/preferencias/SelectorTema.vue'
 import ContenedorPrincipal from './componentes/ContenedorPrincipal.vue'
 
 const { t } = useI18n()
@@ -11,7 +12,10 @@ const { t } = useI18n()
   <div class="layout-autenticacion">
     <header class="layout-autenticacion__encabezado">
       <strong>{{ t('sistema.nombre') }}</strong>
-      <SelectorIdioma :mostrar-etiqueta="false" />
+      <div class="layout-autenticacion__preferencias">
+        <SelectorIdioma :mostrar-etiqueta="false" />
+        <SelectorTema compacto />
+      </div>
     </header>
     <ContenedorPrincipal class="layout-autenticacion__contenido">
       <RouterView />
@@ -36,6 +40,7 @@ const { t } = useI18n()
   border-block-end: var(--erp-borde-grosor) solid var(--erp-color-borde);
   background: var(--erp-color-superficie);
 }
+.layout-autenticacion__preferencias { display: inline-flex; align-items: center; gap: var(--erp-espacio-2); }
 .layout-autenticacion__contenido { display: grid; place-items: center; }
-.layout-autenticacion__contenido :deep(.contenedor-pagina) { max-inline-size: 36rem; }
+.layout-autenticacion__contenido { padding: clamp(var(--erp-espacio-3), 4vw, var(--erp-espacio-8)); }
 </style>

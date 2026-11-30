@@ -94,7 +94,7 @@ test('abre directamente las 16 rutas registradas y conserva sus títulos', async
       ruta: enlace.getAttribute('href'),
       titulo: enlace.querySelector('.elemento-menu__titulo').textContent,
     })))
-  for (const { ruta, titulo } of [...modulos, { ruta: '/autenticacion', titulo: 'Autenticación' }]) {
+  for (const { ruta, titulo } of [...modulos, { ruta: '/autenticacion/iniciar-sesion', titulo: 'Iniciar sesión' }]) {
     await page.goto(ruta)
     await expect(page.getByRole('main').getByRole('heading', { name: titulo, exact: true })).toBeVisible()
     await expect(page).toHaveTitle(titulo + ' | ERP')

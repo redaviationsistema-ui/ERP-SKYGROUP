@@ -4,6 +4,7 @@ import { useRegistro } from './useRegistro'
 import { useMutacionesRecurso } from './useMutacionesRecurso'
 import { compararValoresFormulario } from './useCambiosFormulario'
 import { copiarValoresFormulario, esObjetoFormulario, rutasRelacionadas } from '../utilidades/valores-formulario'
+import { registrarObservadorSolicitudes } from '@/servicios/api/gestor-solicitudes'
 
 export function useFormularioRecurso(servicio, {
   valoresIniciales = {},
@@ -12,6 +13,9 @@ export function useFormularioRecurso(servicio, {
   metodoEdicion = 'put',
   politicaLineaBase = 'enviada',
   opcionesSolicitud,
+  alcanceSolicitud = 'contexto',
+  requisitosAutorizacion,
+  requisitosPorOperacion,
   ...opcionesFormulario
 } = {}) {
   if (!['put', 'patch'].includes(metodoEdicion)) throw new TypeError('Método de edición inválido.')
@@ -21,8 +25,8 @@ export function useFormularioRecurso(servicio, {
   }
   const iniciales = copiarValoresFormulario(valoresIniciales)
   const formulario = useFormulario({ ...opcionesFormulario, valoresIniciales: iniciales })
-  const consulta = useRegistro(servicio, { opcionesSolicitud })
-  const mutaciones = useMutacionesRecurso(servicio, { opcionesSolicitud })
+  const consulta = useRegistro(servicio, { opcionesSolicitud, alcanceSolicitud })
+  const mutaciones = useMutacionesRecurso(servicio, { opcionesSolicitud, requisitosAutorizacion, requisitosPorOperacion, alcanceSolicitud })
   const modo = shallowRef('crear')
   const listo = shallowRef(true)
   const errorAdaptacion = shallowRef(null)
@@ -109,9 +113,20 @@ export function useFormularioRecurso(servicio, {
     mutaciones.cancelar()
   }
 
+  const retirarObservadorContexto = registrarObservadorSolicitudes(() => {
+    if (liberado) return
+    cancelar()
+    consulta.restablecer()
+    formulario.establecerValoresIniciales(iniciales)
+    errorAdaptacion.value = null
+    modo.value = 'crear'
+    listo.value = true
+  })
+
   if (getCurrentScope()) onScopeDispose(() => {
     liberado = true
     sesion += 1
+    retirarObservadorContexto()
   })
 
   const errorConsulta = computed(() => consulta.error.value ?? errorAdaptacion.value)

@@ -1,6 +1,7 @@
 import { computed, getCurrentScope, onScopeDispose, readonly, shallowRef } from 'vue'
 import { esIdentificadorRecurso } from '../contratos/recursos.contratos'
 import { useMutacionesRecurso } from './useMutacionesRecurso'
+import { autorizarEnSesionActual } from './useAutorizacion'
 
 export function useAccionesRecurso(servicio, opciones = {}) {
   const mutaciones = useMutacionesRecurso(servicio, opciones)
@@ -10,6 +11,13 @@ export function useAccionesRecurso(servicio, opciones = {}) {
   const confirmacionAbierta = shallowRef(false)
   const resultado = shallowRef(null)
   const error = shallowRef(null)
+
+  function accionAutorizada(accion) {
+    const requisitos = (typeof accion === 'object' && accion !== null
+      ? accion.requisitosAutorizacion ?? accion.autorizacion
+      : undefined) ?? opciones.requisitosAutorizacion
+    return autorizarEnSesionActual(requisitos)
+  }
 
   function seleccionar(registro, id) {
     if (registro == null && id == null) return
@@ -21,6 +29,10 @@ export function useAccionesRecurso(servicio, opciones = {}) {
 
   function solicitar(accion, registro, id) {
     if (mutaciones.ocupado.value) return false
+    if (!accionAutorizada(accion)) {
+      error.value = new Error('La autorización para ejecutar esta acción no está confirmada.')
+      return false
+    }
     seleccionar(registro, id)
     accionSolicitada.value = accion
     resultado.value = null
@@ -34,6 +46,11 @@ export function useAccionesRecurso(servicio, opciones = {}) {
     if (mutaciones.ocupado.value || !accionSolicitada.value || identificador.value === null) return undefined
     const accion = typeof accionSolicitada.value === 'object'
       ? accionSolicitada.value : { id: String(accionSolicitada.value), tipo: 'individual' }
+    if (!accionAutorizada(accion)) {
+      error.value = new Error('La autorización para ejecutar esta acción ya no está disponible.')
+      confirmacionAbierta.value = false
+      return undefined
+    }
     if (accion.tipo === 'navegacion') return resultado.value = { confirmado: true, accion: accion.id }
     if (typeof accion.ejecutora === 'function') {
       try {

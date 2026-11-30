@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import BarraAcciones from '../botones/BarraAcciones.vue'
 import BotonBase from '../botones/BotonBase.vue'
 import MenuAcciones from '../interacciones/MenuAcciones.vue'
+import { useAutorizacion } from '@/compartido/composables/useAutorizacion'
 
 const propiedades = defineProps({
   acciones: { type: Array, default: () => [] },
@@ -18,9 +19,11 @@ const propiedades = defineProps({
 })
 const emitir = defineEmits(['regresar', 'editar', 'recargar', 'seleccionar'])
 const { t } = useI18n()
+const autorizacion = useAutorizacion()
 
 const accionesAdicionales = computed(() => propiedades.acciones.filter((accion) =>
-  accion.visible !== false && accion.id !== 'regresar' && accion.id !== 'editar' && accion.id !== 'recargar'))
+  accion.visible !== false && accion.id !== 'regresar' && accion.id !== 'editar' && accion.id !== 'recargar'
+    && autorizacion.puede(accion.requisitosAutorizacion ?? accion.autorizacion)))
 const menuAcciones = computed(() => accionesAdicionales.value.map((accion) => ({
   id: accion.id,
   etiqueta: accion.claveEtiqueta ? t(accion.claveEtiqueta) : accion.etiqueta,
@@ -33,7 +36,11 @@ function destino(valor, defecto) {
   if (valor === true) return defecto
   return typeof valor === 'string' || (valor && typeof valor === 'object') ? valor : null
 }
-function seleccionar(id) { emitir('seleccionar', id) }
+function seleccionar(id) {
+  const accion = accionesAdicionales.value.find((elemento) => elemento.id === id)
+  const requisitos = accion?.requisitosAutorizacion ?? accion?.autorizacion
+  if (accion && (requisitos == null || autorizacion.puede(requisitos))) emitir('seleccionar', id)
+}
 </script>
 
 <template>

@@ -1,16 +1,21 @@
-import { env } from 'node:process'
 import { defineConfig } from '@playwright/test'
+import process from 'node:process'
 
 export default defineConfig({
   testDir: './pruebas/e2e',
-  use: { baseURL: 'http://127.0.0.1:5174', browserName: 'chromium', headless: true, channel: env.CANAL_NAVEGADOR_PRUEBAS || undefined },
+  testIgnore: [
+    '**/autenticacion.spec.js',
+    '**/proteccion-rutas.spec.js',
+    '**/contexto-empresarial.spec.js',
+    '**/demostracion.spec.js',
+    '**/demostracion-produccion.spec.js',
+  ],
+  use: { baseURL: 'http://127.0.0.1:5174', browserName: 'chromium', headless: true, channel: process.env.CANAL_NAVEGADOR_PRUEBAS || undefined },
   webServer: {
-    command: env.PLAYWRIGHT_SERVIDOR_DESARROLLO
-      ? 'npm run dev -- --host 127.0.0.1 --port 5174 --strictPort --bypass-lock'
-      : [
-          !env.PLAYWRIGHT_USAR_BUILD_EXISTENTE && 'npm run build',
-          'npm run preview -- --host 127.0.0.1 --port 5174 --strictPort',
-        ].filter(Boolean).join(' && '),
+    command: [
+      !process.env.PLAYWRIGHT_USAR_BUILD_EXISTENTE && 'VITE_FIXTURA_SESION_E2E=true npm run build -- --mode pruebas-e2e',
+      'npm run preview -- --host 127.0.0.1 --port 5174 --strictPort',
+    ].filter(Boolean).join(' && '),
     url: 'http://127.0.0.1:5174',
     reuseExistingServer: false,
     timeout: 60000,

@@ -1,0 +1,2 @@
+export const tiposActividad = Object.freeze(['correo', 'mensaje', 'reunion', 'visita', 'nota', 'documentacion', 'cotizacion', 'otro'].map((id) => ({ id, clave: `crm.actividades.tipos.${id}` })))
+export const resultadosActividad = Object.freeze(['contactoEstablecido', 'informacionCompartida', 'requiereRespuesta', 'interesComercial', 'sinResultado', 'otro'].map((id) => ({ id, clave: `crm.actividades.resultados.${id}` })))

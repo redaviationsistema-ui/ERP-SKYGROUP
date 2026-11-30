@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { computed } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useAlmacenPreferencias } from '../../src/almacenes/preferencias.almacen.js'
+import { useAlmacenSesion } from '../../src/almacenes/sesion.almacen.js'
 import { useFormatosRegionales } from '../../src/compartido/composables/useFormatosRegionales.js'
 
 beforeEach(() => setActivePinia(createPinia()))
@@ -74,5 +75,21 @@ describe('useFormatosRegionales', () => {
     expect(formatosEs.idioma.value).toBe('es-MX')
     expect(formatosEn.idioma.value).toBe('en-US')
     expect(formatosEn.formatearFechaLarga('2026-11-27')).toContain('November')
+  })
+
+  it('usa moneda y zona horaria del contexto empresarial confirmado como valores predeterminados', () => {
+    const sesion = useAlmacenSesion()
+    sesion.$patch({
+      usuario: { id: 'usuario-1', permisos: [], roles: [] },
+      sesion: { autenticada: true, contextoEmpresarial: { empresaId: 'empresa-1', moneda: 'CAD', zonaHoraria: 'America/Los_Angeles' } },
+      estado: 'autenticada',
+    })
+    const formatos = useFormatosRegionales()
+    expect(formatos.monedaActiva.value).toBe('CAD')
+    expect(formatos.zonaHorariaActiva.value).toBe('America/Los_Angeles')
+    expect(formatos.formatearMoneda(10)).toContain('CAD')
+    expect(formatos.formatearHora('2026-11-27T18:30:00Z')).toBe(
+      new Intl.DateTimeFormat('es-MX', { timeStyle: 'short', timeZone: 'America/Los_Angeles' }).format(new Date('2026-11-27T18:30:00Z')),
+    )
   })
 })

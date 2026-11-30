@@ -178,6 +178,7 @@ test('selector recibe foco por teclado y expone los idiomas admitidos', async ({
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
   await expect(selector).toBeFocused()
   await expect(selector.locator('option')).toHaveText(['Español', 'English'])
   await expect(selector).toHaveValue('es-MX')
