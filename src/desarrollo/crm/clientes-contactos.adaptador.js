@@ -114,6 +114,20 @@ function fechaCalendarioContexto(instante, zonaHoraria = 'UTC') {
   return new Intl.DateTimeFormat('en-CA', { timeZone: zonaHoraria }).format(fecha)
 }
 
+function agruparRegistros(registros, obtenerClave) {
+  const conteos = new Map()
+  registros.forEach((registro) => {
+    const valor = obtenerClave(registro)
+    if (valor == null || valor === '') return
+    const id = String(idRelacion(valor))
+    if (!id) return
+    const nombre = typeof valor === 'object' ? valor.nombre ?? valor.etiqueta ?? id : id
+    const anterior = conteos.get(id)
+    conteos.set(id, { id, nombre: anterior?.nombre ?? nombre, cantidad: (anterior?.cantidad ?? 0) + 1 })
+  })
+  return [...conteos.values()].sort((a, b) => a.nombre.localeCompare(b.nombre))
+}
+
 /** Agregado local completo para informes; se invoca exclusivamente desde el servicio de demostración protegido. */
 export async function consultarDatosDashboardDemostracion(contexto, filtros = {}) {
   if (!contexto || typeof contexto !== 'object' || !contexto.empresaId || !contexto.usuarioId) {
@@ -165,9 +179,16 @@ export async function consultarDatosDashboardDemostracion(contexto, filtros = {}
     ['tareasVencidas', registros.tareas.filter(({ estado, venceEn }) => ['pendiente', 'enProceso'].includes(estado) && fechaCalendarioContexto(venceEn, contexto.zonaHoraria || 'UTC') < fechaHoy).length],
   ].map(([identificador, valor]) => ({ identificador, valor, tipo: identificador === 'tasaConversion' ? 'porcentual' : 'cantidad', unidad: identificador === 'tasaConversion' ? null : 'registros', ...(identificador === 'tasaConversion' ? { convencionPorcentual: 'fraccion' } : {}), disponibilidad: 'disponible' }))
   const etapasCatalogo = catalogoPipelineDemostracion.etapas
-  const etapas = etapasCatalogo.map(({ id, nombre }) => ({ id, nombre, cantidad: oportunidades.filter(({ etapaComercial }) => String(idRelacion(etapaComercial)) === id).length }))
+  const etapas = etapasCatalogo.map(({ id, nombre, claveNombre }) => ({ id, nombre, claveNombre, cantidad: oportunidades.filter(({ etapaComercial }) => String(idRelacion(etapaComercial)) === id).length }))
+  const distribuciones = [
+    { id: 'prospectosOrigen', nombre: 'Prospectos por origen actual', elementos: agruparRegistros(registros.prospectos, ({ origenComercial }) => origenComercial) },
+    { id: 'oportunidadesCategoria', nombre: 'Oportunidades por categoría actual', elementos: agruparRegistros(oportunidades, ({ categoriaComercial }) => categoriaComercial) },
+    { id: 'llamadasEstado', nombre: 'Llamadas por estado actual', elementos: agruparRegistros(registros.llamadas, ({ estado }) => estado) },
+    { id: 'seguimientosEstado', nombre: 'Seguimientos por estado actual', elementos: agruparRegistros(registros.seguimientos, ({ estado }) => estado) },
+    { id: 'tareasEstado', nombre: 'Tareas por estado actual', elementos: agruparRegistros(registros.tareas, ({ estado }) => estado) },
+  ]
   return {
-    estado: 'disponible', indicadores, etapas,
+    estado: 'disponible', indicadores, etapas, distribuciones,
     valoresPipeline: sumarImportesPorMoneda().filter(({ moneda }) => !filtros.moneda || moneda === filtros.moneda),
     registros,
     actualizadoEn: new Date().toISOString(),

@@ -113,7 +113,7 @@ export const rutaCrm = Object.freeze({
       path: `reportes/${reporte.id}`,
       name: reporte.ruta,
       component: componentesReportes[reporte.id],
-      meta: { ...metaCrm(`${reporte.clave}.titulo`, 'desarrollo'), requisitosAutorizacion: Object.freeze({ permiso: reporte.permiso, alcanceEmpresarial: 'empresa', requiereContextoEmpresarial: true }) },
+      meta: { ...metaCrm(`${reporte.clave}.titulo`, 'desarrollo'), requisitosAutorizacion: null },
     })),
   ],
 })

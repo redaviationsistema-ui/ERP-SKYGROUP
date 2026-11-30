@@ -22,7 +22,8 @@ export const FiltrosDashboardCrmSchema = z.object({
 export const DashboardCrmSchema = z.object({
   estado: z.enum(['disponible', 'noDisponible', 'noAutorizado']),
   indicadores: z.array(IndicadorCrmSchema),
-  etapas: z.array(z.object({ id: z.string(), nombre: z.string(), cantidad: z.number().int().nonnegative() }).strict()),
+  etapas: z.array(z.object({ id: z.string(), nombre: z.string(), claveNombre: z.string().optional(), cantidad: z.number().int().nonnegative() }).strict()),
+  distribuciones: z.array(z.object({ id: z.string(), nombre: z.string(), elementos: z.array(z.object({ id: z.string(), nombre: z.string(), cantidad: z.number().int().nonnegative() }).strict()) }).strict()),
   valoresPipeline: z.array(z.object({ moneda: z.string().regex(/^[A-Z]{3}$/), valor: DecimalCrmSchema }).strict()),
   registros: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
   actualizadoEn: z.string().datetime({ offset: true }).nullable(),
@@ -32,7 +33,7 @@ export const DashboardCrmSchema = z.object({
 export const PaginaReporteCrmSchema = z.object({
   estado: z.enum(['disponible', 'noDisponible', 'noAutorizado']),
   registros: z.array(z.record(z.string(), z.unknown())),
-  etapas: z.array(z.object({ id: z.string(), nombre: z.string(), cantidad: z.number().int().nonnegative() }).strict()).optional(),
+  etapas: z.array(z.object({ id: z.string(), nombre: z.string(), claveNombre: z.string().optional(), cantidad: z.number().int().nonnegative() }).strict()).optional(),
   total: z.number().int().nonnegative().nullable(), pagina: z.number().int().positive(), porPagina: z.number().int().positive(),
   resumen: z.object({
     total: z.number().int().nonnegative().optional(),

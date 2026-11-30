@@ -172,6 +172,7 @@ test('presenta el dashboard CRM local y abre un reporte comercial independiente 
   await expect(dashboard.locator('[data-testid="widget-panel"][data-indicador-estado="disponible"]')).toHaveCount(13)
   await expect(dashboard.locator('[data-testid="widget-panel"][data-indicador-estado="vacio"]')).toHaveCount(1)
   await expect(dashboard.getByRole('heading', { name: 'Oportunidades por etapa actual' })).toBeVisible()
+  await expect(dashboard.getByTestId('grafico-base')).toHaveCount(6)
   await page.getByRole('link', { name: 'Reportes CRM', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/reportes$/)
   const enlaceReporteOportunidades = page.locator('a[href="/crm/reportes/oportunidades"]')

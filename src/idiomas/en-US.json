@@ -17,6 +17,10 @@
       "etapasNota": "Current opportunity distribution; it does not represent historical conversion for a cohort.",
       "distribucionActual": "Current opportunities",
       "sinDistribucion": "There is no confirmed distribution to display.",
+      "distribuciones": {
+        "prospectosOrigen": "Prospects by current source", "oportunidadesCategoria": "Opportunities by current category",
+        "llamadasEstado": "Calls by current status", "seguimientosEstado": "Follow-ups by current status", "tareasEstado": "Tasks by current status"
+      },
       "valoresSeparados": "Estimated pipeline amounts separated by currency",
       "pipelineMoneda": "Estimated pipeline in {moneda}: {valor}",
       "indicadores": {

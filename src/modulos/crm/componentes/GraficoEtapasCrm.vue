@@ -6,7 +6,7 @@ const propiedades = defineProps({ etapas: { type: Array, default: () => [] } })
 const { t } = useI18n({ useScope: 'global' })
 const GraficoBase = defineAsyncComponent(() => import('@/modulos/panel/componentes/graficos/GraficoBase.vue'))
 const etapasConDatos = computed(() => propiedades.etapas.filter(({ cantidad }) => Number.isInteger(cantidad) && cantidad >= 0))
-const etiquetas = computed(() => etapasConDatos.value.map(({ nombre }) => nombre))
+const etiquetas = computed(() => etapasConDatos.value.map(({ nombre, claveNombre }) => claveNombre ? t(claveNombre) : nombre))
 const filas = computed(() => etapasConDatos.value.map(({ nombre, cantidad }) => ({ etiqueta: nombre, valor: cantidad, tipoDato: 'cantidad', unidad: 'registros' })))
 const series = computed(() => [{ etiqueta: t('crm.dashboard.distribucionActual'), tipoDato: 'cantidad', unidad: 'registros', valores: etapasConDatos.value.map(({ cantidad }) => cantidad), valoresOriginales: etapasConDatos.value.map(({ cantidad }) => cantidad) }])
 </script>

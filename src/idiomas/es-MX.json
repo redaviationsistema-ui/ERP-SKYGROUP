@@ -17,6 +17,10 @@
       "etapasNota": "Distribución actual de oportunidades; no representa conversión histórica de una cohorte.",
       "distribucionActual": "Oportunidades actuales",
       "sinDistribucion": "No hay una distribución confirmada para mostrar.",
+      "distribuciones": {
+        "prospectosOrigen": "Prospectos por origen actual", "oportunidadesCategoria": "Oportunidades por categoría actual",
+        "llamadasEstado": "Llamadas por estado actual", "seguimientosEstado": "Seguimientos por estado actual", "tareasEstado": "Tareas por estado actual"
+      },
       "valoresSeparados": "Importes estimados del pipeline separados por moneda",
       "pipelineMoneda": "Pipeline estimado en {moneda}: {valor}",
       "indicadores": {

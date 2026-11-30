@@ -11,6 +11,7 @@ import NavegacionSeccionesCrm from '../componentes/NavegacionSeccionesCrm.vue'
 import { defineAsyncComponent } from 'vue'
 import TarjetaKpi from '@/modulos/panel/componentes/indicadores/TarjetaKpi.vue'
 import FiltrosReporteCrm from '../componentes/FiltrosReporteCrm.vue'
+import GraficoDistribucionCrm from '../componentes/GraficoDistribucionCrm.vue'
 import { useDashboardCrm } from '../composables/useDashboardCrm'
 import { useContextoEmpresarial } from '@/compartido/composables/useContextoEmpresarial'
 import { GRUPOS_CRM, SECCIONES_CRM } from '../configuraciones/crm.configuracion'
@@ -55,6 +56,9 @@ const indicadores = computed(() => {
     indicador: { identificador: `crm-pipeline-${moneda}`, valor, tipo: 'monetario', moneda, disponibilidad: 'disponible', metadatos: { empresaId: dashboard.datos.value.metadatos.empresaId } },
   }))]
 })
+const distribuciones = computed(() => (dashboard.datos.value?.distribuciones ?? [])
+  .filter(({ elementos }) => elementos.length)
+  .map((distribucion) => ({ ...distribucion, titulo: t(`crm.dashboard.distribuciones.${distribucion.id}`) })))
 </script>
 
 <template>
@@ -82,6 +86,9 @@ const indicadores = computed(() => {
         <TarjetaKpi v-for="elemento in indicadores" :key="elemento.configuracion.widgetId" :configuracion="elemento.configuracion" :indicador="elemento.indicador" estado-carga="disponible" />
       </div>
       <GraficoEtapasCrm v-if="dashboard.datos.value?.etapas.length" :etapas="dashboard.datos.value.etapas" />
+      <div v-if="distribuciones.length" class="vista-crm__graficos">
+        <GraficoDistribucionCrm v-for="distribucion in distribuciones" :key="distribucion.id" :titulo="distribucion.titulo" :elementos="distribucion.elementos" />
+      </div>
     </section>
     <section v-for="grupo in grupos" :key="grupo.id" class="vista-crm__grupo" :aria-labelledby="`crm-grupo-${grupo.id}`">
       <h2 :id="`crm-grupo-${grupo.id}`">{{ grupo.titulo }}</h2>
@@ -107,6 +114,7 @@ const indicadores = computed(() => {
 .vista-crm__dashboard-encabezado p, .vista-crm__estado { color: var(--erp-color-texto-secundario); }
 .vista-crm__dashboard-encabezado button { min-height: var(--erp-altura-campo); padding-inline: var(--erp-espacio-3); border: 1px solid var(--erp-color-borde-control); border-radius: var(--erp-radio-md); color: var(--erp-color-texto); background: var(--erp-color-superficie); cursor: pointer; }
 .vista-crm__indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--erp-espacio-2); }
+.vista-crm__graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--erp-espacio-2); }
 .vista-crm__demostracion { width: fit-content; margin: 0; padding: var(--erp-espacio-1) var(--erp-espacio-2); border-radius: var(--erp-radio-sm); color: var(--erp-color-texto-secundario); background: var(--erp-color-superficie-secundaria); font-size: var(--erp-texto-sm); }
 .vista-crm__contexto { display: grid; gap: var(--erp-espacio-1); min-width: 0; }
 .vista-crm__contexto span, .vista-crm__nota { color: var(--erp-color-texto-secundario); font-size: var(--erp-texto-sm); }
