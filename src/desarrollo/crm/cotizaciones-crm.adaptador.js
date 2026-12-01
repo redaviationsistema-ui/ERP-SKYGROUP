@@ -1,3 +1,4 @@
+import { registrarCambioCotizacion } from './historial-comercial.demostracion'
 import { CotizacionCrmSchema, ResumenCotizacionSchema, VinculacionCotizacionSchema, camposVinculosCotizacion } from '@/modulos/crm/contratos/cotizaciones-crm.contratos'
 import { normalizarQuoteHeredada } from '@/modulos/crm/utilidades/normalizarQuoteHeredada'
 import { IDENTIFICADOR_EMPRESA_DEMOSTRACION, IDENTIFICADOR_SUCURSAL_DEMOSTRACION } from '../demostracion.configuracion'
@@ -124,9 +125,22 @@ export const cotizacionesCrmDemostracionAdaptador = Object.freeze({
       if (Object.hasOwn(nuevos, campo) && String(nuevos[campo]) !== String(destino)) {
         throw error(409, 'conflicto', 'crm.cotizaciones.vinculoExistente')
       }
-      nuevos[campo] = destino
+      if (!Object.hasOwn(nuevos, campo)) nuevos[campo] = destino
     }
-    registros.set(String(id), { ...registro, vinculos: nuevos })
+    const tipos = {
+      empresaComercialId: 'empresas', clienteId: 'clientes', contactoId: 'contactos',
+      prospectoId: 'prospectos', oportunidadId: 'oportunidades', solicitudComercialId: 'solicitudesComerciales', lineaNegocioId: 'lineasNegocio',
+    }
+    const relaciones = Object.entries(nuevos).filter(([campo]) => !Object.hasOwn(registro.vinculos, campo))
+      .map(([campo, id]) => ({ tipo: tipos[campo], id: String(id) }))
+    if (relaciones.length) {
+      registrarCambioCotizacion(contexto, registro, { tipo: 'cotizacionVinculada', relaciones })
+      registros.set(String(id), { ...registro, vinculos: nuevos })
+    }
     return { datos: proyectar(registros.get(String(id)), CotizacionCrmSchema), estado: 200 }
   },
 })
+
+export function leerCotizacionesParaReportes(contexto) {
+  return disponible(contexto) ? [...registros.values()].map((registro) => proyectar(registro, ResumenCotizacionSchema)) : []
+}

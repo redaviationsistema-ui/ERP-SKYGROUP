@@ -1,4 +1,5 @@
 <script setup>
+import { useAutorizacion } from '@/compartido/composables/useAutorizacion'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -10,13 +11,14 @@ import NavegacionContextual from '@/layouts/componentes/navegacion/NavegacionCon
 import NavegacionSeccionesCrm from '../componentes/NavegacionSeccionesCrm.vue'
 
 const { t } = useI18n({ useScope: 'global' })
-const reportes = computed(() => REPORTES_CRM.map((reporte) => ({ ...reporte, titulo: t(`${reporte.clave}.titulo`), descripcion: t(`${reporte.clave}.descripcion`) })))
+const { puede } = useAutorizacion()
+const reportes = computed(() => REPORTES_CRM.filter(({ requisitos }) => !requisitos || puede(requisitos)).map((reporte) => ({ ...reporte, titulo: t(`${reporte.clave}.titulo`), descripcion: t(`${reporte.clave}.descripcion`) })))
 </script>
 
 <template>
   <ContenedorPagina class="vista-reportes-crm">
     <NavegacionContextual><template #navegacionSecundaria><NavegacionSeccionesCrm /></template></NavegacionContextual>
-    <EncabezadoPagina :titulo="t('crm.reportes.titulo')" :descripcion="t('crm.reportes.descripcion')" icono="modulos.reportes" />
+    <EncabezadoPagina aeronautico :titulo="t('crm.reportes.titulo')" :descripcion="t('crm.reportes.descripcion')" icono="modulos.reportes" />
     <p class="vista-reportes-crm__nota" role="status">{{ t('crm.reportes.disponibilidad') }}</p>
     <ul class="vista-reportes-crm__lista">
       <li v-for="reporte in reportes" :key="reporte.id">

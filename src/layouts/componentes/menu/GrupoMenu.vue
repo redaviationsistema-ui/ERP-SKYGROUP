@@ -36,11 +36,13 @@ watch(() => propiedades.activo, (activo) => { if (activo) abierto.value = true }
         <IconoBase nombre="siguiente" :tamano="14" class="grupo-menu__indicador" />
       </button>
     </h3>
-    <ul v-show="abierto || compacta" :id="identificador" :aria-label="grupo.titulo" class="grupo-menu__lista">
+    <div class="erp-acordeon" :aria-hidden="!abierto && !compacta" :inert.attr="!abierto && !compacta ? '' : null">
+    <ul :id="identificador" :aria-label="grupo.titulo" class="grupo-menu__lista">
       <li v-for="modulo in grupo.modulos" :key="modulo.id">
         <ElementoMenu :modulo="modulo" :compacta="compacta" @navegar="emitir('navegar')" />
       </li>
     </ul>
+    </div>
   </section>
 </template>
 

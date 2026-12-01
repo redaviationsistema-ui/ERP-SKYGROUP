@@ -1,3 +1,4 @@
+import { registrarCambioCotizacion } from './historial-comercial.demostracion'
 import {
   ActorAsignacionSchema, AsignacionCotizacionSchema, AsignarCotizacionSchema, EjecutivoCotizacionSchema,
   EstadoAsignacionCotizacionSchema, HistorialAsignacionCotizacionSchema, ReasignarCotizacionSchema, ResumenResponsabilidadSchema,
@@ -77,6 +78,12 @@ export const asignacionesCotizacionDemostracionAdaptador = Object.freeze({
     })
     // La comprobación de versión y la escritura comparten el mismo turno síncrono.
     const previas = historial(cotizacion)
+    registrarCambioCotizacion({ ...contexto, usuarioId: actor.id }, cotizacion, {
+      tipo: anterior ? 'cotizacionReasignada' : 'cotizacionAsignada',
+      fechaHora: nueva.fecha, motivo: nueva.motivo, autor: nueva.usuario, responsable: nueva.ejecutivo,
+      responsableAnterior: nueva.responsableAnterior,
+      estadoAnterior: anterior?.estado ?? null, estadoPosterior: nueva.estado,
+    })
     cambios.set(clave(cotizacion), anterior
       ? [...previas.slice(0, -1), { ...anterior, estado: 'reemplazada' }, nueva] : [nueva])
     return { datos: AsignacionCotizacionSchema.parse(nueva), estado: reasignar ? 200 : 201 }

@@ -1,4 +1,8 @@
 import {
+  comprobarCoincidenciaCotizacion, consultarCotizacionCompromiso, contextoOrigenCompromiso,
+  copiarContextoCompromiso, filtrarCompromisos, verificarCompromiso,
+} from './compromisos-cotizacion.demostracion'
+import {
   actorLlamadaConfirmado, errorVinculoLlamada, filtrarLlamadasAutorizadas,
   obtenerContextoCotizacionLlamada, verificarLlamadaVinculada,
 } from './llamadas-cotizacion.demostracion'
@@ -19,7 +23,7 @@ import { transicionTareaPermitida } from '@/modulos/crm/configuraciones/tareas.c
 import { empresasDemostracionAdaptador } from './empresas.adaptador'
 import { IDENTIFICADOR_EMPRESA_DEMOSTRACION, IDENTIFICADOR_SUCURSAL_DEMOSTRACION, IDENTIFICADOR_USUARIO_DEMOSTRACION } from '../demostracion.configuracion'
 import { convertirInstanteLocal } from '@/modulos/crm/utilidades/instantesCrm'
-import { registrarEventoComercial, registrarMutacionComercial } from './historial-comercial.demostracion'
+import { cambioComercialReal, registrarEventoComercial, registrarMutacionComercial } from './historial-comercial.demostracion'
 
 const fechaDemo = '2026-02-10T10:00:00.000Z'
 export const catalogoPipelineDemostracion = Object.freeze({
@@ -86,6 +90,25 @@ const esquemas = Object.freeze({
 
 const colecciones = new Map()
 const secuencias = new Map()
+const sucursalesOperativas = new Map()
+const recursosCompromisos = new Set(['seguimientos', 'tareas', 'actividades'])
+const tareasCotizacion = new Map()
+const creacionesCompromisos = new Set()
+function tareasVinculadas(contexto) {
+  if (!contexto?.empresaId || !contexto?.sucursalId) return []
+  const clave = JSON.stringify([contexto.empresaId, contexto.sucursalId])
+  if (!tareasCotizacion.has(clave)) tareasCotizacion.set(clave, [])
+  return tareasCotizacion.get(clave)
+}
+function coleccionRegistro(recurso, contexto, id) {
+  const vinculadas = recurso === 'tareas' ? tareasVinculadas(contexto) : []
+  return vinculadas.some((registro) => String(registro.id) === String(id)) ? vinculadas : obtener(recurso, contexto)
+}
+function esMiTarea(contexto, registro) {
+  const usuario = contextoUsuario(contexto)
+  return usuario != null && responsablesTarea(contexto).some(({ id, identidadSesion }) =>
+    identidadSesion === usuario && String(idRelacion(registro.responsableAsignado)) === id)
+}
 const recursosClasificables = new Set(['prospectos', 'oportunidades'])
 function sucursalComercial(contexto) {
   return contexto?.sucursalId ?? IDENTIFICADOR_SUCURSAL_DEMOSTRACION
@@ -122,13 +145,6 @@ function sumarDecimal(a, b) {
   return `${signo}${entero}${fraccion ? `.${fraccion}` : ''}`
 }
 
-function fechaCalendarioContexto(instante, zonaHoraria = 'UTC') {
-  if (!instante) return null
-  const fecha = new Date(instante)
-  if (Number.isNaN(fecha.getTime())) return null
-  return new Intl.DateTimeFormat('en-CA', { timeZone: zonaHoraria }).format(fecha)
-}
-
 function agruparRegistros(registros, obtenerClave) {
   const conteos = new Map()
   registros.forEach((registro) => {
@@ -144,26 +160,81 @@ function agruparRegistros(registros, obtenerClave) {
 }
 
 /** Agregado local completo para informes; se invoca exclusivamente desde el servicio de demostración protegido. */
-export async function consultarDatosDashboardDemostracion(contexto, filtros = {}) {
-  if (!contexto || typeof contexto !== 'object' || !contexto.empresaId || !contexto.usuarioId) {
-    throw new Error('El contexto empresarial de demostración no está completo.')
-  }
-  const nombresRecursos = ['clientes', 'prospectos', 'oportunidades', 'llamadas', 'seguimientos', 'tareas']
-  const registros = Object.fromEntries(nombresRecursos.map((recurso) => [
-    recurso,
-    structuredClone(obtener(recurso, contexto).filter((registro) => {
-      if (recurso === 'llamadas' && registro.cotizacion) return false
+export async function consultarDatosDashboardDemostracion(contexto, filtros = {}, signal) {
+  if (!contexto?.empresaId || !contexto.usuarioId) throw new Error('El contexto empresarial de demostración no está completo.')
+  const {
+    analiticaEspecializada, coincideLinea, enPeriodo, fechaCalendarioContexto,
+    prepararCatalogosAnalitica, responsableOperativo, unicosPorIdentidad, leerSolicitudesParaReportes,
+  } = await import('./analitica-comercial.demostracion')
+  const { acceso = {} } = contexto
+  const { opciones, lineaVisible, normalizarResponsable } = prepararCatalogosAnalitica(contexto, responsablesTarea(contexto))
+  const solicitudes = acceso.solicitudes ? leerSolicitudesParaReportes(contexto) : []
+  const solicitudesPorId = new Map(solicitudes.map(({ id, folio }) => [String(id), folio]))
+  const clasificados = ['prospectos', 'oportunidades']
+  const operativos = ['llamadas', 'seguimientos', 'tareas', 'actividades']
+  // Las colecciones empresariales anteriores a la segmentación por sucursal solo se consolidan en la sucursal local original.
+  const legadoDisponible = !contexto.acceso || (contexto.empresaId === IDENTIFICADOR_EMPRESA_DEMOSTRACION
+    && contexto.sucursalId === IDENTIFICADOR_SUCURSAL_DEMOSTRACION)
+  const poblaciones = await Promise.all(['clientes', ...clasificados, ...operativos].map(async (recurso) => {
+    const base = obtener(recurso, contexto)
+    const clave = claveColeccion(recurso, contexto)
+    const deSucursal = base.filter(({ id, cotizacion }) => {
+      if (cotizacion) return String(cotizacion.origen.sucursalId) === contexto.sucursalId
+      const sucursal = sucursalesOperativas.get(JSON.stringify([clave, id]))
+      return sucursal ? sucursal === contexto.sucursalId : legadoDisponible || clasificados.includes(recurso)
+    })
+    const candidatos = recurso === 'tareas' ? [...deSucursal, ...tareasVinculadas(contexto)] : deSucursal
+    const contextoVinculado = {
+      ...contexto,
+      accesoLlamadasCotizacion: { consultar: acceso.llamadas, todas: acceso.llamadas },
+      accesoCompromisosCotizacion: { consultar: acceso[recurso], todas: acceso[recurso] },
+    }
+    const permitidos = recurso === 'llamadas' ? await filtrarLlamadasAutorizadas(contextoVinculado, candidatos, signal)
+      : recursosCompromisos.has(recurso) ? await filtrarCompromisos(contextoVinculado, candidatos, undefined, signal) : candidatos
+    const filas = unicosPorIdentidad(permitidos).filter((registro) => {
       if (filtros.estado && registro.estado !== filtros.estado) return false
       if (filtros.etapa && registro.etapaComercial !== filtros.etapa) return false
       if (filtros.origen && registro.origenComercial !== filtros.origen) return false
       if (filtros.categoria && (registro.categoriaComercial ?? registro.categoriaInteres) !== filtros.categoria) return false
-      const fecha = fechaCalendarioContexto(registro.metadatos?.creadoEn, contexto.zonaHoraria || 'UTC')
-      if (filtros.fechaInicial && fecha && fecha < filtros.fechaInicial) return false
-      if (filtros.fechaFinal && fecha && fecha > filtros.fechaFinal) return false
-      if (filtros.responsable && String(registro.responsableAsignado?.id ?? registro.ejecutivoResponsable?.id ?? registro.ejecutivoAsignado?.id ?? '') !== String(filtros.responsable)) return false
-      return true
-    })),
-  ]))
+      const linea = registro.lineaNegocioId ?? idRelacion(registro.cotizacion?.lineaNegocio)
+      if (recurso !== 'clientes' && !coincideLinea(filtros.lineaNegocioId, linea)) return false
+      const responsable = normalizarResponsable(
+        responsableOperativo(registro) ?? registro.ejecutivoResponsable ?? registro.ejecutivoAsignado,
+      )
+      return !filtros.responsable || filtros.responsable === String(responsable?.id)
+    }).map((fila) => {
+      if (recurso === 'clientes') return fila
+      const linea = fila.lineaNegocioId ?? idRelacion(fila.cotizacion?.lineaNegocio)
+      return {
+        ...fila, lineaNegocio: lineaVisible(linea),
+        folioCotizacion: fila.cotizacion?.folio ?? null,
+        solicitud: solicitudesPorId.get(String(fila.solicitudComercialId)) ?? null,
+        responsableAnalitico: normalizarResponsable(responsableOperativo(fila)),
+      }
+    })
+    return [recurso, filas]
+  }))
+  const actuales = Object.fromEntries(poblaciones)
+  const registros = {}
+  for (const [recurso, filas] of poblaciones) {
+    registros[recurso] = structuredClone(filas.filter((fila) => {
+      const instante = {
+        llamadas: fila.fechaHoraFinReal ?? fila.fechaHoraInicioReal ?? fila.fechaHoraProgramada,
+        seguimientos: fila.fechaHoraFinalizacion ?? fila.fechaHoraProgramada,
+        tareas: fila.finalizadaEn ?? fila.venceEn ?? fila.inicioPrevisto,
+        actividades: fila.fechaHora,
+      }[recurso] ?? fila.metadatos?.creadoEn
+      return enPeriodo(instante, contexto, filtros)
+    }))
+  }
+  const especializados = analiticaEspecializada(contexto, filtros, actuales, registros, lineaVisible, solicitudes)
+  const cobertura = Object.fromEntries([
+    ['clientes', legadoDisponible],
+    ...operativos.map((recurso) => [recurso, legadoDisponible && Boolean(acceso[recurso])]),
+    ['asignaciones', Boolean(acceso.asignaciones)],
+  ])
+  const parcial = Boolean(contexto.acceso && (Object.values(cobertura).includes(false)
+    || !acceso.solicitudes || !acceso.cotizaciones))
   const oportunidades = registros.oportunidades
   const abiertas = oportunidades.filter((registro) => (registro.estado ?? 'abierta') === 'abierta')
   const cerradas = oportunidades.filter((registro) => ['ganada', 'perdida'].includes(registro.estado))
@@ -181,32 +252,34 @@ export async function consultarDatosDashboardDemostracion(contexto, filtros = {}
   const hoy = new Date()
   const fechaHoy = fechaCalendarioContexto(hoy, contexto.zonaHoraria || 'UTC')
   const indicadores = [
-    ['clientesActivos', registros.clientes.filter(({ estado }) => estado === 'activo').length],
+    ['clientesActivos', legadoDisponible ? actuales.clientes.filter(({ estado }) => estado === 'activo').length : null],
     ['prospectosNuevos', registros.prospectos.length],
     ['prospectosCalificados', registros.prospectos.filter(({ calificacionComercial }) => Boolean(calificacionComercial)).length],
     ['oportunidadesAbiertas', abiertas.length],
     ['oportunidadesGanadas', ganadas.length],
     ['oportunidadesPerdidas', perdidas.length],
     ['tasaConversion', cerradas.length ? ganadas.length / cerradas.length : null],
-    ['llamadasCompletadas', registros.llamadas.filter(({ estado }) => estado === 'completada').length],
-    ['seguimientosPendientes', registros.seguimientos.filter(({ estado }) => ['pendiente', 'programado'].includes(estado)).length],
-    ['seguimientosVencidos', registros.seguimientos.filter(({ estado, fechaHoraProgramada }) => ['pendiente', 'programado'].includes(estado) && fechaCalendarioContexto(fechaHoraProgramada, contexto.zonaHoraria || 'UTC') < fechaHoy).length],
-    ['tareasPendientes', registros.tareas.filter(({ estado }) => ['pendiente', 'enProceso'].includes(estado)).length],
-    ['tareasVencidas', registros.tareas.filter(({ estado, venceEn }) => ['pendiente', 'enProceso'].includes(estado) && fechaCalendarioContexto(venceEn, contexto.zonaHoraria || 'UTC') < fechaHoy).length],
-  ].map(([identificador, valor]) => ({ identificador, valor, tipo: identificador === 'tasaConversion' ? 'porcentual' : 'cantidad', unidad: identificador === 'tasaConversion' ? null : 'registros', ...(identificador === 'tasaConversion' ? { convencionPorcentual: 'fraccion' } : {}), disponibilidad: 'disponible' }))
+    ['llamadasCompletadas', actuales.llamadas.filter(({ estado, fechaHoraFinReal }) =>
+      estado === 'completada' && enPeriodo(fechaHoraFinReal, contexto, filtros)).length],
+    ['seguimientosPendientes', actuales.seguimientos.filter(({ estado }) => ['pendiente', 'programado'].includes(estado)).length],
+    ['seguimientosVencidos', actuales.seguimientos.filter(({ estado, fechaHoraProgramada }) => ['pendiente', 'programado'].includes(estado) && fechaHoraProgramada && fechaCalendarioContexto(fechaHoraProgramada, contexto.zonaHoraria || 'UTC') < fechaHoy).length],
+    ['tareasPendientes', actuales.tareas.filter(({ estado }) => ['pendiente', 'enProceso'].includes(estado)).length],
+    ['tareasVencidas', actuales.tareas.filter(({ estado, venceEn }) => ['pendiente', 'enProceso'].includes(estado) && venceEn && fechaCalendarioContexto(venceEn, contexto.zonaHoraria || 'UTC') < fechaHoy).length],
+  ].map(([identificador, valor]) => ({ identificador, valor, tipo: identificador === 'tasaConversion' ? 'porcentual' : 'cantidad', unidad: identificador === 'tasaConversion' ? null : 'registros', ...(identificador === 'tasaConversion' ? { convencionPorcentual: 'fraccion' } : {}), disponibilidad: identificador === 'clientesActivos' && !legadoDisponible ? 'noDisponible' : 'disponible' }))
   const etapasCatalogo = catalogoPipelineDemostracion.etapas
   const etapas = etapasCatalogo.map(({ id, nombre, claveNombre }) => ({ id, nombre, claveNombre, cantidad: oportunidades.filter(({ etapaComercial }) => String(idRelacion(etapaComercial)) === id).length }))
   const distribuciones = [
     { id: 'prospectosOrigen', nombre: 'Prospectos por origen actual', elementos: agruparRegistros(registros.prospectos, ({ origenComercial }) => origenComercial) },
     { id: 'oportunidadesCategoria', nombre: 'Oportunidades por categoría actual', elementos: agruparRegistros(oportunidades, ({ categoriaComercial }) => categoriaComercial) },
-    { id: 'llamadasEstado', nombre: 'Llamadas por estado actual', elementos: agruparRegistros(registros.llamadas, ({ estado }) => estado) },
-    { id: 'seguimientosEstado', nombre: 'Seguimientos por estado actual', elementos: agruparRegistros(registros.seguimientos, ({ estado }) => estado) },
-    { id: 'tareasEstado', nombre: 'Tareas por estado actual', elementos: agruparRegistros(registros.tareas, ({ estado }) => estado) },
+    { id: 'llamadasEstado', nombre: 'Llamadas por estado actual', elementos: agruparRegistros(actuales.llamadas, ({ estado }) => estado) },
+    { id: 'seguimientosEstado', nombre: 'Seguimientos por estado actual', elementos: agruparRegistros(actuales.seguimientos, ({ estado }) => estado) },
+    { id: 'tareasEstado', nombre: 'Tareas por estado actual', elementos: agruparRegistros(actuales.tareas, ({ estado }) => estado) },
   ]
   return {
-    estado: 'disponible', indicadores, etapas, distribuciones,
+    estado: 'disponible', indicadores: [...indicadores, ...especializados.indicadores], etapas,
+    distribuciones: [...distribuciones, ...especializados.distribuciones], opciones, parcial, cobertura,
     valoresPipeline: sumarImportesPorMoneda().filter(({ moneda }) => !filtros.moneda || moneda === filtros.moneda),
-    registros,
+    registros: { ...registros, ...especializados.registros },
     actualizadoEn: new Date().toISOString(),
     metadatos: { empresaId: String(contexto.empresaId), sucursalId: contexto.sucursalId == null ? null : String(contexto.sucursalId), demostracion: true },
   }
@@ -218,7 +291,7 @@ function etiqueta(registro) { return [registro.nombre, registro.apellidos, regis
 function valorRuta(registro, ruta) { return ruta.split('.').reduce((valor, segmento) => valor?.[segmento], registro) }
 function fechaSiguiente(fecha) { const [anio, mes, dia] = fecha.split('-').map(Number); const siguiente = new Date(Date.UTC(anio, mes - 1, dia + 1, 12)); return `${siguiente.getUTCFullYear()}-${String(siguiente.getUTCMonth() + 1).padStart(2, '0')}-${String(siguiente.getUTCDate()).padStart(2, '0')}` }
 function filtroCoincide(recurso, registro, campo, valor, contexto) {
-  if (recurso === 'llamadas' && ['cotizacion.id', 'ejecutivoHistorico'].includes(campo)) {
+  if (campo === 'cotizacion.id' || (recurso === 'llamadas' && campo === 'ejecutivoHistorico')) {
     const id = idRelacion(valorRuta(registro, campo))
     return id != null && valor != null && String(id) === String(valor)
   }
@@ -258,7 +331,6 @@ async function validarClasificacion(registro, contexto, anterior) {
 async function validarRelaciones(recurso, registro, contexto, anterior) {
   if (recursosClasificables.has(recurso)) await validarClasificacion(registro, contexto, anterior)
   if (recurso === 'tareas') {
-    const empresaId = contextoEmpresa(contexto)
     const relaciones = [
       ['empresa', empresasDemostracionAdaptador], ['cliente', crearAdaptador('clientes')], ['contacto', crearAdaptador('contactos')],
       ['prospecto', crearAdaptador('prospectos')], ['oportunidad', crearAdaptador('oportunidades')], ['llamada', llamadasBase],
@@ -266,7 +338,8 @@ async function validarRelaciones(recurso, registro, contexto, anterior) {
     ]
     for (const [campo, adaptador] of relaciones) {
       if (registro[campo] == null || registro[campo] === '') continue
-      try { await adaptador.consultar(empresaId, idRelacion(registro[campo])) } catch {
+      if (anterior?.cotizacion && String(idRelacion(registro[campo])) === String(idRelacion(anterior[campo]))) continue
+      try { await adaptador.consultar(contextoOrigenCompromiso(contexto, campo), idRelacion(registro[campo])) } catch {
         throw Object.assign(new Error('La relación de la tarea no pertenece al contexto empresarial actual.'), { api: { tipo: 'validacion', estado: 422, claveMensaje: 'crm.validaciones.relacionNoDisponible', erroresCampos: { [campo]: ['crm.validaciones.relacionNoDisponible'] } } })
       }
     }
@@ -283,7 +356,8 @@ async function validarRelaciones(recurso, registro, contexto, anterior) {
     ]
     for (const [campo, adaptador] of relacionesComerciales) {
       if (registro[campo] == null) continue
-      try { await adaptador.consultar(contexto, idRelacion(registro[campo])) } catch {
+      if (anterior?.cotizacion && String(idRelacion(registro[campo])) === String(idRelacion(anterior[campo]))) continue
+      try { await adaptador.consultar(contextoOrigenCompromiso(contexto, campo), idRelacion(registro[campo])) } catch {
         throw Object.assign(new Error('La relación no pertenece al contexto empresarial actual.'), { api: { tipo: 'validacion', estado: 422, claveMensaje: 'crm.validaciones.relacionNoDisponible', erroresCampos: { [campo]: ['crm.validaciones.relacionNoDisponible'] } } })
       }
     }
@@ -349,7 +423,7 @@ function responsablesTarea(contexto) {
     && (typeof contexto !== 'object' || contexto.sucursalId == null || persona.sucursalId === contexto.sucursalId))
 }
 
-async function presentarReferenciasActividad(recurso, registro, contexto) {
+async function presentarReferenciasActividad(recurso, registro, contexto, anterior) {
   const definiciones = {
     empresa: [empresasDemostracionAdaptador, 'nombreComercial'],
     cliente: [crearAdaptador('clientes'), 'razonSocial'],
@@ -361,16 +435,16 @@ async function presentarReferenciasActividad(recurso, registro, contexto) {
   }
   const entradas = await Promise.all(Object.entries(definiciones).map(async ([campo, [adaptador, propiedad]]) => {
     const referencia = registro[campo]
+    if (anterior?.cotizacion && referencia && String(idRelacion(referencia)) === String(idRelacion(anterior[campo]))) return [campo, anterior[campo]]
     if (referencia == null) return [campo, referencia]
-    const asociado = (await adaptador.consultar(contexto, idRelacion(referencia))).datos
+    const asociado = (await adaptador.consultar(contextoOrigenCompromiso(contexto, campo), idRelacion(referencia))).datos
     const nombre = propiedad ? asociado[propiedad] : [asociado.nombre, asociado.apellidos].filter(Boolean).join(' ')
     return [campo, nombre ? { id: String(idRelacion(referencia)), nombre } : referencia]
   }))
   return Object.fromEntries(entradas)
 }
 
-async function presentarReferenciasTarea(registro, contexto) {
-  const empresaId = contextoEmpresa(contexto)
+async function presentarReferenciasTarea(registro, contexto, anterior) {
   const definiciones = {
     empresa: [empresasDemostracionAdaptador, 'nombreComercial'],
     cliente: [crearAdaptador('clientes'), 'razonSocial'],
@@ -383,8 +457,9 @@ async function presentarReferenciasTarea(registro, contexto) {
   }
   const entradas = await Promise.all(Object.entries(definiciones).map(async ([campo, [adaptador, propiedad]]) => {
     const referencia = registro[campo]
+    if (anterior?.cotizacion && referencia && String(idRelacion(referencia)) === String(idRelacion(anterior[campo]))) return [campo, anterior[campo]]
     if (referencia == null || referencia === '') return [campo, null]
-    const asociado = (await adaptador.consultar(empresaId, idRelacion(referencia))).datos
+    const asociado = (await adaptador.consultar(contextoOrigenCompromiso(contexto, campo), idRelacion(referencia))).datos
     const nombre = propiedad ? asociado[propiedad] : [asociado.nombre, asociado.apellidos].filter(Boolean).join(' ')
     return [campo, nombre ? { id: String(idRelacion(referencia)), nombre } : referencia]
   }))
@@ -416,12 +491,45 @@ async function presentarRelacionesLlamada(registro, contexto) {
   return Object.fromEntries(presentaciones)
 }
 
+async function validarOrigenCompromiso(recurso, contexto, datos, cotizacion, anterior, signal) {
+  const origenes = [['llamada', llamadasBase]]
+  if (['tareas', 'actividades'].includes(recurso)) origenes.push(['seguimiento', seguimientosBase])
+  if (recurso === 'tareas') origenes.push(['actividad', actividadesBase])
+  for (const [campoOrigen, adaptador] of origenes) {
+    const id = idRelacion(datos[campoOrigen])
+    if (!id || String(id) === String(idRelacion(anterior?.[campoOrigen]))) continue
+    const { datos: origen } = await adaptador.consultar(contextoOrigenCompromiso(contexto, campoOrigen), id, { signal })
+    comprobarCoincidenciaCotizacion(origen, cotizacion)
+    if (campoOrigen === 'llamada') {
+      for (const campo of ['cliente', 'contacto']) if (!datos[campo]) datos[campo] = origen[campo]
+    }
+  }
+  if (cotizacion && recurso !== 'tareas' && datos.responsableComercial) {
+    const id = idRelacion(datos.responsableComercial)
+    if (String(id) === String(idRelacion(anterior?.responsableComercial))) {
+      datos.responsableComercial = anterior.responsableComercial
+      return
+    }
+    const { asignacionesCotizacionDemostracionAdaptador } = await import('./asignaciones-cotizacion.adaptador')
+    const responsable = asignacionesCotizacionDemostracionAdaptador.ejecutivos(contexto)
+      .find((ejecutivo) => String(ejecutivo.id) === String(id))
+    if (!contexto.accesoCompromisosCotizacion?.directorio || !responsable) throw errorVinculoLlamada()
+    datos.responsableComercial = { id: responsable.id, nombre: responsable.nombre }
+  }
+}
+
+async function vistaCotizacionCompromiso(contexto, id, opciones) {
+  return { datos: await consultarCotizacionCompromiso(contexto, id, opciones), estado: 200 }
+}
+
 function crearAdaptador(recurso) {
   return Object.freeze({
     async listar(contexto, parametros = {}, { signal } = {}) {
       revisar(signal)
-      const disponibles = obtener(recurso, contexto)
-      const autorizados = recurso === 'llamadas' ? await filtrarLlamadasAutorizadas(contexto, disponibles, signal) : disponibles
+      const disponibles = recurso === 'tareas' ? [...obtener(recurso, contexto), ...tareasVinculadas(contexto)] : obtener(recurso, contexto)
+      const autorizados = recurso === 'llamadas' ? await filtrarLlamadasAutorizadas(contexto, disponibles, signal)
+        : recursosCompromisos.has(recurso) ? await filtrarCompromisos(contexto, disponibles, (registro) => recurso === 'tareas' && esMiTarea(contexto, registro), signal)
+          : disponibles
       let registros = autorizados.filter((registro) => {
         const termino = String(parametros.search ?? '').toLocaleLowerCase()
         const texto = `${etiqueta(registro)} ${registro.titulo ?? ''} ${registro.asunto ?? ''} ${registro.datosContacto?.correoElectronico ?? registro.correoElectronico ?? ''} ${registro.tipoCliente ?? ''}${recurso === 'llamadas' ? ` ${registro.telefono ?? ''} ${registro.cotizacion?.folio ?? ''}` : ''}`.toLocaleLowerCase()
@@ -443,22 +551,26 @@ function crearAdaptador(recurso) {
     },
     async consultar(contexto, id, { signal } = {}) {
       revisar(signal)
-      const registro = obtener(recurso, contexto).find((item) => String(item.id) === String(id))
+      const registro = coleccionRegistro(recurso, contexto, id).find((item) => String(item.id) === String(id))
       if (!registro) throw errorNoEncontrado()
       if (recurso === 'llamadas') await verificarLlamadaVinculada(contexto, registro, { signal })
+      if (recursosCompromisos.has(recurso)) await verificarCompromiso(contexto, registro, { signal }, recurso === 'tareas' && esMiTarea(contexto, registro))
       return { datos: structuredClone(registro), estado: 200 }
     },
     async crear(contexto, datos, { signal } = {}) {
       revisar(signal)
       const entrada = esquemas[recurso].creacion.parse(datos)
-      const { cotizacionId, claveProgramacion, ...validos } = entrada
-      const vinculo = recurso === 'llamadas' && cotizacionId != null
-        ? await obtenerContextoCotizacionLlamada(contexto, cotizacionId, { escritura: true, signal }) : null
+      const { cotizacionId, claveProgramacion, claveCreacion, ...validos } = entrada
+      const esCompromiso = recursosCompromisos.has(recurso)
+      const vinculo = cotizacionId == null ? null : await (esCompromiso ? consultarCotizacionCompromiso : obtenerContextoCotizacionLlamada)(
+        contexto, cotizacionId, { escritura: true, signal },
+      )
       if (vinculo) {
         validos.cliente ??= vinculo.cliente
         validos.contacto ??= vinculo.contacto
-        validos.responsableComercial = null
+        if (recurso === 'llamadas') validos.responsableComercial = null
       }
+      if (esCompromiso) await validarOrigenCompromiso(recurso, contexto, validos, vinculo?.cotizacion, null, signal)
       await validarRelaciones(recurso, validos, contexto)
       revisar(signal)
       const datosRelacionados = recurso === 'llamadas'
@@ -469,8 +581,15 @@ function crearAdaptador(recurso) {
           ? { ...validos, ...await presentarReferenciasActividad(recurso, validos, contexto) }
           : validos
       revisar(signal)
-      if (recurso === 'llamadas') contexto?.confirmarContextoLocal?.()
-      if (vinculo) {
+      contexto?.confirmarContextoLocal?.()
+      if (vinculo && esCompromiso) {
+        Object.assign(datosRelacionados, copiarContextoCompromiso(contexto, vinculo))
+        if ((recurso === 'tareas' && validos.estado !== 'pendiente')
+          || (recurso === 'seguimientos' && !['programado', 'pendiente'].includes(validos.estado))) throw errorVinculoLlamada(409)
+        const claveEnvio = JSON.stringify([recurso, contexto.empresaId, contexto.sucursalId, contexto.usuarioId, claveCreacion])
+        if (creacionesCompromisos.has(claveEnvio)) throw errorVinculoLlamada(409)
+        creacionesCompromisos.add(claveEnvio)
+      } else if (vinculo) {
         const claveEnvio = JSON.stringify([contexto.empresaId, contexto.sucursalId, contexto.usuarioId, claveProgramacion])
         if (programacionesVinculadas.has(claveEnvio)) throw errorVinculoLlamada(409)
         programacionesVinculadas.add(claveEnvio)
@@ -483,15 +602,20 @@ function crearAdaptador(recurso) {
       const secuencia = (secuencias.get(clave) ?? esquemas[recurso].iniciales.length) + 1
       secuencias.set(clave, secuencia)
       const prefijo = ({ oportunidades: 'oportunidad', actividades: 'actividad', tareas: 'tarea' })[recurso] ?? recurso.slice(0, -1)
-      const registro = esquemas[recurso].lectura.parse({ ...datosRelacionados, id: recursosClasificables.has(recurso) && sucursalComercial(contexto) !== IDENTIFICADOR_SUCURSAL_DEMOSTRACION
-        ? crypto.randomUUID() : `demo-${prefijo}-${secuencia}`, metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } })
-      obtener(recurso, contexto).push(registro)
+      const creadoEn = vinculo ? new Date().toISOString() : fechaDemo
+      const registro = esquemas[recurso].lectura.parse({ ...datosRelacionados, id: (esCompromiso && vinculo) || (recursosClasificables.has(recurso) && sucursalComercial(contexto) !== IDENTIFICADOR_SUCURSAL_DEMOSTRACION)
+        ? crypto.randomUUID() : `demo-${prefijo}-${secuencia}`, metadatos: { creadoEn, actualizadoEn: creadoEn } })
+      const destino = recurso === 'tareas' && vinculo ? tareasVinculadas(contexto) : obtener(recurso, contexto)
       registrarMutacionComercial(contexto, recurso, null, registro, 'registroCreado')
+      destino.push(registro)
+      if (contexto?.sucursalId && !recursosClasificables.has(recurso)) {
+        sucursalesOperativas.set(JSON.stringify([clave, registro.id]), String(contexto.sucursalId))
+      }
       return { datos: structuredClone(registro), estado: 201 }
     },
     async actualizar(contexto, id, datos, { signal } = {}) {
       revisar(signal)
-      const registros = obtener(recurso, contexto)
+      const registros = coleccionRegistro(recurso, contexto, id)
       const indice = registros.findIndex((item) => String(item.id) === String(id))
       if (indice < 0) throw errorNoEncontrado()
       const anterior = registros[indice]
@@ -500,24 +624,28 @@ function crearAdaptador(recurso) {
         if (anterior.estado !== 'programada') throw errorVinculoLlamada(409)
       }
       const validos = (esquemas[recurso].actualizacion ?? esquemas[recurso].creacion).parse(datos)
+      if (recursosCompromisos.has(recurso)) {
+        await verificarCompromiso(contexto, anterior, { escritura: true, signal }, recurso === 'tareas' && esMiTarea(contexto, anterior))
+        await validarOrigenCompromiso(recurso, contexto, validos, anterior.cotizacion, anterior, signal)
+      }
       await validarRelaciones(recurso, validos, contexto, anterior)
       revisar(signal)
       const datosRelacionados = recurso === 'llamadas'
         ? { ...validos, ...await presentarRelacionesLlamada(validos, contexto) }
         : recurso === 'tareas'
-          ? { ...validos, ...await presentarReferenciasTarea(validos, contexto) }
+          ? { ...validos, ...await presentarReferenciasTarea(validos, contexto, anterior) }
         : ['seguimientos', 'actividades'].includes(recurso)
-          ? { ...validos, ...await presentarReferenciasActividad(recurso, validos, contexto) }
+          ? { ...validos, ...await presentarReferenciasActividad(recurso, validos, contexto, anterior) }
           : validos
       revisar(signal)
-      if (recurso === 'llamadas') {
-        contexto?.confirmarContextoLocal?.()
+      contexto?.confirmarContextoLocal?.()
+      if (recurso === 'llamadas' || anterior.cotizacion) {
         if (registros[indice] !== anterior) throw errorVinculoLlamada(409)
-        if (anterior.cotizacion) datosRelacionados.responsableComercial = anterior.responsableComercial
+        if (recurso === 'llamadas' && anterior.cotizacion) datosRelacionados.responsableComercial = anterior.responsableComercial
       }
       const registro = esquemas[recurso].lectura.parse({ ...registros[indice], ...datosRelacionados, id: registros[indice].id, metadatos: { ...registros[indice].metadatos, actualizadoEn: fechaDemo } })
-      registros[indice] = registro
       registrarMutacionComercial(contexto, recurso, anterior, registro)
+      registros[indice] = registro
       return { datos: structuredClone(registro), estado: 200 }
     },
   })
@@ -573,13 +701,19 @@ async function operarLlamada(contexto, id, operacion, cambio) {
     const transicion = transicionLlamadaPermitida(operacion, actual.estado)
     if (!transicion) throw Object.assign(new Error('La transición del ciclo de vida no está permitida.'), { api: { tipo: 'validacion', estado: 422, claveMensaje: 'crm.llamadas.errores.transicionNoPermitida' } })
     const actualizado = LlamadaLecturaSchema.parse({ ...actual, ...cambio(actual), estado: transicion.destino, metadatos: { ...actual.metadatos, actualizadoEn: new Date().toISOString() } })
+    if (actual.cotizacion) {
+      if (!cambioComercialReal(actual, actualizado)) return { datos: structuredClone(actual), estado: 200, confirmado: true }
+      const tipos = { iniciar: 'llamadaIniciada', finalizar: 'llamadaFinalizada', cancelar: 'llamadaCancelada', registrarResultado: 'llamadaResultado' }
+      registrarMutacionComercial(contexto, 'llamadas', actual, actualizado, tipos[operacion])
+    } else {
+      registrarEventoComercial(contexto, {
+        tipo: operacion === 'iniciar' ? 'llamadaIniciada' : operacion === 'finalizar' ? 'llamadaFinalizada' : 'registroActualizado',
+        recurso: 'llamadas', registroId: String(id), titulo: `${actualizado.asunto} · ${operacion === 'iniciar' ? 'llamada iniciada' : operacion === 'finalizar' ? 'llamada finalizada' : 'llamada actualizada'}`,
+        descripcion: actualizado.observaciones, estadoAnterior: actual.estado, estadoPosterior: actualizado.estado, resultado: actualizado.resultado,
+        relaciones: [{ tipo: 'llamadas', id: String(id), nombre: actualizado.asunto }],
+      })
+    }
     registros[indice] = actualizado
-    registrarEventoComercial(contexto, {
-      tipo: operacion === 'iniciar' ? 'llamadaIniciada' : operacion === 'finalizar' ? 'llamadaFinalizada' : 'registroActualizado',
-      recurso: 'llamadas', registroId: String(id), titulo: `${actualizado.asunto} · ${operacion === 'iniciar' ? 'llamada iniciada' : operacion === 'finalizar' ? 'llamada finalizada' : 'llamada actualizada'}`,
-      descripcion: actualizado.observaciones, estadoAnterior: actual.estado, estadoPosterior: actualizado.estado, resultado: actualizado.resultado,
-      relaciones: [{ tipo: 'llamadas', id: String(id), nombre: actualizado.asunto }],
-    })
     return { datos: structuredClone(actualizado), estado: 200, confirmado: true }
   } finally { mutacionesLlamadasActivas.delete(clave) }
 }
@@ -625,44 +759,64 @@ const seguimientosBase = crearAdaptador('seguimientos')
 const actividadesBase = crearAdaptador('actividades')
 const mutacionesSeguimientoActivas = new Set()
 function operarSeguimiento(contexto, id, operacion, cambio) {
-  const clave = `${claveColeccion('seguimientos', contexto)}:${String(id)}`
+  const registros = coleccionRegistro('seguimientos', contexto, id)
+  const indice = registros.findIndex((registro) => String(registro.id) === String(id))
+  if (indice < 0) throw errorNoEncontrado()
+  const actual = registros[indice]
+  const clave = actual.cotizacion ? String(actual.id) : `${claveColeccion('seguimientos', contexto)}:${String(id)}`
   if (mutacionesSeguimientoActivas.has(clave)) throw Object.assign(new Error('Ya hay una operación en curso para este seguimiento.'), { api: { tipo: 'conflicto', estado: 409, claveMensaje: 'crm.seguimientos.errores.mutacionEnCurso' } })
   mutacionesSeguimientoActivas.add(clave)
-  try {
-    const registros = obtener('seguimientos', contexto)
-    const indice = registros.findIndex((registro) => String(registro.id) === String(id))
-    if (indice < 0) throw errorNoEncontrado()
-    const actual = registros[indice]
+  function confirmar() {
+    contexto?.confirmarContextoLocal?.()
+    if (registros[indice] !== actual) throw errorVinculoLlamada(409)
     const transicion = transicionSeguimientoPermitida(operacion, actual.estado)
     if (!transicion) throw Object.assign(new Error('La transición del seguimiento no está permitida.'), { api: { tipo: 'validacion', estado: 422, claveMensaje: 'crm.seguimientos.errores.transicionNoPermitida' } })
-    const actualizado = SeguimientoLecturaSchema.parse({ ...actual, ...cambio(actual), estado: transicion.destino, metadatos: { ...actual.metadatos, actualizadoEn: new Date().toISOString() } })
+    const cambios = cambio(actual)
+    if (actual.cotizacion && transicion.destino === actual.estado && Object.entries(cambios).every(([campo, valor]) => actual[campo] === valor)) {
+      return { datos: structuredClone(actual), estado: 200, confirmado: true }
+    }
+    const actualizado = SeguimientoLecturaSchema.parse({ ...actual, ...cambios, estado: transicion.destino, metadatos: { ...actual.metadatos, actualizadoEn: new Date().toISOString() } })
+    if (actual.cotizacion) {
+      if (!cambioComercialReal(actual, actualizado)) return { datos: structuredClone(actual), estado: 200, confirmado: true }
+      const tipos = { completar: 'seguimientoCompletado', reprogramar: 'seguimientoReprogramado', cancelar: 'seguimientoCancelado', registrarResultado: 'seguimientoResultado' }
+      registrarMutacionComercial(contexto, 'seguimientos', actual, actualizado, tipos[operacion])
+    } else {
+      registrarEventoComercial(contexto, {
+        tipo: operacion === 'completar' ? 'seguimientoCompletado' : operacion === 'reprogramar' ? 'seguimientoReprogramado' : 'registroActualizado',
+        recurso: 'seguimientos', registroId: String(id), titulo: `${actualizado.asunto} · ${operacion === 'completar' ? 'seguimiento completado' : operacion === 'reprogramar' ? 'seguimiento reprogramado' : 'seguimiento actualizado'}`,
+        descripcion: actualizado.descripcion ?? actualizado.observaciones, estadoAnterior: actual.estado, estadoPosterior: actualizado.estado, resultado: actualizado.resultado,
+        relaciones: [{ tipo: 'seguimientos', id: String(id), nombre: actualizado.asunto }],
+      })
+    }
     registros[indice] = actualizado
-    registrarEventoComercial(contexto, {
-      tipo: operacion === 'completar' ? 'seguimientoCompletado' : operacion === 'reprogramar' ? 'seguimientoReprogramado' : 'registroActualizado',
-      recurso: 'seguimientos', registroId: String(id), titulo: `${actualizado.asunto} · ${operacion === 'completar' ? 'seguimiento completado' : operacion === 'reprogramar' ? 'seguimiento reprogramado' : 'seguimiento actualizado'}`,
-      descripcion: actualizado.descripcion ?? actualizado.observaciones, estadoAnterior: actual.estado, estadoPosterior: actualizado.estado, resultado: actualizado.resultado,
-      relaciones: [{ tipo: 'seguimientos', id: String(id), nombre: actualizado.asunto }],
-    })
     return { datos: structuredClone(actualizado), estado: 200, confirmado: true }
-  } finally { mutacionesSeguimientoActivas.delete(clave) }
+  }
+  if (actual.cotizacion) {
+    return verificarCompromiso(contexto, actual, { escritura: true })
+      .then(confirmar).finally(() => mutacionesSeguimientoActivas.delete(clave))
+  }
+  try { return confirmar() } finally { mutacionesSeguimientoActivas.delete(clave) }
 }
 
 export const seguimientosDemostracionAdaptador = Object.freeze({
   ...seguimientosBase,
-  consultarAgenda(contexto, { desde, hasta, page = 1, per_page: porPagina = 20 } = {}) {
+  consultarCotizacionCompromiso: vistaCotizacionCompromiso,
+  consultarAgenda(contexto, { desde, hasta, page = 1, per_page: porPagina = 20 } = {}, { signal } = {}) {
     const inicio = Date.parse(desde)
     const fin = Date.parse(hasta)
     if (!Number.isFinite(inicio) || !Number.isFinite(fin) || fin <= inicio || fin - inicio > 31 * 24 * 60 * 60 * 1000) {
       throw Object.assign(new TypeError('El rango de agenda no es válido o excede 31 días.'), { api: { tipo: 'validacion', estado: 422, claveMensaje: 'crm.seguimientos.errores.rangoAgendaInvalido' } })
     }
-    const todo = obtener('seguimientos', contexto)
-      .filter((registro) => Date.parse(registro.fechaHoraProgramada) >= inicio && Date.parse(registro.fechaHoraProgramada) < fin)
-      .sort((a, b) => Date.parse(a.fechaHoraProgramada) - Date.parse(b.fechaHoraProgramada))
-    const limite = Math.max(1, Math.min(Number(porPagina) || 20, 50))
-    const total = todo.length
-    const ultimaPagina = Math.max(1, Math.ceil(total / limite))
-    const pagina = Math.min(Math.max(1, Number(page) || 1), ultimaPagina)
-    return { datos: structuredClone(todo.slice((pagina - 1) * limite, pagina * limite)), estado: 200, paginacion: { tipo: 'completa', paginaActual: pagina, porPagina: limite, total, ultimaPagina, tieneAnterior: pagina > 1, tieneSiguiente: pagina < ultimaPagina, desde: total ? (pagina - 1) * limite + 1 : 0, hasta: Math.min(pagina * limite, total) } }
+    return filtrarCompromisos(contexto, obtener('seguimientos', contexto), undefined, signal).then((autorizados) => {
+      const todo = autorizados
+        .filter((registro) => Date.parse(registro.fechaHoraProgramada) >= inicio && Date.parse(registro.fechaHoraProgramada) < fin)
+        .sort((a, b) => Date.parse(a.fechaHoraProgramada) - Date.parse(b.fechaHoraProgramada))
+      const limite = Math.max(1, Math.min(Number(porPagina) || 20, 50))
+      const total = todo.length
+      const ultimaPagina = Math.max(1, Math.ceil(total / limite))
+      const pagina = Math.min(Math.max(1, Number(page) || 1), ultimaPagina)
+      return { datos: structuredClone(todo.slice((pagina - 1) * limite, pagina * limite)), estado: 200, paginacion: { tipo: 'completa', paginaActual: pagina, porPagina: limite, total, ultimaPagina, tieneAnterior: pagina > 1, tieneSiguiente: pagina < ultimaPagina, desde: total ? (pagina - 1) * limite + 1 : 0, hasta: Math.min(pagina * limite, total) } }
+    })
   },
   completar(contexto, id) {
     return operarSeguimiento(contexto, id, 'completar', () => ({ fechaHoraFinalizacion: new Date().toISOString() }))
@@ -678,39 +832,55 @@ export const seguimientosDemostracionAdaptador = Object.freeze({
   },
 })
 
-export const actividadesDemostracionAdaptador = Object.freeze({ ...actividadesBase })
+export const actividadesDemostracionAdaptador = Object.freeze({ ...actividadesBase, consultarCotizacionCompromiso: vistaCotizacionCompromiso })
 
 const tareasBase = crearAdaptador('tareas')
 const mutacionesTareasActivas = new Set()
 function errorTarea(tipo, claveMensaje, estado = 422) {
   return Object.assign(new Error('La operación de tarea no está permitida en el estado actual.'), { api: { tipo, estado, claveMensaje } })
 }
-function operarTarea(contexto, id, operacion, cambio) {
+function operarTarea(contexto, id, operacion, cambio, opciones = {}) {
   revisar()
-  const clave = `${claveColeccion('tareas', contexto)}:${String(id)}`
+  const registros = coleccionRegistro('tareas', contexto, id)
+  const indice = registros.findIndex((registro) => String(registro.id) === String(id))
+  if (indice < 0) throw errorNoEncontrado()
+  const actual = registros[indice]
+  const clave = actual.cotizacion ? String(actual.id) : `${claveColeccion('tareas', contexto)}:${String(id)}`
   if (mutacionesTareasActivas.has(clave)) throw errorTarea('conflicto', 'crm.tareas.errores.mutacionEnCurso', 409)
   mutacionesTareasActivas.add(clave)
-  try {
-    const registros = obtener('tareas', contexto)
-    const indice = registros.findIndex((registro) => String(registro.id) === String(id))
-    if (indice < 0) throw errorNoEncontrado()
-    const actual = registros[indice]
+  function confirmar() {
+    contexto?.confirmarContextoLocal?.()
+    if (registros[indice] !== actual) throw errorVinculoLlamada(409)
     const cambioValidado = cambio(actual)
     const actualizado = TareaLecturaSchema.parse({ ...actual, ...cambioValidado, metadatos: { ...actual.metadatos, actualizadoEn: new Date().toISOString() } })
+    if (actual.cotizacion) {
+      if (!cambioComercialReal(actual, actualizado)) return { datos: structuredClone(actual), estado: 200, confirmado: true }
+      const tipos = { asignar: 'tareaAsignada', reasignar: 'tareaReasignada', completar: 'tareaFinalizada', iniciar: 'tareaIniciada', cancelar: 'tareaCancelada', reprogramar: 'tareaReprogramada', reabrir: 'tareaReabierta' }
+      registrarMutacionComercial(contexto, 'tareas', actual, actualizado, tipos[operacion], {
+        motivo: opciones.motivo, responsableAnterior: operacion === 'reasignar' ? actual.responsableAsignado : null,
+      })
+    } else {
+      const tipoEvento = operacion === 'asignar' ? 'tareaAsignada' : operacion === 'reasignar' ? 'tareaReasignada' : operacion === 'completar' ? 'tareaFinalizada' : 'tareaActualizada'
+      registrarEventoComercial(contexto, {
+        tipo: tipoEvento, recurso: 'tareas', registroId: String(id), titulo: `${actualizado.titulo} · ${operacion === 'asignar' ? 'tarea asignada' : operacion === 'reasignar' ? 'tarea reasignada' : operacion === 'completar' ? 'tarea finalizada' : 'tarea actualizada'}`,
+        descripcion: actualizado.observaciones, estadoAnterior: actual.estado, estadoPosterior: actualizado.estado, resultado: actualizado.resultado,
+        relaciones: [{ tipo: 'tareas', id: String(id), nombre: actualizado.titulo }],
+        responsable: actualizado.responsableAsignado ? { id: String(actualizado.responsableAsignado.id), nombre: String(actualizado.responsableAsignado.nombre ?? actualizado.responsableAsignado.id) } : undefined,
+      })
+    }
     registros[indice] = actualizado
-    const tipoEvento = operacion === 'asignar' ? 'tareaAsignada' : operacion === 'reasignar' ? 'tareaReasignada' : operacion === 'completar' ? 'tareaFinalizada' : 'tareaActualizada'
-    registrarEventoComercial(contexto, {
-      tipo: tipoEvento, recurso: 'tareas', registroId: String(id), titulo: `${actualizado.titulo} · ${operacion === 'asignar' ? 'tarea asignada' : operacion === 'reasignar' ? 'tarea reasignada' : operacion === 'completar' ? 'tarea finalizada' : 'tarea actualizada'}`,
-      descripcion: actualizado.observaciones, estadoAnterior: actual.estado, estadoPosterior: actualizado.estado, resultado: actualizado.resultado,
-      relaciones: [{ tipo: 'tareas', id: String(id), nombre: actualizado.titulo }],
-      responsable: actualizado.responsableAsignado ? { id: String(actualizado.responsableAsignado.id), nombre: String(actualizado.responsableAsignado.nombre ?? actualizado.responsableAsignado.id) } : undefined,
-    })
     return { datos: structuredClone(actualizado), estado: 200, confirmado: true }
-  } finally { mutacionesTareasActivas.delete(clave) }
+  }
+  if (actual.cotizacion) {
+    return verificarCompromiso(contexto, actual, { escritura: true }, esMiTarea(contexto, actual))
+      .then(confirmar).finally(() => mutacionesTareasActivas.delete(clave))
+  }
+  try { return confirmar() } finally { mutacionesTareasActivas.delete(clave) }
 }
 
 export const tareasDemostracionAdaptador = Object.freeze({
   ...tareasBase,
+  consultarCotizacionCompromiso: vistaCotizacionCompromiso,
   listarResponsables(contexto) {
     if (contextoEmpresa(contexto) == null) throw new Error('Se requiere contexto empresarial confirmado.')
     return { datos: structuredClone(responsablesTarea(contexto)), estado: 200 }
@@ -729,7 +899,7 @@ export const tareasDemostracionAdaptador = Object.freeze({
       const responsable = responsablesTarea(contexto).find(({ id: responsableId }) => responsableId === String(idRelacion(asignacion.responsableAsignado)))
       if (!responsable) throw errorTarea('autorizacion', 'errores.api.accesoDenegado', 403)
       return { responsableAsignado: { id: responsable.id, nombre: responsable.nombre } }
-    })
+    }, { motivo: asignacion.motivo })
   },
   reasignar(contexto, id, datos) {
     const asignacion = AsignacionTareaSchema.parse(datos)
@@ -738,7 +908,7 @@ export const tareasDemostracionAdaptador = Object.freeze({
       const responsable = responsablesTarea(contexto).find(({ id: responsableId }) => responsableId === String(idRelacion(asignacion.responsableAsignado)))
       if (!responsable || responsable.id === String(idRelacion(actual.responsableAsignado))) throw errorTarea('autorizacion', 'errores.api.accesoDenegado', 403)
       return { responsableAsignado: { id: responsable.id, nombre: responsable.nombre } }
-    })
+    }, { motivo: asignacion.motivo })
   },
   listarResponsablesAutorizados(contexto) { return { datos: structuredClone(responsablesTarea(contexto)), estado: 200 } },
   iniciar(contexto, id) {

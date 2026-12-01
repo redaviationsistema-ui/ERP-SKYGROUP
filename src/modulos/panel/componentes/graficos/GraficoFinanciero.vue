@@ -8,6 +8,7 @@ const { t } = useI18n({ useScope: 'global' })
 
 <template>
   <GraficoBase
+    corporativo
     tipo="barras"
     :etiquetas="dato.datos.etiquetas"
     :series="dato.datos.series"

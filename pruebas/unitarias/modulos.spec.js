@@ -40,8 +40,8 @@ describe('registro centralizado de módulos', () => {
 
   it('satisface el contrato y marca disponible únicamente el panel frontend', () => {
     expect(validarRegistroModulos()).toEqual([])
-    expect(obtenerModulosPorEstado('pendiente')).toHaveLength(15)
-    expect(obtenerModulosPorEstado('desarrollo').map(({ id }) => id)).toEqual(['crm'])
+    expect(obtenerModulosPorEstado('pendiente')).toHaveLength(14)
+    expect(obtenerModulosPorEstado('desarrollo').map(({ id }) => id)).toEqual(['crm', 'inventario'])
     expect(obtenerModulosPorEstado('disponible').map(({ id }) => id)).toEqual(['panel'])
     expect(obtenerModuloPorId('panel').requiereAutenticacion).toBe(true)
     expect(obtenerModuloPorId('panel').requiereEmpresa).toBe(true)

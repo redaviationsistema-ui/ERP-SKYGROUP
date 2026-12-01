@@ -4,7 +4,9 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./variables.css";
 @import "./temas.css";
+@import "./luxury-midnight.css";
 @import "./densidades.css";
+@import "./animaciones/movimiento.css";
 
 @custom-variant dark (&:where(.tema-oscuro, .tema-oscuro *));
 

@@ -93,15 +93,34 @@ describe('contratos CRM', () => {
 })
 
 describe('servicios y composables CRM', () => {
-  it('deja los cinco endpoints sin configurar y devuelve un error controlado sin llamadas HTTP', async () => {
+  it('valida las operaciones de cada recurso y mantiene inactivo su transporte HTTP', async () => {
     const solicitud = vi.spyOn(clienteApi, 'request')
-    for (const definicion of Object.values(RECURSOS_CRM)) {
-      expect(definicion.endpoint).toBeNull()
-      expect(definicion.operaciones).toEqual(['listar', 'consultar'])
+    const permisosEspecializados = {
+      'lineas-negocio': {
+        lectura: 'crm.lineas-negocio.consultar', crear: 'crm.lineas-negocio.crear', actualizarParcial: 'crm.lineas-negocio.editar',
+      },
+      'solicitudes-comerciales': {
+        lectura: 'crm.solicitudes-comerciales.consultar', crear: 'crm.solicitudes-comerciales.crear', actualizarParcial: 'crm.solicitudes-comerciales.editar',
+      },
     }
-    const servicio = crearServicioCrm(RECURSOS_CRM.empresas)
-    expect(servicio.disponible).toBe(false)
-    await expect(servicio.listar({ pagina: 1 })).rejects.toBeInstanceOf(ErrorServicioCrmNoDisponible)
+    for (const definicion of Object.values(RECURSOS_CRM)) {
+      const permisos = permisosEspecializados[definicion.id]
+      const operaciones = permisos ? ['listar', 'consultar', 'crear', 'actualizarParcial'] : ['listar', 'consultar']
+      expect(definicion.endpoint).toBeNull()
+      expect(definicion.operaciones).toEqual(operaciones)
+      expect(definicion.requisitosLectura).toMatchObject({
+        permiso: permisos?.lectura ?? 'crm.consultar', alcanceEmpresarial: 'empresa',
+      })
+      for (const operacion of operaciones.slice(2)) {
+        expect(definicion.requisitosPorOperacion[operacion]).toEqual({
+          permiso: permisos[operacion], alcanceEmpresarial: 'empresa', requiereContextoEmpresarial: true,
+        })
+        expect(definicion.esquemas[operacion]?.safeParse).toBeTypeOf('function')
+      }
+      const servicio = crearServicioCrm(definicion)
+      expect(servicio.disponible).toBe(false)
+      for (const operacion of operaciones) await expect(servicio[operacion]()).rejects.toBeInstanceOf(ErrorServicioCrmNoDisponible)
+    }
     expect(solicitud).not.toHaveBeenCalled()
   })
 

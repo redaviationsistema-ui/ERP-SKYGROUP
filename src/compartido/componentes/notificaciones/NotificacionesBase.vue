@@ -1,7 +1,12 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
 import Toast from 'primevue/toast'
 import IconoBase from '../iconografia/IconoBase.vue'
 import { GRUPO_NOTIFICACIONES } from '../../contratos/notificaciones.contratos'
+
+const { t } = useI18n()
+const permitirPausa = () => {}
+const iconos = { success: 'estados.correcto', error: 'estados.error', warn: 'estados.advertencia', info: 'estados.informacion' }
 </script>
 
 <template>
@@ -14,7 +19,19 @@ import { GRUPO_NOTIFICACIONES } from '../../contratos/notificaciones.contratos'
       closeButton: { class: 'notificaciones-base__cierre', type: 'button' },
     }"
     position="top-right"
+    :on-mouse-enter="permitirPausa"
+    :on-mouse-leave="permitirPausa"
   >
+    <template #message="{ message }">
+      <IconoBase :nombre="iconos[message.severity] || iconos.info" :tamano="20"
+        :class="{ 'notificaciones-base__confirmacion': message.severity === 'success' }" />
+      <div>
+        <strong>{{ message.summary || t('notificaciones.informacion') }}</strong>
+        <div v-if="message.detail">{{ message.detail }}</div>
+        <span v-if="message.life" class="notificaciones-base__tiempo" aria-hidden="true"
+          :style="{ '--erp-vida-aviso': `${message.life}ms` }" />
+      </div>
+    </template>
     <template #closeicon><IconoBase nombre="cerrar" :tamano="16" /></template>
   </Toast>
 </template>

@@ -1,4 +1,5 @@
 <script setup>
+import IconoBase from '@/compartido/componentes/iconografia/IconoBase.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -175,7 +176,8 @@ onMounted(async () => {
         </template>
       </EstadoVacio>
 
-      <div v-else-if="estadoEmpresas === 'cargando'" class="vista-seleccion-empresa__cargando" role="status" aria-live="polite">
+      <div v-else-if="estadoEmpresas === 'cargando'" class="vista-seleccion-empresa__cargando erp-carga-aeronautica" role="status" aria-live="polite">
+        <IconoBase nombre="estados.pendiente" :tamano="18" />
         {{ t('contexto.cargandoEmpresas') }}
       </div>
     </section>

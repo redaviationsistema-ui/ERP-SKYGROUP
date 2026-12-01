@@ -24,21 +24,35 @@ const empresaActual = computed(() => contextoEmpresarial.empresaActiva.value?.no
   || contextoEmpresarial.empresaActiva.value?.codigo
   || contextoEmpresarial.contextoConfirmado.value?.empresaId)
 const clavesIndicadores = Object.freeze([
-  ['clientesActivos', 'clientesActivos', 'modulos.crm'], ['prospectosNuevos', 'prospectosNuevos', 'modulos.crm'],
-  ['prospectosCalificados', 'prospectosCalificados', 'modulos.crm'], ['oportunidadesAbiertas', 'oportunidadesAbiertas', 'modulos.crm'],
-  ['oportunidadesGanadas', 'oportunidadesGanadas', 'modulos.crm'], ['oportunidadesPerdidas', 'oportunidadesPerdidas', 'modulos.crm'],
-  ['tasaConversion', 'tasaConversion', 'modulos.reportes'], ['llamadasCompletadas', 'llamadasCompletadas', 'modulos.crm'],
-  ['seguimientosPendientes', 'seguimientosPendientes', 'modulos.crm'], ['seguimientosVencidos', 'seguimientosVencidos', 'modulos.crm'],
-  ['tareasPendientes', 'tareasPendientes', 'modulos.crm'], ['tareasVencidas', 'tareasVencidas', 'modulos.crm'],
+  ['clientesActivos', 'clientesActivos', 'modulos.crm'], ['prospectosNuevos', 'prospectosNuevos', 'indicadores.captacion'],
+  ['prospectosCalificados', 'prospectosCalificados', 'indicadores.calificacion'], ['oportunidadesAbiertas', 'oportunidadesAbiertas', 'indicadores.oportunidad'],
+  ['oportunidadesGanadas', 'oportunidadesGanadas', 'estados.correcto'], ['oportunidadesPerdidas', 'oportunidadesPerdidas', 'estados.cancelado'],
+  ['tasaConversion', 'tasaConversion', 'modulos.reportes'], ['llamadasCompletadas', 'llamadasCompletadas', 'indicadores.atencion'],
+  ['seguimientosPendientes', 'seguimientosPendientes', 'estados.pendiente'], ['seguimientosVencidos', 'seguimientosVencidos', 'estados.advertencia'],
+  ['tareasPendientes', 'tareasPendientes', 'modulos.compras'], ['tareasVencidas', 'tareasVencidas', 'estados.advertencia'],
 ])
+const captacion = ['solicitudesRecibidas', 'solicitudesPendientes', 'solicitudesEnAtencion', 'solicitudesAtendidas', 'solicitudesWeb']
+const cotizaciones = ['cotizacionesAutorizadas', 'cotizacionesVinculadas', 'cotizacionesSinVincular', 'cotizacionesAsignadas', 'cotizacionesSinAsignar']
+const indicadoresNuevos = [...captacion, ...cotizaciones, 'actividadesRegistradas']
+const iconosEspecializados = {
+  solicitudesRecibidas: 'indicadores.solicitudes',
+  solicitudesPendientes: 'estados.pendiente',
+  solicitudesEnAtencion: 'indicadores.atencion',
+  solicitudesAtendidas: 'estados.correcto',
+  solicitudesWeb: 'indicadores.web',
+  cotizacionesAsignadas: 'indicadores.captacion',
+  cotizacionesSinAsignar: 'estados.pendiente',
+  actividadesRegistradas: 'modulos.compras',
+}
+const distribucionesNuevas = ['solicitudesCanal', 'solicitudesLinea', 'cotizacionesLinea', 'cotizacionesAsignacion', 'cotizacionesEjecutivo', 'cargaEjecutivo']
 const indicadores = computed(() => {
   if (!dashboard.datos.value) return []
-  const configuraciones = new Map(clavesIndicadores.map(([id, clave, icono]) => [id, {
+  const configuraciones = new Map([...clavesIndicadores, ...indicadoresNuevos.map((id) => [id, id, iconosEspecializados[id] ?? 'modulos.pdf'])].map(([id, clave, icono]) => [id, {
     identificador: `crm-${id}`, widgetId: `crm-${id}`, claveTitulo: `crm.dashboard.indicadores.${clave}.titulo`,
     claveDescripcion: `crm.dashboard.indicadores.${clave}.descripcion`, tipo: 'indicador', icono,
     requisitosAutorizacion: { permiso: 'crm.consultar', alcanceEmpresarial: 'empresa', requiereContextoEmpresarial: true },
   }]))
-  const disponibles = dashboard.datos.value.indicadores.filter(({ disponibilidad }) => disponibilidad === 'disponible')
+  const disponibles = dashboard.datos.value.indicadores.filter(({ disponibilidad }) => disponibilidad !== 'noAutorizado')
     .map((indicador) => ({ configuracion: configuraciones.get(indicador.identificador), indicador: { ...indicador, identificador: `crm-${indicador.identificador}`, metadatos: { empresaId: dashboard.datos.value.metadatos.empresaId } } }))
     .filter(({ configuracion }) => configuracion)
   return [...disponibles, ...dashboard.datos.value.valoresPipeline.map(({ moneda, valor }) => ({
@@ -49,27 +63,29 @@ const indicadores = computed(() => {
 const gruposIndicadores = computed(() => {
   const cartera = new Set(['clientesActivos', 'prospectosNuevos', 'prospectosCalificados', 'oportunidadesAbiertas'])
   const desempeno = new Set(['oportunidadesGanadas', 'oportunidadesPerdidas', 'tasaConversion'])
-  const grupos = { cartera: [], desempeno: [], seguimiento: [], valorPipeline: [] }
+  const grupos = { cartera: [], captacion: [], cotizaciones: [], desempeno: [], seguimiento: [], valorPipeline: [] }
   for (const elemento of indicadores.value) {
     const id = elemento.configuracion.widgetId.slice(4)
     if (id.startsWith('pipeline-')) grupos.valorPipeline.push(elemento)
     else if (cartera.has(id)) grupos.cartera.push(elemento)
+    else if (captacion.includes(id)) grupos.captacion.push(elemento)
+    else if (cotizaciones.includes(id)) grupos.cotizaciones.push(elemento)
     else if (desempeno.has(id)) grupos.desempeno.push(elemento)
     else grupos.seguimiento.push(elemento)
   }
   return Object.entries(grupos).filter(([, elementos]) => elementos.length)
 })
 const distribuciones = computed(() => (dashboard.datos.value?.distribuciones ?? [])
-  .filter(({ elementos }) => elementos.length)
+  .filter(({ elementos, id }) => elementos.length || distribucionesNuevas.includes(id))
   .map(({ id, elementos }) => ({
-    id, titulo: t(`crm.dashboard.distribuciones.${id}`),
+    id, nuevo: distribucionesNuevas.includes(id), titulo: t(`crm.dashboard.distribuciones.${id}`),
     elementos: etiquetarDatosGraficoCrm(id, elementos, { t, te }),
   })))
 </script>
 
 <template>
   <ContenedorPagina v-if="rutaActual.name === 'crm'" class="vista-crm">
-    <EncabezadoPagina :titulo="t('crm.dashboard.titulo')" :descripcion="t('crm.descripcion')" icono="modulos.crm">
+    <EncabezadoPagina aeronautico :titulo="t('crm.dashboard.titulo')" :descripcion="t('crm.descripcion')" icono="modulos.crm">
       <template #contenido-adicional>
         <div class="vista-crm__contexto" role="status" data-testid="crm-contexto-empresa">
           <span>{{ t('crm.contextoEmpresa') }}</span>
@@ -82,12 +98,13 @@ const distribuciones = computed(() => (dashboard.datos.value?.distribuciones ?? 
     <section class="vista-crm__dashboard" aria-labelledby="crm-dashboard-titulo" data-testid="dashboard-crm">
       <div class="vista-crm__dashboard-encabezado"><div><p id="crm-dashboard-titulo">{{ t('crm.dashboard.descripcion') }}</p></div></div>
       <div class="vista-crm__barra-filtros">
-        <FiltrosReporteCrm :modelo="dashboard.filtrosProvisionales.value" :deshabilitado="dashboard.cargando.value" compacto :abierto="filtrosAbiertos" @actualizar:modelo="Object.assign(dashboard.filtrosProvisionales.value, $event)" @aplicar="dashboard.aplicarFiltros" @alternar="filtrosAbiertos = !filtrosAbiertos" @actualizar="dashboard.actualizar" />
+        <FiltrosReporteCrm :modelo="dashboard.filtrosProvisionales.value" :opciones="dashboard.datos.value?.opciones" :deshabilitado="dashboard.cargando.value" compacto :abierto="filtrosAbiertos" @actualizar:modelo="Object.assign(dashboard.filtrosProvisionales.value, $event)" @aplicar="dashboard.aplicarFiltros" @alternar="filtrosAbiertos = !filtrosAbiertos" @actualizar="dashboard.actualizar" />
       </div>
       <p v-if="dashboard.estado.value === 'cargando'" class="vista-crm__estado" role="status">{{ t('estados.cargando') }}</p>
       <p v-else-if="dashboard.estado.value === 'noDisponible'" class="vista-crm__estado" role="status">{{ t('crm.dashboard.servicioNoDisponible') }}</p>
       <p v-else-if="dashboard.estado.value === 'error'" class="vista-crm__estado" role="alert">{{ t(dashboard.error.value?.api?.claveMensaje || 'errores.api.inesperado') }}</p>
       <p v-if="dashboard.datos.value?.metadatos.demostracion" class="vista-crm__demostracion" role="status">{{ t('crm.dashboard.demostracion') }}</p>
+      <p v-if="dashboard.datos.value?.parcial" class="vista-crm__estado" role="status">{{ t('crm.reportes.coberturaParcial') }}</p>
       <section v-for="[grupo, elementos] in gruposIndicadores" :key="grupo" class="vista-crm__grupo"
         :aria-labelledby="`crm-kpi-${grupo}`">
         <h2 :id="`crm-kpi-${grupo}`">{{ t(`crm.dashboard.gruposKpi.${grupo}`) }}</h2>
@@ -95,10 +112,17 @@ const distribuciones = computed(() => (dashboard.datos.value?.distribuciones ?? 
           <TarjetaKpi v-for="elemento in elementos" :key="elemento.configuracion.widgetId" :configuracion="elemento.configuracion" :indicador="elemento.indicador" estado-carga="disponible" />
         </div>
       </section>
-      <div v-if="dashboard.datos.value?.etapas.length || distribuciones.length" class="vista-crm__graficos">
+      <div v-if="dashboard.datos.value?.etapas.length || distribuciones.length" class="vista-crm__graficos" data-testid="graficos-crm-generales">
         <GraficoEtapasCrm v-if="dashboard.datos.value?.etapas.length" :etapas="dashboard.datos.value.etapas" compacto />
-        <GraficoDistribucionCrm v-for="distribucion in distribuciones" :key="distribucion.id" :titulo="distribucion.titulo" :elementos="distribucion.elementos" />
+        <GraficoDistribucionCrm v-for="distribucion in distribuciones.filter(({ nuevo }) => !nuevo)" :key="distribucion.id" :titulo="distribucion.titulo" :elementos="distribucion.elementos" />
       </div>
+      <section v-if="distribuciones.some(({ nuevo }) => nuevo)" class="vista-crm__grupo" aria-labelledby="crm-graficos-especializados">
+        <h2 id="crm-graficos-especializados">{{ t('crm.dashboard.especializado.titulo') }}</h2>
+        <p class="vista-crm__nota">{{ t('crm.dashboard.especializado.alcance') }}</p>
+        <div class="vista-crm__graficos" data-testid="graficos-crm-especializados">
+          <GraficoDistribucionCrm v-for="distribucion in distribuciones.filter(({ nuevo }) => nuevo)" :key="distribucion.id" :titulo="distribucion.titulo" :elementos="distribucion.elementos" />
+        </div>
+      </section>
     </section>
     <p class="vista-crm__nota">{{ t('crm.disponibilidad.descripcion') }}</p>
   </ContenedorPagina>

@@ -1,3 +1,5 @@
+import { ActorAsignacionSchema } from './asignaciones-cotizacion.contratos'
+import { entradaCompromisoCotizacion, lecturaCompromisoCotizacion, validarEntradaCompromiso } from './compromisos-cotizacion.contratos'
 import { z } from 'zod'
 import { IdentificadorCrmSchema, InstanteCrmSchema, ReferenciaEntidadCrmSchema } from './crm.contratos'
 
@@ -16,11 +18,12 @@ const camposEditables = {
   oportunidad: z.union([ReferenciaEntidadCrmSchema.nullable(), z.literal('')]).optional(),
   llamada: z.union([ReferenciaEntidadCrmSchema.nullable(), z.literal('')]).optional(),
   seguimiento: z.union([ReferenciaEntidadCrmSchema.nullable(), z.literal('')]).optional(),
-  responsableComercial: z.union([ReferenciaEntidadCrmSchema.nullable(), z.literal('')]).optional(),
+  responsableComercial: z.union([ReferenciaEntidadCrmSchema.nullable(), ActorAsignacionSchema, ActorAsignacionSchema.shape.id, z.literal('')]).optional(),
   resultado: z.union([ResultadoActividadSchema.nullable(), z.literal('')]).optional(),
   observaciones: z.string().trim().max(5000).nullable().optional(),
 }
-export const ActividadCreacionSchema = z.strictObject({ ...camposEditables, estado: EstadoActividadSchema.default('registrada') })
+export const ActividadCreacionSchema = z.strictObject({ ...camposEditables, ...entradaCompromisoCotizacion, estado: EstadoActividadSchema.default('registrada') }).superRefine(validarEntradaCompromiso)
 export const ActividadActualizacionSchema = z.strictObject(camposEditables)
 export const ActividadActualizacionParcialSchema = z.strictObject(Object.fromEntries(Object.entries(camposEditables).map(([clave, esquema]) => [clave, esquema.optional()])))
-export const ActividadLecturaSchema = z.object({ ...camposEditables, id: IdentificadorCrmSchema, estado: EstadoActividadSchema, metadatos: z.object({ creadoEn: InstanteCrmSchema.nullable().optional(), actualizadoEn: InstanteCrmSchema.nullable().optional() }).passthrough().nullable().optional() }).passthrough()
+export const ActividadLecturaSchema = z.object({
+  ...lecturaCompromisoCotizacion, ...camposEditables, id: IdentificadorCrmSchema, estado: EstadoActividadSchema, metadatos: z.object({ creadoEn: InstanteCrmSchema.nullable().optional(), actualizadoEn: InstanteCrmSchema.nullable().optional() }).passthrough().nullable().optional() }).passthrough()

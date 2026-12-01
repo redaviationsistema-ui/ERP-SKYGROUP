@@ -5,6 +5,7 @@ import IconoBase from '@/compartido/componentes/iconografia/IconoBase.vue'
 defineOptions({ inheritAttrs: false })
 
 const propiedades = defineProps({
+  animacionEntrada: String,
   titulo: { type: String, default: '' },
   subtitulo: { type: String, default: '' },
   icono: { type: String, default: '' },
@@ -21,6 +22,7 @@ const mostrarEncabezado = computed(() => Boolean(
   <article
     v-bind="$attrs"
     class="tarjeta-base"
+    :data-movimiento="animacionEntrada"
     :aria-labelledby="titulo && !espacios.encabezado ? identificadorTitulo : undefined"
     :aria-label="titulo && espacios.encabezado ? titulo : undefined"
   >

@@ -1,4 +1,5 @@
 <script setup>
+import { puedeGestionarCompromiso } from '../../servicios/contexto-compromiso-cotizacion'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -28,29 +29,31 @@ const salidaFinal = ref('completada')
 const venceEn = ref(null)
 const revision = ref(0)
 const vencida = computed(() => Boolean(registro.value && tareaVencida(registro.value)))
+const puedeEditar = computed(() => demostracion.value && (!registro.value?.cotizacion || puedeGestionarCompromiso('tareas')))
 const estado = computed(() => registro.value?.estado)
 const errorCarga = computed(() => !demostracion.value && !servicioTareas.disponible ? { tipo: 'disponibilidad', claveMensaje: 'crm.tareas.noDisponible' } : undefined)
-function cargar(id = ruta.params.id) { revision.value += 1; return consulta.consultar(id) }
+function cargar(id = ruta.params.id) { revision.value += 1; return consulta.consultar(id).catch(() => undefined) }
 watch(() => [ruta.params.id, sesion.contextoEmpresarial.value?.empresaId, sesion.contextoEmpresarial.value?.sucursalId, sesion.usuarioActual.value?.id], ([id]) => { errorOperacion.value = null; incierta.value = false; void cargar(id) }, { immediate: true })
 function fecha(valor) { return valor ? formatos.formatearFechaHora(valor) : '—' }
 function referencia(valor) { return valor && typeof valor === 'object' ? valor.nombre ?? valor.id : valor ?? '—' }
 function editar() { void router.push({ name: 'crm-tarea-editar', params: { id: ruta.params.id } }) }
 async function ejecutar(nombre, datos) {
-  if (!demostracion.value || !registro.value || operacion.value || incierta.value) return
+  if (!puedeEditar.value || !registro.value || operacion.value || incierta.value) return
   if (nombre === 'completar' && !ResultadoTareaRegistroSchema.safeParse(datos).success) return
   if (nombre === 'reprogramar' && !ReprogramacionTareaSchema.safeParse(datos).success) return
   const revisionAntes = revision.value
-  const empresaAntes = sesion.contextoEmpresarial.value?.empresaId
+  const contextoAntes = sesion.contextoEmpresarial.value
   const usuarioAntes = sesion.usuarioActual.value?.id
   operacion.value = nombre
   errorOperacion.value = null
   try {
     const respuesta = await servicioTareas[nombre](ruta.params.id, datos)
-    if (revisionAntes !== revision.value || empresaAntes !== sesion.contextoEmpresarial.value?.empresaId || usuarioAntes !== sesion.usuarioActual.value?.id) return
+    if (revisionAntes !== revision.value || contextoAntes !== sesion.contextoEmpresarial.value || usuarioAntes !== sesion.usuarioActual.value?.id) return
     if (!respuesta?.confirmado || !TareaLecturaSchema.safeParse(respuesta?.datos).success) { incierta.value = true; return }
     venceEn.value = null
     await cargar()
   } catch (causa) {
+    if (revisionAntes !== revision.value || contextoAntes !== sesion.contextoEmpresarial.value) return
     if (causa?.api?.tipo === 'incierto' || causa?.api?.resultadoIncierto) incierta.value = true
     else errorOperacion.value = causa?.api?.claveMensaje ?? 'errores.api.inesperado'
   } finally { operacion.value = '' }
@@ -70,8 +73,8 @@ const camposReferencia = ['empresa', 'cliente', 'contacto', 'prospecto', 'oportu
   <PaginaDetalle clave-titulo="crm.tareas.detalle.titulo" :referencia="ruta.params.id" :consulta="consulta" :configuracion="tareasDetalle" :error-carga="errorCarga" :mostrar-regreso="false" @reintentar-carga="cargar()">
     <template #acciones>
       <BotonBase :etiqueta="t('crm.tareas.volverListado')" variante="secundario" @click="router.push({ name: 'crm-tareas' })" />
-      <ControlPermiso v-if="demostracion" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.tareas.editar.accion')" variante="secundario" @click="editar" /><BotonBase :etiqueta="t('crm.tareas.asignaciones.accion')" variante="secundario" @click="asignacionContextual" /></template></ControlPermiso>
-      <template v-if="demostracion && ['pendiente', 'enProceso'].includes(estado)">
+      <ControlPermiso v-if="puedeEditar" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.tareas.editar.accion')" variante="secundario" @click="editar" /><BotonBase :etiqueta="t('crm.tareas.asignaciones.accion')" variante="secundario" @click="asignacionContextual" /></template></ControlPermiso>
+      <template v-if="puedeEditar && ['pendiente', 'enProceso'].includes(estado)">
         <ControlPermiso v-bind="autorizacionEscrituraDemostracionCrm"><template #default>
           <BotonBase v-if="estado === 'pendiente'" :etiqueta="t('crm.tareas.iniciar')" :deshabilitado="Boolean(operacion) || incierta" @click="ejecutar('iniciar')" />
           <label>{{ t('crm.tareas.campos.resultado') }}<select v-model="salidaFinal"><option v-for="id in ['completada', 'sinRespuesta', 'requiereSeguimiento', 'noProcede', 'otro']" :key="id" :value="id">{{ t(`crm.tareas.resultados.${id}`) }}</option></select></label>
@@ -81,10 +84,17 @@ const camposReferencia = ['empresa', 'cliente', 'contacto', 'prospecto', 'oportu
         <label class="campo-fecha">{{ t('crm.tareas.campos.venceEn') }}<EntradaFechaHoraCrm id="vence-tarea" v-model="venceEn" :zona-horaria="formatos.zonaHorariaActiva.value" /></label>
         <ControlPermiso v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.tareas.reprogramar')" variante="secundario" :deshabilitado="!venceEn || Boolean(operacion) || incierta" @click="ejecutar('reprogramar', { venceEn })" /></template></ControlPermiso>
       </template>
-      <ControlPermiso v-if="demostracion && estado === 'completada'" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.tareas.reabrir')" variante="secundario" :deshabilitado="Boolean(operacion) || incierta" @click="ejecutar('reabrir')" /></template></ControlPermiso>
+      <ControlPermiso v-if="puedeEditar && estado === 'completada'" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.tareas.reabrir')" variante="secundario" :deshabilitado="Boolean(operacion) || incierta" @click="ejecutar('reabrir')" /></template></ControlPermiso>
       <BotonBase v-if="incierta" :etiqueta="t('crm.tareas.reconciliar')" variante="secundario" :deshabilitado="Boolean(operacion)" @click="reconciliar" />
     </template>
     <template #contenido-adicional>
+      <p v-if="registro?.cotizacion">
+        <RouterLink :to="{ name: 'crm-cotizacion-tareas', params: { id: registro.cotizacion.id } }">
+          {{ registro.cotizacion.folio ?? registro.cotizacion.id }}
+        </RouterLink>
+        · {{ registro.autorRegistro?.nombre ?? '—' }}
+        · {{ registro.ejecutivoCotizacionHistorico?.nombre ?? '—' }}
+      </p>
       <p v-if="demostracion" class="crm-demostracion" role="status">{{ t('crm.empresas.demostracion') }}</p>
       <p v-if="vencida" role="status" class="tarea-vencida">{{ t('crm.tareas.vencida') }}</p>
       <p v-if="errorOperacion" role="alert">{{ t(errorOperacion) }}</p>

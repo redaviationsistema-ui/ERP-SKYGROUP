@@ -18,7 +18,7 @@ export function useNotificaciones() {
     const titulo = opciones.titulo?.trim() || t(visual.titulo)
     const mensaje = opciones.mensaje || undefined
     const duracion = opciones.duracion ?? 5000
-    const persistente = opciones.persistente || duracion === 0
+    const persistente = opciones.persistente ?? (duracion === 0 || (variante === 'peligro' && opciones.duracion == null))
     const huella = opciones.clave ?? JSON.stringify([variante, titulo, mensaje, Boolean(persistente)])
     const ahora = Date.now()
 

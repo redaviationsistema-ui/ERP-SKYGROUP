@@ -1,4 +1,6 @@
 <script setup>
+import { puedeConsultarHistorialCotizacion } from '../../servicios/historial-comercial.servicio'
+import { puedeConsultarCompromiso } from '../../servicios/contexto-compromiso-cotizacion'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -46,6 +48,9 @@ const configuracion = {
       <RouterLink v-if="puedeVincular && consulta.registro.value" :to="{ name: 'crm-cotizacion-vincular', params: { id } }">
         {{ t('crm.cotizaciones.vincular') }}
       </RouterLink>
+      <RouterLink v-if="consulta.registro.value && puedeConsultarHistorialCotizacion()" :to="{ name: 'crm-cotizacion-historial', params: { id } }">
+        {{ t('crm.historial.cotizacion.titulo') }}
+      </RouterLink>
       <AccionesResponsabilidadCotizacion v-if="consulta.registro.value" :registro="consulta.registro.value" />
     </template>
     <template #campo-moneda="{ valor }">{{ valor ?? t('crm.cotizaciones.monedaNoConfirmada') }}</template>
@@ -53,6 +58,11 @@ const configuracion = {
       <section v-if="registro && puedeConsultarLlamadasCotizacion()">
         <h2>{{ t('crm.llamadas.cotizacion.relacionadas') }}</h2>
         <RouterLink :to="{ name: 'crm-cotizacion-llamadas', params: { id: registro.id } }">{{ t('crm.llamadas.cotizacion.consultar') }}</RouterLink>
+      </section>
+      <section v-for="tipo in ['seguimientos', 'tareas']" v-show="registro && puedeConsultarCompromiso(tipo)" :key="tipo">
+        <RouterLink v-if="registro && puedeConsultarCompromiso(tipo)" :to="{ name: `crm-cotizacion-${tipo}`, params: { id: registro.id } }">
+          {{ t(`crm.compromisosCotizacion.${tipo}`) }}
+        </RouterLink>
       </section>
       <section v-if="registro && Object.hasOwn(registro, 'asignacion')">
         <h2>{{ t('crm.asignacionesCotizacion.responsable') }}</h2>

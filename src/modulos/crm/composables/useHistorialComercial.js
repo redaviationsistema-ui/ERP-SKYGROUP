@@ -10,7 +10,7 @@ export function useHistorialComercial({ entidadTipo, entidadId } = {}) {
   const estado = ref('inactivo')
   const error = ref(null)
   const filtros = ref({ page: 1, per_page: 20 })
-  const contexto = computed(() => [sesion.usuarioActual.value?.id, sesion.contextoEmpresarial.value?.empresaId, sesion.contextoEmpresarial.value?.sucursalId].join('|'))
+  const contexto = computed(() => [sesion.usuarioActual.value, sesion.contextoEmpresarial.value, sesion.permisos.value])
   const entidad = computed(() => [toValue(entidadTipo), toValue(entidadId)])
   let turno = 0
   let controlador
@@ -44,7 +44,7 @@ export function useHistorialComercial({ entidadTipo, entidadId } = {}) {
   }
 
   function aplicarFiltros(nuevos) {
-    filtros.value = FiltrosHistorialComercialSchema.parse({ ...filtros.value, ...nuevos, page: 1 })
+    filtros.value = { ...filtros.value, ...nuevos, page: 1 }
     return cargar()
   }
   function cambiarPagina(pagina) {

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, useSlots } from 'vue'
+import { ondulacion as vOndulacion } from '@/compartido/directivas/ondulacion'
 import Button from 'primevue/button'
 import IconoBase from '@/compartido/componentes/iconografia/IconoBase.vue'
 import {
@@ -13,6 +14,7 @@ import {
 defineOptions({ inheritAttrs: false })
 
 const propiedades = defineProps({
+  confirmado: Boolean,
   etiqueta: { type: String, default: '' },
   icono: { type: String, default: '' },
   posicionIcono: {
@@ -46,18 +48,21 @@ function emitirClick(evento) {
 
 <template>
   <Button
+    v-ondulacion
     v-bind="$attrs"
     :type="tipo"
+    :aria-busy="cargando || undefined"
+    :data-confirmado="confirmado || undefined"
     :severity="severidadPrimeVue"
     :size="tamanoPrimeVue"
     :outlined="atributosVisuales.outlined"
     :text="atributosVisuales.text"
     :loading="cargando"
     :disabled="deshabilitado || cargando"
-    :class="['boton-base', { 'boton-base--ancho-completo': anchoCompleto, [`boton-base--icono-${posicionIcono}`]: icono && posicionIcono }]"
+    :class="['boton-base', { 'boton-base--reflejo': apariencia !== 'texto' && variante === 'primario', 'boton-base--direccional': ['siguiente', 'acciones.siguiente'].includes(icono), 'boton-base--ancho-completo': anchoCompleto, [`boton-base--icono-${posicionIcono}`]: icono && posicionIcono }]"
     @click="emitirClick"
   >
-    <IconoBase v-if="icono" :nombre="icono" :tamano="18" class="boton-base__icono" />
+    <IconoBase v-if="icono || confirmado" :nombre="confirmado ? 'estados.correcto' : icono" :tamano="18" class="boton-base__icono" />
     <span v-if="espacios.default || etiqueta" class="boton-base__etiqueta">
       <slot>{{ etiqueta }}</slot>
     </span>

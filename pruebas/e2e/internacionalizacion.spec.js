@@ -80,7 +80,7 @@ test('inicia con valores predeterminados si localStorage lanza una excepción', 
   await cambiarDensidad(page, 'amplia')
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
   await expect(page.locator('html')).toHaveClass(/densidad-amplia/)
-  await expect(page.locator('.panel-inicio')).toHaveCSS('background-color', 'rgb(30, 41, 59)')
+  await expect(page.locator('.panel-inicio')).toHaveCSS('background-color', 'rgb(16, 36, 58)')
   expect(erroresPagina).toEqual([])
 })
 

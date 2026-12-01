@@ -22,8 +22,8 @@ test('cambia tema mediante el selector y aplica/restaura colores', async ({ page
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
   await expect(page.locator('html')).not.toHaveClass(/tema-claro/)
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('.panel-inicio')).backgroundColor))
-    .toBe('rgb(30, 41, 59)')
-  await expect(page.locator('.panel-inicio')).toHaveCSS('color', 'rgb(241, 245, 249)')
+    .toBe('rgb(16, 36, 58)')
+  await expect(page.locator('.panel-inicio')).toHaveCSS('color', 'rgb(248, 250, 252)')
 
   await tema(page).selectOption('claro')
   await expect(page.locator('html')).toHaveClass(/tema-claro/)
@@ -90,7 +90,7 @@ test('recupera tema oscuro y densidad amplia tras recargar', async ({ page }) =>
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
   await expect(page.locator('html')).toHaveClass(/densidad-amplia/)
   await expect.poll(() => leerDimensiones(page)).toMatchObject({ campo: 48, boton: 48, fila: 56 })
-  await expect(page.locator('.panel-inicio')).toHaveCSS('background-color', 'rgb(30, 41, 59)')
+  await expect(page.locator('.panel-inicio')).toHaveCSS('background-color', 'rgb(16, 36, 58)')
 })
 
 test('recupera automatico y continúa reaccionando al sistema tras recargar', async ({ page }) => {

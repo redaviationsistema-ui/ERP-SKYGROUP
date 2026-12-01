@@ -1,0 +1,81 @@
+.layout-empresarial {
+  --erp-ancho-menu-lateral: 256px;
+  --erp-ancho-menu-colapsado: 76px;
+  --erp-entorno-fondo: var(--erp-corporativo-fondo-claro);
+  --erp-entorno-superficie: var(--erp-corporativo-blanco);
+  --erp-entorno-tinta: var(--erp-corporativo-azul-tinta);
+  --erp-entorno-secundario: var(--erp-corporativo-gris-azulado);
+  --erp-entorno-borde: #dce4ee;
+  --erp-entorno-sombra: 0 3px 12px rgb(8 24 44 / .07);
+}
+.tema-oscuro .layout-empresarial {
+  --erp-entorno-fondo: var(--erp-color-fondo);
+  --erp-entorno-superficie: var(--erp-color-superficie);
+  --erp-entorno-tinta: var(--erp-color-texto);
+  --erp-entorno-secundario: var(--erp-color-texto-secundario);
+  --erp-entorno-borde: var(--erp-color-borde);
+  --erp-entorno-sombra: var(--erp-sombra-md);
+}
+.barra-superior .busqueda-global,
+.barra-superior .selector-idioma__control,
+.barra-superior .selector-tema select,
+.barra-superior .indicador-contexto__disparador,
+.barra-superior .control-menu,
+.barra-superior .menu-usuario > button {
+  color: var(--erp-corporativo-blanco);
+  background-color: var(--erp-corporativo-azul-acero);
+  border-color: #496482;
+}
+.barra-superior .selector-idioma__control,
+.barra-superior .busqueda-global:hover,
+.barra-superior .indicador-contexto__disparador:hover { border-color: var(--erp-corporativo-dorado); }
+.barra-superior .busqueda-global kbd { color: var(--erp-corporativo-plata); }
+.layout-empresarial .menu-lateral,
+.menu-movil__panel.superficie-interaccion--panel {
+  --erp-color-superficie: var(--erp-corporativo-azul-marino);
+  --erp-color-superficie-secundaria: var(--erp-corporativo-azul-acero);
+  --erp-color-texto: var(--erp-corporativo-blanco);
+  --erp-color-texto-secundario: var(--erp-corporativo-plata);
+  --erp-color-primario: var(--erp-corporativo-azul-claro);
+  --erp-color-texto-sobre-primario: var(--erp-corporativo-azul-medianoche);
+  --erp-color-borde: #2a4159;
+  --erp-color-borde-activo: var(--erp-corporativo-dorado-claro);
+  color: var(--erp-color-texto);
+  background: var(--erp-corporativo-azul-marino) linear-gradient(164deg, var(--erp-corporativo-azul-marino), var(--erp-corporativo-azul-medianoche));
+  color-scheme: dark;
+}
+.menu-lateral .navegacion-modulos, .menu-movil__panel .navegacion-modulos { gap: .55rem; }
+.layout-empresarial .menu-lateral .elemento-menu--activo, .menu-movil__panel .elemento-menu--activo[aria-current] {
+  border-color: var(--erp-corporativo-dorado);
+  background: #17334f;
+  color: var(--erp-corporativo-blanco);
+}
+.menu-lateral .elemento-menu__icono, .menu-movil__panel .elemento-menu__icono { color: var(--erp-corporativo-azul-claro); }
+.menu-lateral .elemento-menu--activo .elemento-menu__icono,
+.menu-movil__panel .elemento-menu--activo .elemento-menu__icono { color: inherit; }
+.menu-lateral .grupo-menu__control, .menu-movil__panel .grupo-menu__control { min-height: 1.9rem; letter-spacing: .035em; }
+@media (pointer: coarse) {
+  .menu-lateral .grupo-menu__control, .menu-movil__panel .grupo-menu__control { min-height: 44px; }
+}
+
+.barra-superior .selector-tema--compacto .selector-tema__control {
+  color: var(--erp-corporativo-blanco);
+  background: var(--erp-corporativo-azul-acero);
+  border: 1px solid #496482;
+}
+.barra-superior .selector-tema--compacto .selector-tema__control:hover { border-color: var(--erp-corporativo-dorado); }
+.barra-superior :is(button, a, select):focus-visible { outline-color: var(--erp-corporativo-dorado-claro); }
+.menu-lateral .elemento-menu, .menu-movil__panel .elemento-menu {
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-lateral .elemento-menu, .menu-movil__panel .elemento-menu { transition: none; }
+}
+
+.layout-empresarial .resumen-filtros { align-items: center; gap: .35rem; }
+.layout-empresarial .resumen-filtros > span:not(.resumen-filtros__titulo) {
+  padding: .18rem .45rem;
+  border: 1px solid var(--erp-entorno-borde);
+  border-radius: .35rem;
+  background: var(--erp-entorno-fondo);
+}

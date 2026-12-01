@@ -14,6 +14,7 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js'
+import { useMovimientoReducido, duracionMovimiento } from '@/compartido/composables/useMovimientoReducido'
 import { useI18n } from 'vue-i18n'
 import { useFormatosRegionales } from '@/compartido/composables/useFormatosRegionales'
 import { presentarValorIndicador } from '../../utilidades/presentarIndicador'
@@ -21,6 +22,7 @@ import { presentarValorIndicador } from '../../utilidades/presentarIndicador'
 Chart.register(ArcElement, BarController, BarElement, CategoryScale, DoughnutController, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip)
 
 const propiedades = defineProps({
+  corporativo: Boolean,
   compacto: { type: Boolean, default: false },
   tipo: { type: String, required: true, validator: (valor) => ['linea', 'barras', 'circular', 'dona'].includes(valor) },
   etiquetas: { type: Array, default: () => [] },
@@ -31,11 +33,13 @@ const propiedades = defineProps({
 })
 
 const canvas = ref(null)
+const reducido = useMovimientoReducido()
 const formatos = useFormatosRegionales()
 const revisionTema = ref(0)
 const { t, te } = useI18n({ useScope: 'global' })
 let instancia = null
 let observarTema = null
+let dibujo = null
 
 const seriesConPeriodo = computed(() => propiedades.series.filter((serie) => serie.periodo?.fechaInicial && serie.periodo?.fechaFinal))
 
@@ -59,6 +63,14 @@ const paleta = computed(() => {
   void revisionTema.value
   if (typeof document === 'undefined') return ['#1e3a5f', '#0369a1', '#64748b', '#b45309', '#15803d', '#7c3aed']
   const estilos = getComputedStyle(document.documentElement)
+  if (document.documentElement.classList.contains('tema-oscuro')) {
+    return ['--erp-grafica-1', '--erp-grafica-2', '--erp-grafica-3', '--erp-grafica-4', '--erp-grafica-5']
+      .map((token, indice) => estilos.getPropertyValue(token).trim() || ['#c9a45c', '#80b5e8', '#6196ce', '#e8c77f', '#cbd5e1'][indice])
+  }
+  if (propiedades.corporativo) {
+    return ['--erp-corporativo-azul-tinta', '--erp-corporativo-azul-medio', '--erp-corporativo-dorado', '--erp-corporativo-plata']
+      .map((token) => estilos.getPropertyValue(token).trim())
+  }
   return ['--erp-color-primario', '--erp-color-informacion', '--erp-color-secundario', '--erp-color-advertencia', '--erp-color-correcto', '--erp-color-error']
     .map((token) => estilos.getPropertyValue(token).trim())
     .map((color, indice) => color || ['#1e3a5f', '#0369a1', '#64748b', '#b45309', '#15803d', '#b91c1c'][indice])
@@ -88,7 +100,8 @@ const valoresChart = computed(() => propiedades.series.map((serie, indice) => {
 const opcionesChart = computed(() => {
   void revisionTema.value
   const estilos = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement)
-  const texto = propiedades.compacto ? estilos?.getPropertyValue('--erp-color-texto').trim() || paleta.value[2] : paleta.value[2]
+  const oscuro = typeof document !== 'undefined' && document.documentElement.classList.contains('tema-oscuro')
+  const texto = (oscuro || propiedades.compacto || propiedades.corporativo) ? estilos?.getPropertyValue('--erp-color-texto').trim() || paleta.value[2] : paleta.value[2]
   const rejilla = estilos?.getPropertyValue('--erp-color-borde').trim() || `${paleta.value[2]}33`
   const cantidadesEnteras = propiedades.compacto && propiedades.series.length > 0
     && propiedades.series.every((serie) => serie.tipoDato === 'cantidad' && serie.valores.every((valor) => valor == null || Number.isInteger(valor)))
@@ -100,6 +113,10 @@ const opcionesChart = computed(() => {
     plugins: {
       legend: { display: true, position: 'bottom', labels: { color: texto, usePointStyle: true, boxWidth: 8, padding: propiedades.compacto ? 8 : 16, ...(propiedades.compacto ? { font: { size: 11 } } : {}) } },
       tooltip: {
+        ...(oscuro ? {
+          backgroundColor: estilos.getPropertyValue('--erp-color-superficie').trim(),
+          titleColor: texto, bodyColor: texto, borderColor: rejilla, borderWidth: 1,
+        } : {}),
         callbacks: {
           label(contexto) {
             const valor = contexto.dataset.valoresOriginales?.[contexto.dataIndex]
@@ -131,7 +148,7 @@ const opcionesChart = computed(() => {
               return formatos.formatearNumero(Number(valor))
             },
           },
-          grid: { color: propiedades.compacto ? rejilla : `${paleta.value[2]}33` },
+          grid: { color: oscuro || propiedades.compacto ? rejilla : `${paleta.value[2]}33` },
         },
       },
     }),
@@ -139,6 +156,8 @@ const opcionesChart = computed(() => {
 })
 
 function destruirInstancia() {
+  dibujo?.cancel()
+  dibujo = null
   instancia?.destroy()
   instancia = null
 }
@@ -148,11 +167,19 @@ function actualizarInstancia() {
   if (instancia && instancia.config.type !== tipoChart.value) destruirInstancia()
   if (!instancia) {
     Chart.getChart(canvas.value)?.destroy()
+    const duracion = duracionMovimiento(propiedades.tipo === 'linea' ? '--movimiento-grafica' : '--movimiento-contador')
+    const opciones = !reducido.value && duracion && propiedades.tipo === 'barras'
+      ? { ...opcionesChart.value, animation: { duration: duracion, easing: 'easeOutCubic' } }
+      : opcionesChart.value
     instancia = new Chart(canvas.value, {
       type: tipoChart.value,
       data: { labels: [...propiedades.etiquetas], datasets: valoresChart.value },
-      options: opcionesChart.value,
+      options: opciones,
     })
+    if (propiedades.tipo === 'linea' && duracion && !reducido.value) {
+      dibujo = canvas.value.animate?.([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }],
+        { duration: duracion, easing: 'ease-out' })
+    }
     return
   }
   instancia.data.labels = [...propiedades.etiquetas]
@@ -161,6 +188,13 @@ function actualizarInstancia() {
   instancia.update('none')
 }
 
+watch(reducido, (activo) => {
+  if (!activo || !instancia) return
+  dibujo?.cancel()
+  instancia.stop()
+  instancia.options = opcionesChart.value
+  instancia.update('none')
+})
 watch(() => [propiedades.compacto, propiedades.tipo, propiedades.etiquetas, propiedades.series, revisionTema.value, formatos.idioma.value], () => {
   void nextTick(actualizarInstancia)
 }, { deep: true, flush: 'post' })
@@ -190,7 +224,7 @@ onBeforeUnmount(() => {
     </div>
     <details class="grafico-base__alternativa">
       <summary>{{ t('panel.graficos.consultarTabla') }}</summary>
-      <div class="grafico-base__tabla-contenedor">
+      <div class="grafico-base__tabla-contenedor erp-detalle-fila">
         <table>
           <caption>{{ titulo }}</caption>
           <thead>

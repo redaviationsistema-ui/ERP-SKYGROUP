@@ -24,7 +24,9 @@ const { t } = useI18n()
       :class="['cargando-base__estado', 'cargando-base__estado--' + tamano, { 'cargando-base__estado--centrado': centrado }]"
     >
       <template v-if="visible">
+        <span v-if="tamano === 'pequeno'" class="erp-carga-puntos" aria-hidden="true"></span>
         <ProgressSpinner
+          v-else
           class="cargando-base__indicador"
           :pt="{ root: { 'aria-hidden': true }, circle: { class: 'cargando-base__circulo' }, circleRange: { class: 'cargando-base__trazo' } }"
         />

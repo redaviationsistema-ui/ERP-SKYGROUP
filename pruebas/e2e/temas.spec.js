@@ -90,11 +90,11 @@ test('aplica oscuro por clase controlada y activa tokens ERP, Aura y Tailwind', 
   const colores = await obtenerColores(page)
   expect(colores).toMatchObject({
     colorEsquema: 'dark',
-    fondo: '#0f172a',
-    superficie: '#1e293b',
-    texto: '#f1f5f9',
-    colorPanel: 'rgb(241, 245, 249)',
-    fondoPanel: 'rgb(30, 41, 59)',
+    fondo: '#050d19',
+    superficie: '#10243a',
+    texto: '#f8fafc',
+    colorPanel: 'rgb(248, 250, 252)',
+    fondoPanel: 'rgb(16, 36, 58)',
     subrayadoTailwind: 'underline',
   })
   const contrasteAura = await boton.evaluate((elemento) => ({

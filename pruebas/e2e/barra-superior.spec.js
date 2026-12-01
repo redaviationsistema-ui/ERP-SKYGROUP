@@ -18,7 +18,7 @@ test('centraliza preferencias, aplica cambios por teclado y restaura el foco', a
   const acceso = accesoPreferencias(page)
   const panel = panelPreferencias(page)
   await expect(barra).toHaveCount(1)
-  await expect(barra).toHaveCSS('min-height', '56px')
+  await expect(barra).toHaveCSS('min-height', '70px')
   await expect(barra.getByText('Sistema de gestión empresarial')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Colapsar menú' })).toHaveCount(1)
   await expect(selectorTema(page)).toHaveCount(1)
@@ -38,7 +38,7 @@ test('centraliza preferencias, aplica cambios por teclado y restaura el foco', a
   await page.emulateMedia({ colorScheme: 'dark' })
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
   await selectorDensidad(page).selectOption('normal')
-  await expect(barra).toHaveCSS('min-height', '64px')
+  await expect(barra).toHaveCSS('min-height', '70px')
   await selectorDensidad(page).selectOption('amplia')
   await expect(barra).toHaveCSS('min-height', '72px')
 

@@ -8,6 +8,7 @@ import VariacionIndicador from './VariacionIndicador.vue'
 import { presentarIndicador } from '../../utilidades/presentarIndicador'
 
 const propiedades = defineProps({
+  compacto: Boolean,
   configuracion: { type: Object, required: true },
   indicador: { type: Object, default: null },
   estadoCarga: { type: String, default: 'inactivo' },
@@ -35,6 +36,7 @@ const monedaNoCompatible = computed(() => !indicadorPresentado.value?.monedasCom
 
 <template>
   <WidgetPanel
+    :compacto="compacto"
     :titulo="t(configuracion.claveTitulo)"
     :descripcion="t(configuracion.claveDescripcion)"
     :icono="configuracion.icono"
@@ -49,6 +51,7 @@ const monedaNoCompatible = computed(() => !indicadorPresentado.value?.monedasCom
   >
     <template v-if="estado === 'disponible' && indicadorPresentado?.indicador">
       <ValorIndicador
+        animado
         :valor="indicadorPresentado.indicador.valor"
         :tipo="indicadorPresentado.indicador.tipo"
         :unidad="indicadorPresentado.indicador.unidad || configuracion.unidad"
@@ -56,6 +59,7 @@ const monedaNoCompatible = computed(() => !indicadorPresentado.value?.monedasCom
         :convencion-porcentual="indicadorPresentado.indicador.convencionPorcentual"
       />
       <VariacionIndicador
+        :compacto="compacto"
         :variacion-absoluta="monedaNoCompatible ? null : indicadorPresentado.indicador.variacionAbsoluta"
         :variacion-porcentual="monedaNoCompatible ? null : indicadorPresentado.indicador.variacionPorcentual"
         :valor-periodo-anterior="monedaNoCompatible ? null : indicadorPresentado.indicador.valorPeriodoAnterior"
@@ -68,7 +72,7 @@ const monedaNoCompatible = computed(() => !indicadorPresentado.value?.monedasCom
         :periodo-comparativo="periodoComparativo"
         :interpretacion="configuracion.interpretacionVariacion || 'neutral'"
       />
-      <p v-if="actualizado" class="tarjeta-kpi__actualizado">
+      <p v-if="actualizado && !compacto" class="tarjeta-kpi__actualizado">
         {{ t('panel.kpi.actualizadoEn') }}: {{ actualizadoFormateado }}
       </p>
     </template>

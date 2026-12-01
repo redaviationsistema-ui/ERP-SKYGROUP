@@ -18,7 +18,10 @@ defineProps({
 
 <style scoped>
 .cuadricula-indicadores { min-width: 0; }
-@media (min-width: 641px) and (max-width: 1024px) {
-  .cuadricula-indicadores :deep(.cuadricula-panel__elemento) { grid-column: span 3 !important; }
+@container (max-width: 72rem) {
+  .cuadricula-indicadores :deep(.cuadricula-panel__elemento[data-columnas='2']) { --panel-span-responsivo: span 4; }
+}
+@container (max-width: 46rem) {
+  .cuadricula-indicadores :deep(.cuadricula-panel__elemento[data-columnas='2']) { --panel-span-responsivo: span 6; }
 }
 </style>

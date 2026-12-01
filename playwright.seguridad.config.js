@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { defineConfig } from '@playwright/test'
 import configuracion from './playwright.config.js'
 
@@ -12,9 +13,10 @@ export default defineConfig({
   testIgnore: [],
   outputDir: 'test-results/seguridad',
   webServer: {
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 5174 --strictPort',
-    url: 'http://127.0.0.1:5174',
-    reuseExistingServer: false,
-    timeout: 60000,
+    ...configuracion.webServer,
+    command: [
+      !process.env.PLAYWRIGHT_USAR_BUILD_EXISTENTE && 'npm run build',
+      `npm run preview -- --host 127.0.0.1 --port ${new URL(configuracion.use.baseURL).port} --strictPort`,
+    ].filter(Boolean).join(' && '),
   },
 })

@@ -1,4 +1,5 @@
 <script setup>
+import { puedeGestionarCompromiso } from '../../servicios/contexto-compromiso-cotizacion'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -33,7 +34,7 @@ function volver() {
 function irAlRegistro() { void router.push({ name: 'crm-llamada-registro', params: { id: ruta.params.id } }) }
 function crearTarea() {
   const actual = llamada.value
-  const query = { llamada: String(ruta.params.id) }
+  const query = actual?.cotizacion ? { llamada: String(ruta.params.id), cotizacion: actual.cotizacion.id } : { llamada: String(ruta.params.id) }
   for (const campo of ['empresa', 'cliente', 'contacto', 'prospecto', 'oportunidad']) {
     const referencia = actual?.[campo]
     if (referencia != null) query[campo] = String(typeof referencia === 'object' ? referencia.id : referencia)
@@ -54,8 +55,8 @@ watch(() => ruta.params.id, (id) => { void registro.cargar(id) }, { immediate: t
   <PaginaDetalle clave-titulo="crm.llamadas.detalle.titulo" :referencia="ruta.params.id" :consulta="registro.consulta" :configuracion="llamadasDetalle" :mostrar-regreso="false" @reintentar-carga="registro.cargar(ruta.params.id)">
     <template #acciones>
       <BotonBase :etiqueta="t(llamada?.cotizacion ? 'crm.llamadas.cotizacion.volver' : 'crm.llamadas.volverListado')" variante="secundario" apariencia="contorno" @click="volver" />
-      <ControlPermiso v-if="registro.puedeEscribir.value && !llamada?.cotizacion" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.llamadas.crearSeguimiento')" variante="secundario" @click="router.push({ name: 'crm-seguimiento-crear', query: { llamada: ruta.params.id } })" /></template></ControlPermiso>
-      <ControlPermiso v-if="registro.puedeEscribir.value && !llamada?.cotizacion" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.tareas.crearDesdeRecurso')" variante="secundario" @click="crearTarea" /></template></ControlPermiso>
+      <ControlPermiso v-if="llamada && registro.puedeEscribir.value && (!llamada.cotizacion || puedeGestionarCompromiso('seguimientos'))" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.llamadas.crearSeguimiento')" variante="secundario" @click="router.push({ name: 'crm-seguimiento-crear', query: { llamada: ruta.params.id, ...(llamada.cotizacion ? { cotizacion: llamada.cotizacion.id } : {}) } })" /></template></ControlPermiso>
+      <ControlPermiso v-if="llamada && registro.puedeEscribir.value && (!llamada.cotizacion || puedeGestionarCompromiso('tareas'))" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.tareas.crearDesdeRecurso')" variante="secundario" @click="crearTarea" /></template></ControlPermiso>
       <BotonBase v-if="llamada?.cotizacion && registro.puedeEscribir.value && estado === 'programada'" :etiqueta="t('acciones.editar')"
         variante="secundario" @click="router.push({ name: 'crm-llamada-editar', params: { id: ruta.params.id } })" />
       <ControlPermiso v-if="registro.puedeEscribir.value && estado === 'programada'" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.llamadas.iniciar')" :deshabilitado="Boolean(registro.operacion.value) || registro.operacionIncierta.value" @click="registro.iniciar(ruta.params.id)" /></template></ControlPermiso>

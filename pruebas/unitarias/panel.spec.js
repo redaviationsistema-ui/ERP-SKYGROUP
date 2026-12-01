@@ -56,7 +56,8 @@ describe('infraestructura del panel', () => {
     const hijos = wrapper.findAll('[data-widget]')
     expect(hijos.map((hijo) => hijo.attributes('data-widget'))).toEqual(['primero', 'segundo'])
     expect(hijos[1].attributes('data-columnas')).toBe('6')
-    expect(hijos[0].attributes('style')).toContain('grid-area: span 1 / span 2')
+    expect(hijos[0].element.style.getPropertyValue('--panel-span-configurado')).toBe('span 2')
+    expect(hijos[0].element.style.gridRow).toBe('span 1')
   })
 
   it('muestra indisponibilidad sin cifras y hace cumplir requisitos explícitos', async () => {

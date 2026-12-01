@@ -18,7 +18,7 @@ const { demostracion, sesion } = useEstadoCrm()
 const dia = ref(new Intl.DateTimeFormat('en-CA', { timeZone: formatos.zonaHorariaActiva.value || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()))
 const periodo = ref('dia')
 const pagina = ref(1)
-const respuesta = useSolicitud((consulta) => servicioSeguimientos.consultarAgenda(consulta), { alcanceSolicitud: 'contexto', tipoOperacion: 'lectura' })
+const respuesta = useSolicitud((consulta, { signal }) => servicioSeguimientos.consultarAgenda(consulta, { signal }), { alcanceSolicitud: 'contexto', tipoOperacion: 'lectura' })
 const registros = computed(() => respuesta.datos.value?.datos ?? [])
 const cargando = respuesta.cargando
 const error = respuesta.error
@@ -58,7 +58,7 @@ const agrupados = computed(() => {
   }
   return [...grupos].map(([fecha, elementos]) => ({ fecha, etiqueta: etiquetaDia(elementos[0].fechaHoraProgramada), elementos }))
 })
-watch([dia, periodo, pagina, zonaHoraria, () => sesion.contextoEmpresarial.value?.empresaId], () => { void cargar() }, { immediate: true })
+watch([dia, periodo, pagina, zonaHoraria, () => sesion.contextoEmpresarial.value, () => sesion.usuarioActual.value], () => { void cargar() }, { immediate: true })
 onScopeDispose(() => respuesta.cancelar())
 </script>
 
@@ -80,7 +80,7 @@ onScopeDispose(() => respuesta.cancelar())
         <section v-for="grupo in agrupados" :key="grupo.fecha" class="agenda-comercial__dia"><h2>{{ grupo.etiqueta }}</h2><ol>
           <li v-for="registro in grupo.elementos" :key="registro.id" :class="{ 'agenda-comercial__vencido': seguimientoVencido(registro) }">
             <time :datetime="registro.fechaHoraProgramada">{{ hora(registro.fechaHoraProgramada) }}</time>
-            <div><h3>{{ registro.asunto }}</h3><p>{{ presentarReferencia(registro.empresa) !== '—' ? presentarReferencia(registro.empresa) : presentarReferencia(registro.cliente) }}</p><p>{{ t(`crm.seguimientos.tipos.${registro.tipo}`) }} · {{ t(`crm.seguimientos.prioridades.${registro.prioridad}`) }} · {{ t(`crm.seguimientos.estados.${registro.estado}`) }}</p><p v-if="seguimientoVencido(registro)" role="status">{{ t('crm.seguimientos.vencido') }}</p></div>
+            <div><h3>{{ registro.asunto }}</h3><small v-if="registro.cotizacion">{{ t('crm.compromisosCotizacion.folio') }}: {{ registro.cotizacion.folio ?? registro.cotizacion.id }}</small><p>{{ presentarReferencia(registro.empresa) !== '—' ? presentarReferencia(registro.empresa) : presentarReferencia(registro.cliente) }}</p><p>{{ t(`crm.seguimientos.tipos.${registro.tipo}`) }} · {{ t(`crm.seguimientos.prioridades.${registro.prioridad}`) }} · {{ t(`crm.seguimientos.estados.${registro.estado}`) }}</p><p v-if="seguimientoVencido(registro)" role="status">{{ t('crm.seguimientos.vencido') }}</p></div>
             <BotonBase :etiqueta="t('crm.seguimientos.detalle.accion')" variante="secundario" @click="router.push({ name: 'crm-seguimiento-detalle', params: { id: registro.id } })" />
           </li>
         </ol></section>

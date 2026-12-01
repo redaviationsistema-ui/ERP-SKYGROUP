@@ -129,6 +129,7 @@ export const solicitudesComercialesDemostracionAdaptador = Object.freeze({
     await validarLinea(contexto, datos.lineaNegocioId)
     await validarVinculos(contexto, datos)
     revisar(contexto, signal)
+    contexto.confirmarContextoLocal?.()
     const registros = obtener(contexto)
     const clave = claveContexto(contexto)
     const secuencia = secuencias.get(clave) + 1
@@ -148,9 +149,15 @@ export const solicitudesComercialesDemostracionAdaptador = Object.freeze({
     if (cambios.lineaNegocioId !== undefined && String(cambios.lineaNegocioId) !== String(anterior.lineaNegocioId)) await validarLinea(contexto, cambios.lineaNegocioId)
     await validarVinculos(contexto, cambios, anterior)
     revisar(contexto, signal)
+    contexto.confirmarContextoLocal?.()
     const vigente = registros[indice]
     const registro = SolicitudComercialLecturaSchema.parse({ ...vigente, ...cambios, id: vigente.id, folio: vigente.folio, empresaId: vigente.empresaId, metadatos: { ...vigente.metadatos, actualizadoEn: instanteDemo } })
     registros[indice] = registro
     return { datos: structuredClone(registro), estado: 200 }
   },
 })
+
+export function leerSolicitudesParaReportes(contexto) {
+  revisar(contexto)
+  return structuredClone(obtener(contexto).map(({ id, folio, asunto, canal, fechaRecepcion, estadoAtencion, lineaNegocioId, ejecutivoId }) => ({ id, folio, asunto, canal, fechaRecepcion, estadoAtencion, lineaNegocioId, ejecutivoId })))
+}

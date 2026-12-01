@@ -79,7 +79,8 @@ test('inicia sesión local, confirma el contexto sin tráfico externo y lo inval
   const graficoActividad = graficos.locator('[data-widget="grafico-actividad-comercial"]')
   await graficoActividad.locator('summary').click()
   await expect(graficoActividad.locator('table')).toContainText('Prospectos')
-  await expect(page.getByTestId('vista-panel')).toContainText('Información no disponible')
+  await expect(page.getByTestId('seccion-panel-indicadores')).toContainText('Servicio pendiente de integración')
+  await expect(page.locator('[data-tarjeta-kpi="indicador-cuentas-por-pagar"]')).toContainText('No disponible')
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.getByTestId('filtros-panel')).toBeVisible()
   await page.getByRole('combobox', { name: 'Periodo', exact: true }).click()
@@ -178,11 +179,11 @@ test('presenta el dashboard CRM local y abre un reporte comercial independiente 
   await expect(page).toHaveURL(/\/crm$/)
   const dashboard = page.getByTestId('dashboard-crm')
   await expect(dashboard.getByText('Datos sintéticos locales de demostración', { exact: false })).toBeVisible()
-  await expect(dashboard.locator('[data-testid="widget-panel"]')).toHaveCount(14)
-  await expect(dashboard.locator('[data-testid="widget-panel"][data-indicador-estado="disponible"]')).toHaveCount(13)
-  await expect(dashboard.locator('[data-testid="widget-panel"][data-indicador-estado="vacio"]')).toHaveCount(1)
+  await expect(dashboard.locator('[data-testid="widget-panel"]:not([data-tarjeta-kpi^="crm-solicitudes"]):not([data-tarjeta-kpi^="crm-cotizaciones"]):not([data-tarjeta-kpi="crm-actividadesRegistradas"])')).toHaveCount(14)
+  await expect(dashboard.locator('[data-testid="widget-panel"]:not([data-tarjeta-kpi^="crm-solicitudes"]):not([data-tarjeta-kpi^="crm-cotizaciones"]):not([data-tarjeta-kpi="crm-actividadesRegistradas"])[data-indicador-estado="disponible"]')).toHaveCount(13)
+  await expect(dashboard.locator('[data-testid="widget-panel"]:not([data-tarjeta-kpi^="crm-solicitudes"]):not([data-tarjeta-kpi^="crm-cotizaciones"]):not([data-tarjeta-kpi="crm-actividadesRegistradas"])[data-indicador-estado="vacio"]')).toHaveCount(1)
   await expect(dashboard.getByRole('heading', { name: 'Oportunidades por etapa actual' })).toBeVisible()
-  await expect(dashboard.getByTestId('grafico-base')).toHaveCount(6)
+  await expect(dashboard.getByTestId('graficos-crm-generales').getByTestId('grafico-base')).toHaveCount(6)
   await abrirCategoriaCrm(page, 'Análisis')
   await page.getByRole('link', { name: 'Reportes CRM', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/reportes$/)
@@ -457,13 +458,13 @@ test('flujo local de oportunidades crea y edita y el pipeline confirma transicio
   expect(solicitudesApi).toEqual([])
 })
 
-test('flujo local de llamadas programa, inicia, finaliza y registra resultado sin telefonía ni API', async ({ page }) => {
+test('flujo local de llamadas programa, inicia, finaliza y registra resultado sin telefonía ni API', async ({ page, baseURL }) => {
   const solicitudesApi = []
   const solicitudesExternas = []
   page.on('request', (solicitud) => {
     const url = new URL(solicitud.url())
     if (url.pathname.startsWith('/api/')) solicitudesApi.push(url.href)
-    if (url.origin !== 'http://127.0.0.1:5173') solicitudesExternas.push(url.href)
+    if (url.origin !== new URL(baseURL).origin) solicitudesExternas.push(url.href)
   })
   await page.clock.install({ time: new Date('2026-11-29T18:00:00.000Z') })
   await page.goto('/autenticacion/iniciar-sesion')
@@ -552,7 +553,7 @@ test('seguimientos y actividades usan CRUD compartido, agenda y relaciones expl�
   await expect(page.getByText('Confirmar propuesta de servicio')).toBeVisible()
 
   await page.getByRole('button', { name: 'Volver a seguimientos' }).click()
-  await page.getByRole('button', { name: 'Actividades', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Secciones del CRM' }).getByRole('link', { name: 'Actividades', exact: true }).click()
   await page.getByRole('button', { name: 'Nueva actividad' }).click()
   await expect(page).toHaveURL(/\/crm\/actividades\/nueva$/)
   await page.getByRole('combobox', { name: 'Tipo de actividad' }).click()
@@ -635,4 +636,46 @@ test('tareas comerciales soportan CRUD, vencimiento, ciclo de vida, asignaciones
   await expect(page.getByRole('heading', { name: 'Historial de entidad comercial' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Actividad comercial registrada' })).toBeVisible()
   expect(solicitudesApi).toEqual([])
+})
+
+test('filtra la captación y abre los cuatro reportes especializados sin API empresarial', async ({ page }) => {
+  const api = []
+  page.on('request', (solicitud) => { if (new URL(solicitud.url()).pathname.startsWith('/api/')) api.push(solicitud.url()) })
+  await page.clock.install({ time: new Date('2026-12-01T18:00:00-06:00') })
+  await page.goto('/autenticacion/iniciar-sesion')
+  await page.getByTestId('ingresar-demostracion').click()
+  await expect(page).toHaveURL(/\/panel$/)
+  await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  const dashboard = page.getByTestId('dashboard-crm')
+  const captacion = dashboard.getByRole('region', { name: 'Captación', exact: true })
+  const recibidas = captacion.getByTestId('widget-panel').filter({ hasText: 'Solicitudes recibidas' })
+  await expect(recibidas.getByTestId('valor-indicador-disponible')).toContainText('5')
+  const filtros = dashboard.getByTestId('filtros-reporte-crm')
+  await filtros.getByRole('button', { name: 'Filtros', exact: true }).click()
+  await filtros.getByLabel('Canal de origen').selectOption('web')
+  await filtros.getByRole('button', { name: 'Actualizar resumen' }).click()
+  await expect(recibidas.getByTestId('valor-indicador-disponible')).toContainText('5')
+  await filtros.getByRole('button', { name: 'Aplicar filtros', exact: true }).click()
+  await expect(recibidas.getByTestId('valor-indicador-disponible')).toContainText('1')
+  await expect(dashboard.getByRole('region', { name: 'Cotizaciones', exact: true })).toContainText('Cotizaciones autorizadas')
+  await abrirCategoriaCrm(page, 'Análisis')
+  await page.getByRole('link', { name: 'Reportes CRM', exact: true }).first().click()
+  for (const recurso of ['solicitudes-comerciales', 'cotizaciones', 'asignaciones', 'lineas-negocio']) {
+    const enlace = page.locator(`a[href="/crm/reportes/${recurso}"]`)
+    await enlace.click()
+    await expect(page).toHaveURL(new RegExp(`/crm/reportes/${recurso}$`))
+    const reporte = page.getByTestId('vista-reporte-crm')
+    await expect(reporte.getByRole('table')).toBeVisible()
+    await expect(reporte).toContainText('Registros confirmados:')
+    if (recurso === 'cotizaciones') {
+      await expect(reporte.getByRole('table')).toContainText('Sin confirmar')
+      await reporte.getByLabel('Buscar en el reporte').fill('802')
+      await reporte.getByRole('button', { name: 'Aplicar filtros', exact: true }).click()
+      await expect(reporte.getByRole('table')).toContainText('COT-LOCAL-802')
+      await expect(reporte.getByRole('table')).not.toContainText('COT-LOCAL-801')
+    }
+    await page.goBack()
+    await expect(page).toHaveURL(/\/crm\/reportes$/)
+  }
+  expect(api).toEqual([])
 })

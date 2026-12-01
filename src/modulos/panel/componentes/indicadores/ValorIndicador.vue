@@ -1,10 +1,12 @@
 <script setup>
+import { useContadorAnimado } from '@/compartido/composables/useContadorAnimado'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormatosRegionales } from '@/compartido/composables/useFormatosRegionales'
 import { presentarValorIndicador } from '../../utilidades/presentarIndicador'
 
 const propiedades = defineProps({
+  animado: Boolean,
   valor: { type: [Number, String], default: null },
   tipo: { type: String, default: 'numerico' },
   unidad: { type: String, default: null },
@@ -16,6 +18,10 @@ const propiedades = defineProps({
 const formatos = useFormatosRegionales()
 const { t, te } = useI18n({ useScope: 'global' })
 const presentacion = computed(() => presentarValorIndicador({ ...propiedades, formatos }))
+const valorVisible = useContadorAnimado(() => propiedades.valor,
+  () => [propiedades.tipo, propiedades.moneda, propiedades.convencionPorcentual, formatos.idioma.value].join('|'),
+  () => propiedades.animado)
+const textoVisible = computed(() => presentarValorIndicador({ ...propiedades, valor: valorVisible.value, formatos }).texto)
 const textoUnidad = computed(() => {
   if (!presentacion.value.unidad || propiedades.tipo === 'monetario') return ''
   const clave = `panel.kpi.${presentacion.value.unidad}`
@@ -35,7 +41,7 @@ const textoAlternativo = computed(() => presentacion.value.estado === 'invalido'
     aria-live="polite"
   >
     <span v-if="presentacion.estado === 'disponible'" class="valor-indicador__valor">
-      {{ presentacion.texto }}
+      <span aria-hidden="true">{{ textoVisible }}</span><span class="sr-only">{{ presentacion.texto }}</span>
     </span>
     <span v-else class="valor-indicador__ausente">{{ textoAlternativo }}</span>
     <span v-if="textoUnidad" class="valor-indicador__unidad">{{ textoUnidad }}</span>

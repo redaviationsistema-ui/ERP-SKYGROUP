@@ -1,3 +1,4 @@
+import { duracionMovimiento } from '@/compartido/composables/useMovimientoReducido'
 import { watch } from 'vue'
 import { useAlmacenPreferencias } from '@/almacenes/preferencias.almacen'
 import { aplicarDensidad } from '@/compartido/utilidades/densidades'
@@ -22,6 +23,21 @@ export function sincronizarPreferenciasVisuales(pinia) {
   let listenerSistema = null
   let retirarListenerSistema = null
   let activa = true
+  let temporizadorTema
+  let temaAnterior
+  const raiz = typeof document === 'undefined' ? null : document.documentElement
+
+  function cambiarTemaEfectivo(tema) {
+    if (temaAnterior === tema) return
+    const duracion = temaAnterior ? duracionMovimiento('--movimiento-medio') : 0
+    if (duracion && raiz) {
+      clearTimeout(temporizadorTema)
+      raiz.classList.add('erp-tema-en-transicion')
+      temporizadorTema = setTimeout(() => raiz.classList.remove('erp-tema-en-transicion'), duracion)
+    }
+    aplicarTema(tema)
+    temaAnterior = tema
+  }
 
   function retirarListenerAutomatico() {
     if (mediaQueryList && listenerSistema && retirarListenerSistema) {
@@ -44,13 +60,13 @@ export function sincronizarPreferenciasVisuales(pinia) {
       ? evento.matches
       : mediaQueryList?.matches ?? obtenerTemaDelSistema()
 
-    aplicarTema(resolverTema(preferencias.tema, sistemaOscuro))
+    cambiarTemaEfectivo(resolverTema(preferencias.tema, sistemaOscuro))
   }
 
   function sincronizarTema(temaPreferido) {
     if (temaPreferido !== 'automatico') {
       retirarListenerAutomatico()
-      aplicarTema(resolverTema(temaPreferido))
+      cambiarTemaEfectivo(resolverTema(temaPreferido))
       return
     }
 
@@ -69,12 +85,12 @@ export function sincronizarPreferenciasVisuales(pinia) {
     }
 
     if (!consulta) {
-      aplicarTema(resolverTema(temaPreferido, obtenerTemaDelSistema()))
+      cambiarTemaEfectivo(resolverTema(temaPreferido, obtenerTemaDelSistema()))
       return
     }
 
     mediaQueryList = consulta
-    aplicarTema(resolverTema(temaPreferido, consulta.matches === true))
+    cambiarTemaEfectivo(resolverTema(temaPreferido, consulta.matches === true))
 
     if (
       typeof consulta.addEventListener === 'function' &&
@@ -100,6 +116,8 @@ export function sincronizarPreferenciasVisuales(pinia) {
   function detenerEstaSincronizacion() {
     if (!activa) return
     activa = false
+    clearTimeout(temporizadorTema)
+    if (temporizadorTema) raiz?.classList.remove('erp-tema-en-transicion')
 
     detenerObservadores.splice(0).forEach((detener) => detener())
     retirarListenerAutomatico()

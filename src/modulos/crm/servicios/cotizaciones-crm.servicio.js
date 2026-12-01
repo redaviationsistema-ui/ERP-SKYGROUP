@@ -21,9 +21,10 @@ async function ejecutar(operacion, id, datos, opciones) {
     const sesion = pinia && useAlmacenSesion(pinia)
     if (sesion?.modoDemostracionActivo) {
       const contexto = sesion.contextoEmpresarial
+      const usuario = sesion.usuarioActual
       const permiso = PERMISOS_COTIZACIONES[operacion === 'listar' ? 'consultar' : operacion]
       const confirmar = () => {
-        if (sesion.contextoEmpresarial !== contexto || !contexto?.empresaId || !contexto?.sucursalId
+        if (sesion.contextoEmpresarial !== contexto || sesion.usuarioActual !== usuario || !contexto?.empresaId || !contexto?.sucursalId
           || !sesion.modoDemostracionActivo || !puede(permiso)) throw denegado()
       }
       confirmar()
@@ -49,7 +50,8 @@ async function ejecutar(operacion, id, datos, opciones) {
           ? respuesta.datos.map(proyectarResponsabilidadCotizacion)
           : proyectarResponsabilidadCotizacion(respuesta.datos) }
       }
-      if (operacion === 'vincular') return adaptador.vincular(contexto, id, datos, { ...opciones, confirmar })
+      if (operacion === 'vincular') return adaptador.vincular({ ...contexto, usuarioId: usuario.id, actorHistorial: { id: usuario.id, nombre: usuario.nombre } },
+        id, datos, { ...opciones, confirmar })
       return adaptador[operacion](contexto, id, opciones)
     }
   }

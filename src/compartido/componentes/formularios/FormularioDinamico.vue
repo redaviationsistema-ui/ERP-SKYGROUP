@@ -179,6 +179,7 @@ function guardar(evento) {
         :acciones="acciones"
         :modo="modo"
         :guardando="guardandoActual"
+        :guardado-confirmado="guardadoConfirmado"
         :validando="validando"
         :deshabilitado="cargando || deshabilitado"
         :modificado="modificado"

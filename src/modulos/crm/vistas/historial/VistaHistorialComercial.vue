@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import EstadoSolicitud from '@/compartido/componentes/estados/EstadoSolicitud.vue'
 import BotonBase from '@/compartido/componentes/botones/BotonBase.vue'
+import PaginacionHistorial from '../../componentes/historial/PaginacionHistorial.vue'
 import FiltrosHistorial from '../../componentes/historial/FiltrosHistorial.vue'
 import CronologiaComercial from '../../componentes/historial/CronologiaComercial.vue'
 import { useHistorialComercial } from '../../composables/useHistorialComercial'
@@ -12,7 +13,7 @@ const { t } = useI18n({ useScope: 'global' })
 const router = useRouter()
 const historial = useHistorialComercial()
 function aplicar(filtros) { void historial.aplicarFiltros(filtros) }
-function limpiar() { void historial.aplicarFiltros({ desde: undefined, hasta: undefined, tipo: undefined, recurso: undefined, search: undefined }) }
+function limpiar() { void historial.aplicarFiltros({ desde: undefined, hasta: undefined, tipo: undefined, recurso: undefined, entidadTipo: undefined, entidadId: undefined, responsableId: undefined, search: undefined }) }
 </script>
 
 <template>
@@ -24,12 +25,7 @@ function limpiar() { void historial.aplicarFiltros({ desde: undefined, hasta: un
       <template #vacio><p role="status">{{ t('crm.historial.sinEventos') }}</p></template>
       <template #error><p role="alert">{{ t(historial.error.value?.api?.claveMensaje ?? 'crm.historial.noDisponible') }}</p><BotonBase variante="secundario" :etiqueta="t('crm.historial.reintentar')" @click="historial.cargar" /></template>
     </EstadoSolicitud>
-    <nav v-if="historial.paginacion.value" class="vista-historial__paginacion" :aria-label="t('crm.historial.paginacion')">
-      <span>{{ t('crm.historial.resultados', { desde: historial.paginacion.value.desde, hasta: historial.paginacion.value.hasta, total: historial.paginacion.value.total }) }}</span>
-      <BotonBase variante="secundario" :etiqueta="t('crm.historial.anterior')" :deshabilitado="!historial.paginacion.value.tieneAnterior" @click="historial.cambiarPagina(historial.paginacion.value.paginaActual - 1)" />
-      <span>{{ historial.paginacion.value.paginaActual }} / {{ historial.paginacion.value.ultimaPagina }}</span>
-      <BotonBase variante="secundario" :etiqueta="t('crm.historial.siguiente')" :deshabilitado="!historial.paginacion.value.tieneSiguiente" @click="historial.cambiarPagina(historial.paginacion.value.paginaActual + 1)" />
-    </nav>
+    <PaginacionHistorial :paginacion="historial.paginacion.value" @cambiar="historial.cambiarPagina" />
   </main>
 </template>
 
@@ -37,5 +33,4 @@ function limpiar() { void historial.aplicarFiltros({ desde: undefined, hasta: un
 .vista-historial { display: grid; gap: var(--erp-espacio-4); }
 .vista-historial__encabezado { display: flex; align-items: start; justify-content: space-between; gap: var(--erp-espacio-3); flex-wrap: wrap; }
 .vista-historial__encabezado h1, .vista-historial__encabezado p { margin: 0; }
-.vista-historial__paginacion { display: flex; align-items: center; gap: var(--erp-espacio-2); flex-wrap: wrap; }
 </style>

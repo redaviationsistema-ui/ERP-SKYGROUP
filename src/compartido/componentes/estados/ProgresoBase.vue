@@ -5,6 +5,7 @@ import ProgressBar from 'primevue/progressbar'
 import { VARIANTES_COMPONENTES } from '../../contratos/componentes.contratos'
 
 const propiedades = defineProps({
+  circular: Boolean,
   valor: Number,
   total: { type: Number, default: 100 },
   indeterminado: Boolean,
@@ -30,7 +31,14 @@ const porcentaje = computed(() => {
         {{ n(porcentaje / 100, { style: 'percent', maximumFractionDigits: 1 }) }}
       </span>
     </div>
-    <ProgressBar
+    <svg v-if="circular && porcentaje !== null" class="erp-progreso-circular" viewBox="0 0 36 36"
+      role="progressbar" :aria-valuenow="porcentaje" aria-valuemin="0" aria-valuemax="100"
+      :aria-labelledby="mensaje ? etiqueta : undefined" :aria-label="mensaje ? undefined : t('estados.procesando')">
+      <circle cx="18" cy="18" r="15" pathLength="100" />
+      <circle cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="100"
+        :stroke-dashoffset="100 - porcentaje" transform="rotate(-90 18 18)" />
+    </svg>
+    <ProgressBar v-else
       :mode="porcentaje === null ? 'indeterminate' : 'determinate'"
       :value="porcentaje"
       :show-value="false"
@@ -59,4 +67,7 @@ const porcentaje = computed(() => {
   .progreso-base__barra :deep(.progreso-base__valor::before),
   .progreso-base__barra :deep(.progreso-base__valor::after) { animation: none; }
 }
+.erp-progreso-circular { inline-size: 2.75rem; fill: none; stroke-width: 3; }
+.erp-progreso-circular circle:first-child { stroke: var(--erp-color-borde); }
+.erp-progreso-circular circle:last-child { stroke: var(--color-progreso, var(--erp-color-primario)); }
 </style>

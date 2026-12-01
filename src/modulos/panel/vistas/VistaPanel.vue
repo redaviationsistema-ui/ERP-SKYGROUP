@@ -104,6 +104,10 @@ const configuracionIndicadores = computed(() => {
     .sort((primero, segundo) => primero.orden - segundo.orden)
     .map((widget) => ({ ...configuraciones.get(widget.id), ...widget, identificador: widget.id, widgetId: widget.id }))
 })
+const indicadoresPendientes = computed(() => configuracionIndicadores.value.some(({ identificador }) => {
+  const indicador = indicadoresPanel.obtenerIndicador(identificador)
+  return !indicador || indicador.disponibilidad === 'noDisponible'
+}))
 const gruposPersonalizacion = computed(() => {
   const widgetBase = new Map(widgetsPanel.map((widget) => [widget.id, widget]))
   const preferencias = new Map((personalizacion.borrador.value?.widgets ?? []).map((widget) => [widget.identificador, widget]))
@@ -224,10 +228,15 @@ onMounted(() => {
         :descripcion="t(seccion.claveDescripcion)"
         :data-testid="`seccion-panel-${seccion.id}`"
         class="vista-panel__seccion"
+        :class="`vista-panel__seccion--${seccion.id}`"
       >
+        <p v-if="seccion.id === 'indicadores' && indicadoresPendientes && !indicadoresPanel.cargando.value && !indicadoresPanel.error.value" class="vista-panel__nota">
+          {{ t('panel.estados.integracionPendiente') }}
+        </p>
         <CuadriculaIndicadores v-if="seccion.id === 'indicadores'" :indicadores="configuracionIndicadores">
           <template #indicador="{ configuracion }">
             <TarjetaKpi
+              compacto
               :configuracion="configuracion"
               :indicador="indicadoresPanel.obtenerIndicador(configuracion.identificador)"
               :estado-carga="indicadoresPanel.estado.value"
@@ -239,8 +248,9 @@ onMounted(() => {
         <CuadriculaPanel v-else-if="seccion.id === 'accesos'" :widgets="seccion.widgets" :columnas="12">
           <template #widget="{ widget }">
             <WidgetPanel
+              compacto
               :titulo="t(widget.claveTitulo)"
-              :descripcion="t(widget.claveDescripcion)"
+              :descripcion="widget.claveDescripcion === 'panel.widgets.disponibilidadPendiente' ? '' : t(widget.claveDescripcion)"
               :icono="widget.icono"
               :estado="obtenerEstadoOperacion(widget)"
               :requisitos-autorizacion="widget.requisitosAutorizacion"
@@ -258,8 +268,9 @@ onMounted(() => {
         <CuadriculaPanel v-else-if="seccion.id === 'resumenes'" :widgets="seccion.widgets" :columnas="12">
           <template #widget="{ widget }">
             <WidgetPanel
+              compacto
               :titulo="t(widget.claveTitulo)"
-              :descripcion="t(widget.claveDescripcion)"
+              :descripcion="widget.claveDescripcion === 'panel.widgets.disponibilidadPendiente' ? '' : t(widget.claveDescripcion)"
               :icono="widget.icono"
               :estado="resumenesDashboard.estado.value"
               :error="resumenesDashboard.error.value"
@@ -278,8 +289,9 @@ onMounted(() => {
         <CuadriculaPanel v-else-if="seccion.id === 'graficos'" :widgets="seccion.widgets" :columnas="12">
           <template #widget="{ widget }">
             <WidgetPanel
+              compacto
               :titulo="t(widget.claveTitulo)"
-              :descripcion="t(widget.claveDescripcion)"
+              :descripcion="widget.claveDescripcion === 'panel.widgets.disponibilidadPendiente' ? '' : t(widget.claveDescripcion)"
               :icono="widget.icono"
               :estado="obtenerEstadoGrafico(widget)"
               :error="graficosDashboard.obtenerGrafico(widget.id)?.error || null"
@@ -300,9 +312,10 @@ onMounted(() => {
         <CuadriculaPanel v-else :widgets="seccion.widgets" :columnas="12">
           <template #widget="{ widget }">
             <WidgetPanel
+              compacto
               v-if="componentesOperaciones[widget.id]"
               :titulo="t(widget.claveTitulo)"
-              :descripcion="t(widget.claveDescripcion)"
+              :descripcion="widget.claveDescripcion === 'panel.widgets.disponibilidadPendiente' ? '' : t(widget.claveDescripcion)"
               :icono="widget.icono"
               :estado="obtenerEstadoOperacion(widget)"
               :error="obtenerOperacion(widget)?.error || null"
@@ -317,9 +330,10 @@ onMounted(() => {
               />
             </WidgetPanel>
             <WidgetPanel
+              compacto
               v-else
               :titulo="t(widget.claveTitulo)"
-              :descripcion="t(widget.claveDescripcion)"
+              :descripcion="widget.claveDescripcion === 'panel.widgets.disponibilidadPendiente' ? '' : t(widget.claveDescripcion)"
               :icono="widget.icono"
               :estado="estadoWidget(widget)"
               :error="indicadoresPanel.error.value"
@@ -351,7 +365,43 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.vista-panel { max-inline-size: 96rem; }
-.vista-panel__secciones { display: grid; gap: var(--erp-espacio-6); min-width: 0; }
-.vista-panel__seccion { min-width: 0; padding: var(--erp-padding-contenedor); border: var(--erp-borde-grosor) solid var(--erp-color-borde); border-radius: var(--erp-radio-lg); background: var(--erp-color-superficie); }
+.vista-panel { max-inline-size: 112rem; --erp-color-texto: var(--erp-entorno-tinta); --erp-color-texto-secundario: var(--erp-entorno-secundario); }
+.vista-panel__secciones { display: grid; gap: clamp(.85rem, 1.5vw, 1.5rem); min-width: 0; padding-block-end: 1rem; }
+.vista-panel__seccion { min-width: 0; container-type: inline-size; }
+.vista-panel__nota { margin: 0 0 .45rem; color: var(--erp-entorno-secundario); font-size: var(--erp-texto-xs); }
+.vista-panel :deep(.seccion-base__encabezado h2) { letter-spacing: -.022em; }
+.vista-panel :deep(.widget-panel) {
+  align-content: start;
+  gap: .58rem;
+  padding: .85rem;
+  border-color: var(--erp-entorno-borde);
+  border-radius: .8rem;
+  background: var(--erp-entorno-superficie);
+  box-shadow: var(--erp-entorno-sombra);
+}
+.vista-panel :deep(.widget-panel .tarjeta-base__identidad) { align-items: center; gap: .55rem; }
+.vista-panel :deep(.widget-panel .tarjeta-base__identidad > svg) {
+  flex: none;
+  box-sizing: content-box;
+  padding: .36rem;
+  border-radius: .45rem;
+  background: var(--erp-corporativo-azul-acero);
+  color: var(--erp-corporativo-blanco);
+}
+.vista-panel :deep(.widget-panel .tarjeta-base__textos h2) { font-size: var(--erp-texto-sm); }
+.vista-panel :deep([data-tarjeta-kpi]) { container-type: inline-size; }
+.vista-panel :deep(.valor-indicador__valor) { font-size: clamp(1.25rem, 1.75vw, 1.9rem); }
+@container (max-width: 10.25rem) {
+  .vista-panel :deep(.valor-indicador__valor) { font-size: 1.125rem; }
+}
+.vista-panel :deep(.widget-panel .tarjeta-base__textos p) { font-size: var(--erp-texto-xs); }
+.vista-panel :deep(.widget-panel .estado-vacio) { display: flex; align-items: center; text-align: start; padding: .35rem 0; }
+.vista-panel :deep(.acceso-rapido) { border-color: var(--erp-corporativo-dorado-oscuro); }
+.vista-panel :deep(.boton-base:not(.p-button-danger)) {
+  color: var(--erp-corporativo-azul-tinta);
+  background: var(--erp-corporativo-blanco);
+  border: 1px solid var(--erp-corporativo-dorado-oscuro);
+}
+.vista-panel :deep(.boton-base:not(.p-button-danger):not(:disabled):hover) { background: var(--erp-corporativo-azul-hielo); }
+.vista-panel :deep([data-testid='aplicar-filtros']) { box-shadow: inset 0 0 0 1px var(--erp-corporativo-dorado); }
 </style>

@@ -1,4 +1,6 @@
 <script setup>
+import ContenedorAnimado from '@/compartido/componentes/animaciones/ContenedorAnimado.vue'
+import { inclinacion as vInclinacion } from '@/compartido/directivas/inclinacion'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
@@ -37,8 +39,10 @@ function actualizarPaginaPrimeVue(evento) {
 <template>
   <ContenedorPagina class="panel-inicio" ancho-maximo="760px">
     <header>
-      <span class="etiqueta-sistema">{{ t('sistema.descripcion') }}</span>
-      <h1>{{ t('sistema.nombre') }}</h1>
+      <ContenedorAnimado v-inclinacion etiqueta="span" class="etiqueta-sistema erp-inclinacion" animacion="typewriter">
+        {{ t('sistema.descripcion') }}
+      </ContenedorAnimado>
+      <ContenedorAnimado etiqueta="h1" class="erp-subrayado" animacion="metallic-shine">{{ t('sistema.nombre') }}</ContenedorAnimado>
       <p class="descripcion">{{ t('diagnostico.descripcion') }}</p>
     </header>
     <div class="inicio-accesos">

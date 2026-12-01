@@ -52,19 +52,19 @@ function cambiarOperador(operador) {
     <div class="filtro-dinamico">
       <label v-if="filtro.operadoresPermitidos.length > 1">
         {{ t('filtros.operador') }}
-        <select :value="filtro.operador" @change="cambiarOperador($event.target.value)">
+        <select :value="filtro.operador" :disabled="deshabilitado" @change="cambiarOperador($event.target.value)">
           <option v-for="operador in filtro.operadoresPermitidos" :key="operador" :value="operador">{{ t('filtros.operadores.' + operador) }}</option>
         </select>
       </label>
       <template v-if="!ocultarValor">
         <label v-if="filtro.permitirNulo">
-          <input type="checkbox" :checked="nuloExplicito" @change="emitir('cambiar', { valor: $event.target.checked ? null : undefined, activo: true })" />
+          <input type="checkbox" :checked="nuloExplicito" :disabled="deshabilitado" @change="emitir('cambiar', { valor: $event.target.checked ? null : undefined, activo: true })" />
           {{ t('filtros.nulo') }}
         </label>
         <template v-if="!nuloExplicito">
           <label v-if="filtro.tipo === 'booleano'">
             <span class="sr-only">{{ etiqueta }}</span>
-            <select :value="filtro.valor === undefined ? '' : String(filtro.valor)" :aria-describedby="campo.describedBy"
+            <select :value="filtro.valor === undefined ? '' : String(filtro.valor)" :aria-describedby="campo.describedBy" :disabled="deshabilitado"
               :aria-invalid="campo['aria-invalid']" @change="actualizar($event.target.value === '' ? undefined : $event.target.value === 'true')">
               <option value="">{{ t('filtros.cualquierValor') }}</option>
               <option value="true">{{ t('tabla.si') }}</option>
@@ -73,11 +73,11 @@ function cambiarOperador(operador) {
           </label>
           <div v-else-if="esRango" class="filtro-dinamico__rango">
             <component v-for="(extremo, indice) in ['desde', 'hasta']" :key="extremo" :is="control"
-              :etiqueta="etiqueta + ' · ' + t('filtros.' + extremo)" :model-value="filtro.valor?.[indice]"
+              :etiqueta="etiqueta + ' · ' + t('filtros.' + extremo)" :model-value="filtro.valor?.[indice]" :deshabilitado="deshabilitado"
               :aria-describedby="campo.describedBy" :aria-invalid="campo['aria-invalid']" @update:model-value="actualizarExtremo(indice, $event)" />
           </div>
           <component v-else :is="control" :etiqueta="filtro.tipo === 'moneda' && configuracion.moneda ? etiqueta + ' (' + configuracion.moneda + ')' : etiqueta"
-            :model-value="filtro.valor ?? undefined" :error="error"
+            :model-value="filtro.valor ?? undefined" :error="error" :deshabilitado="deshabilitado"
             v-bind="filtro.tipo.startsWith('seleccion') ? { opciones, permitirLimpiar: true } : filtro.tipo === 'moneda' ? { inputmode: 'decimal' } : {}"
             @update:model-value="actualizar" />
         </template>

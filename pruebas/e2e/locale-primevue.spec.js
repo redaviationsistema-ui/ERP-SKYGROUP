@@ -86,7 +86,7 @@ test('conserva tema y densidad al cambiar locale PrimeVue y mantener funcionales
 
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
   await expect(page.locator('html')).toHaveClass(/densidad-amplia/)
-  await expect(page.locator('.panel-inicio')).toHaveCSS('background-color', 'rgb(30, 41, 59)')
+  await expect(page.locator('.panel-inicio')).toHaveCSS('background-color', 'rgb(16, 36, 58)')
   await expect(page.locator('.diagnostico-densidad__campo')).toHaveCSS('min-height', '48px')
   await expect(page.getByRole('button', { name: 'Next page' })).toBeVisible()
   await expect(page.getByTestId('diagnostico-iconografia').locator('svg').first()).toBeVisible()

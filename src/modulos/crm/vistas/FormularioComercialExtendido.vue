@@ -1,4 +1,6 @@
 <script setup>
+import { useContextoCompromisoCotizacion } from '../composables/useContextoCompromisoCotizacion'
+import { puedeGestionarCompromiso } from '../servicios/contexto-compromiso-cotizacion'
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -10,11 +12,11 @@ import { useRelacionesComerciales } from '../composables/useRelacionesComerciale
 import { useEstadoCrm } from '../composables/useEstadoCrm'
 import { useSeguimientos } from '../composables/useSeguimientos'
 import { useActividades } from '../composables/useActividades'
-import { servicioSeguimientos, servicioActividades, servicioLlamadas } from '../servicios'
+import { servicioSeguimientos, servicioActividades } from '../servicios'
 import { SeguimientoActualizacionSchema, SeguimientoCreacionSchema } from '../contratos/seguimientos.contratos'
 import { ActividadActualizacionSchema, ActividadCreacionSchema } from '../contratos/actividades.contratos'
-import { LlamadaLecturaSchema } from '../contratos/llamadas.contratos'
 import { crearConfiguracionSeguimiento, crearConfiguracionActividad } from '../configuraciones/seguimientos.configuracion-formularios'
+import { useDirectorioEjecutivosCotizacion } from '../composables/useAsignacionesCotizacion'
 import EntradaFechaHoraCrm from '../componentes/EntradaFechaHoraCrm.vue'
 
 const propiedades = defineProps({ recurso: { type: String, required: true }, modo: { type: String, default: 'crear' } })
@@ -22,12 +24,19 @@ const ruta = useRoute()
 const router = useRouter()
 const { t } = useI18n({ useScope: 'global' })
 const formatos = useFormatosRegionales()
-const { demostracion } = useEstadoCrm()
+const { demostracion, sesion } = useEstadoCrm()
 const esSeguimiento = computed(() => propiedades.recurso === 'seguimientos')
 const prefijo = computed(() => esSeguimiento.value ? 'crm.seguimientos' : 'crm.actividades')
 const nombreRecurso = computed(() => esSeguimiento.value ? 'crm-seguimiento' : 'crm-actividad')
 const servicio = computed(() => esSeguimiento.value ? servicioSeguimientos : servicioActividades)
 const relaciones = useRelacionesComerciales({ incluirEmpresas: true, incluirClientes: true, incluirProspectos: true, incluirContactos: true, incluirOportunidades: true, incluirLlamadas: true, incluirSeguimientos: !esSeguimiento.value })
+const contexto = useContextoCompromisoCotizacion(() => propiedades.recurso, {
+  cotizacion: () => propiedades.modo === 'crear' ? ruta.query.cotizacion : undefined,
+  llamada: () => propiedades.modo === 'crear' ? ruta.query.llamada : undefined,
+  escritura: true,
+})
+const { datos: vinculo, error: errorVinculo, cargando: cargandoVinculo, requerido: contextoRequerido } = contexto
+const bloquearCreacion = computed(() => contextoRequerido.value && !vinculo.value)
 const valoresIniciales = esSeguimiento.value
   ? { asunto: '', descripcion: '', tipo: 'llamada', empresa: '', cliente: '', contacto: '', prospecto: '', oportunidad: '', llamada: '', responsableComercial: null, fechaHoraProgramada: null, prioridad: 'normal', estado: 'programado', proximoSeguimiento: null, observaciones: '' }
   : { tipo: 'nota', asunto: '', descripcion: '', fechaHora: new Date().toISOString(), empresa: '', cliente: '', contacto: '', prospecto: '', oportunidad: '', llamada: '', seguimiento: '', responsableComercial: null, resultado: '', estado: 'registrada', observaciones: '' }
@@ -48,41 +57,68 @@ function construirPayload({ datos }) {
     ? ['asunto', 'descripcion', 'tipo', 'empresa', 'cliente', 'contacto', 'prospecto', 'oportunidad', 'llamada', 'responsableComercial', 'fechaHoraProgramada', 'prioridad', 'proximoSeguimiento', 'observaciones']
     : ['tipo', 'asunto', 'descripcion', 'fechaHora', 'empresa', 'cliente', 'contacto', 'prospecto', 'oportunidad', 'llamada', 'seguimiento', 'responsableComercial', 'resultado', 'observaciones']
   const payload = Object.fromEntries(claves.map((clave) => [clave, datos[clave] === '' ? null : datos[clave]]))
-  return propiedades.modo === 'crear' ? { ...payload, estado: esSeguimiento.value ? datos.estado : 'registrada' } : payload
+  return propiedades.modo === 'crear' ? { ...payload, estado: esSeguimiento.value ? datos.estado : 'registrada', ...contexto.referenciaCreacion() } : payload
 }
 const recurso = esSeguimiento.value
   ? useSeguimientos({ modo: 'formulario', valoresIniciales, esquema, adaptarRegistro, construirPayload })
   : useActividades({ modo: 'formulario', valoresIniciales, esquema, adaptarRegistro, construirPayload })
 const proteccion = useProteccionFormulario(recurso.formulario)
-const configuracion = computed(() => esSeguimiento.value
-  ? crearConfiguracionSeguimiento(relaciones, t, propiedades.modo)
-  : crearConfiguracionActividad(relaciones, t))
+const { ejecutivos, listo } = useDirectorioEjecutivosCotizacion()
+const configuracion = computed(() => {
+  const base = esSeguimiento.value ? crearConfiguracionSeguimiento(relaciones, t, propiedades.modo)
+    : crearConfiguracionActividad(relaciones, t)
+  if (!vinculo.value?.cotizacion && !recurso.registro.value?.cotizacion) return base
+  const opciones = ejecutivos.value.map(({ id, nombre }) => ({ valor: id, etiqueta: nombre }))
+  const anterior = recurso.registro.value?.responsableComercial
+  if (anterior?.id && !opciones.some(({ valor }) => String(valor) === String(anterior.id))) {
+    opciones.push({ valor: anterior.id, etiqueta: anterior.nombre, deshabilitado: true })
+  }
+  return { ...base, campos: base.campos.map((campo) => campo.id === 'responsable'
+    ? { ...campo, opciones, deshabilitado: !listo.value, propiedades: { permitirLimpiar: true } } : campo) }
+})
 const disponible = computed(() => demostracion.value || servicio.value.disponible)
-const errorCarga = computed(() => !disponible.value ? { tipo: 'disponibilidad', claveMensaje: `${prefijo.value}.noDisponible` } : recurso.errorConsulta.value)
+const errorCarga = computed(() => {
+  if (!disponible.value) return { tipo: 'disponibilidad', claveMensaje: `${prefijo.value}.noDisponible` }
+  if (recurso.registro.value?.cotizacion && !puedeGestionarCompromiso(propiedades.recurso)) {
+    return { tipo: 'autorizacion', claveMensaje: 'errores.api.accesoDenegado' }
+  }
+  return recurso.errorConsulta.value
+})
 const campoFecha = computed(() => esSeguimiento.value ? 'fechaHoraProgramada' : 'fechaHora')
 
-async function prefijarLlamada(identificador) {
-  if (!demostracion.value || !identificador || !LlamadaLecturaSchema.shape.id.safeParse(identificador).success) return
-  const respuesta = await servicioLlamadas.consultar(identificador).catch(() => undefined)
-  const validada = LlamadaLecturaSchema.safeParse(respuesta?.datos)
-  if (!validada.success) return
-  for (const campo of ['llamada', 'empresa', 'cliente', 'contacto', 'prospecto', 'oportunidad']) {
-    const valor = campo === 'llamada' ? validada.data.id : idReferencia(validada.data[campo])
-    if (valor) recurso.formulario.establecerValor(campo, valor)
+watch([() => ruta.params.id, () => sesion.contextoEmpresarial.value], ([id]) => {
+  if (propiedades.modo === 'editar' && disponible.value && id) void recurso.iniciarEdicion(id).catch(() => {})
+}, { immediate: true })
+watch(vinculo, (actual, anterior) => {
+  if (!actual && anterior) {
+    recurso.restablecer()
+    return
   }
-}
-watch(() => ruta.query.llamada, (valor) => { if (typeof valor === 'string') void prefijarLlamada(valor) }, { immediate: true })
+  if (!actual) return
+  const origen = actual.origen
+  for (const campo of ['llamada', 'empresa', 'cliente', 'contacto', 'prospecto', 'oportunidad']) {
+    const valor = campo === 'llamada' ? origen?.id : origen?.[campo] ?? actual[campo]
+    if (valor != null) recurso.formulario.establecerValor(campo, idReferencia(valor))
+  }
+})
 async function guardar() {
+  if (bloquearCreacion.value || (recurso.registro.value?.cotizacion && !puedeGestionarCompromiso(propiedades.recurso))) return
   const respuesta = await recurso.guardar()
-  const confirmado = respuesta?.datos ?? recurso.resultado.value?.datos
+  const confirmado = respuesta?.datos
   if (confirmado?.id) await router.push({ name: `${nombreRecurso.value}-detalle`, params: { id: propiedades.modo === 'crear' ? confirmado.id : ruta.params.id } })
 }
 function salir() { void router.push({ name: esSeguimiento.value ? 'crm-seguimientos' : 'crm-actividades' }) }
 </script>
 
 <template>
-  <PaginaCreacion v-if="modo === 'crear'" :clave-titulo="`${prefijo}.crear.titulo`" :configuracion="configuracion" :formulario="recurso.formulario" :proteccion="proteccion" :error-guardado="recurso.errorGuardado.value" @guardar="guardar" @salir="salir" @restablecer="recurso.restablecer">
-    <template v-if="demostracion" #encabezado><p class="crm-demostracion" role="status">{{ t('crm.empresas.demostracion') }}</p></template>
+  <PaginaCreacion v-if="modo === 'crear'" :clave-titulo="`${prefijo}.crear.titulo`" :configuracion="configuracion" :formulario="recurso.formulario" :proteccion="proteccion" :error-guardado="recurso.errorGuardado.value"
+    :error-carga="errorVinculo" :cargando="cargandoVinculo" :acciones="{ guardar: { deshabilitado: bloquearCreacion } }"
+    @guardar="guardar" @salir="salir" @restablecer="recurso.restablecer">
+    <template #encabezado>
+      <p v-if="demostracion" class="crm-demostracion" role="status">{{ t('crm.empresas.demostracion') }}</p>
+      <p v-if="vinculo?.cotizacion">{{ t('crm.compromisosCotizacion.folio') }}: {{ vinculo.cotizacion.folio ?? vinculo.cotizacion.id }}</p>
+      <p v-if="vinculo?.origen">{{ t('crm.compromisosCotizacion.llamadaOrigen') }}: {{ vinculo.origen.asunto }}</p>
+    </template>
     <template #[`campo-${campoFecha}`]="{ id, valor, actualizar, tocar, deshabilitado }"><EntradaFechaHoraCrm :id="id" :model-value="valor" :zona-horaria="formatos.zonaHorariaActiva.value" :deshabilitado="deshabilitado" @update:model-value="actualizar" @blur="tocar" /></template>
     <template v-if="esSeguimiento" #campo-proximoSeguimiento="{ id, valor, actualizar, tocar, deshabilitado }"><EntradaFechaHoraCrm :id="id" :model-value="valor" :zona-horaria="formatos.zonaHorariaActiva.value" :deshabilitado="deshabilitado" @update:model-value="actualizar" @blur="tocar" /></template>
   </PaginaCreacion>

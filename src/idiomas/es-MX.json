@@ -1,9 +1,18 @@
 {
   "sistema": {
+    "entornoDesarrollo": "Desarrollo",
+    "entornoProduccion": "Producción",
     "nombre": "ERP ",
     "descripcion": "Sistema de gestión empresarial"
   },
   "crm": {
+    "compromisosCotizacion": {
+      "seguimientos": "Seguimientos relacionados",
+      "tareas": "Tareas relacionadas",
+      "folio": "Folio de cotización",
+      "llamadaOrigen": "Llamada de origen",
+      "noDisponible": "La referencia de cotización o llamada no está disponible en el contexto actual."
+    },
     "asignacionesCotizacion": {
       "responsable": "Ejecutivo responsable",
       "estado": "Estado de asignación",
@@ -125,7 +134,18 @@
     "titulo": "CRM empresarial",
     "descripcion": "Gestión de relaciones comerciales dentro del contexto empresarial activo.",
     "dashboard": {
+      "especializado": {
+        "titulo": "Captación, cotizaciones y carga",
+        "alcance": "Solicitudes por fecha de recepción. Cotizaciones y asignaciones vigentes al consultar. La carga incluye llamadas abiertas, seguimientos pendientes y tareas abiertas por responsable registrado.",
+        "sinResponsable": "Sin responsable registrado",
+        "vinculada": "Vinculada",
+        "sinVincular": "Sin vincular",
+        "vigente": "Asignada",
+        "sinAsignar": "Sin asignar"
+      },
       "gruposKpi": {
+        "captacion": "Captación",
+        "cotizaciones": "Cotizaciones",
         "cartera": "Cartera comercial",
         "desempeno": "Desempeño comercial",
         "seguimiento": "Seguimiento operativo",
@@ -145,6 +165,12 @@
       "distribucionActual": "Oportunidades actuales",
       "sinDistribucion": "No hay una distribución confirmada para mostrar.",
       "distribuciones": {
+        "solicitudesCanal": "Solicitudes por canal",
+        "solicitudesLinea": "Solicitudes por línea de negocio",
+        "cotizacionesLinea": "Cotizaciones por línea de negocio",
+        "cotizacionesAsignacion": "Distribución de asignaciones",
+        "cotizacionesEjecutivo": "Cotizaciones por ejecutivo",
+        "cargaEjecutivo": "Carga operativa por ejecutivo",
         "prospectosOrigen": "Prospectos por origen actual",
         "oportunidadesCategoria": "Oportunidades por categoría actual",
         "llamadasEstado": "Llamadas por estado actual",
@@ -154,6 +180,50 @@
       "valoresSeparados": "Importes estimados del pipeline separados por moneda",
       "pipelineMoneda": "Pipeline estimado en {moneda}: {valor}",
       "indicadores": {
+        "solicitudesRecibidas": {
+          "titulo": "Solicitudes recibidas",
+          "descripcion": "Fecha de recepción dentro del periodo, en cualquier estado."
+        },
+        "solicitudesPendientes": {
+          "titulo": "Solicitudes pendientes",
+          "descripcion": "Recibidas en el periodo que aún esperan revisión."
+        },
+        "solicitudesEnAtencion": {
+          "titulo": "Solicitudes en atención",
+          "descripcion": "Recibidas en el periodo y actualmente en revisión."
+        },
+        "solicitudesAtendidas": {
+          "titulo": "Solicitudes atendidas",
+          "descripcion": "Recibidas en el periodo y actualmente atendidas."
+        },
+        "solicitudesWeb": {
+          "titulo": "Solicitudes web",
+          "descripcion": "Recibidas en el periodo por el canal web."
+        },
+        "cotizacionesAutorizadas": {
+          "titulo": "Cotizaciones autorizadas",
+          "descripcion": "Cotizaciones que se pueden consultar en el contexto activo, sin límite de periodo."
+        },
+        "cotizacionesVinculadas": {
+          "titulo": "Cotizaciones vinculadas",
+          "descripcion": "Cotizaciones con al menos un vínculo CRM actual."
+        },
+        "cotizacionesSinVincular": {
+          "titulo": "Cotizaciones sin vincular",
+          "descripcion": "Cotizaciones sin vínculos CRM actuales."
+        },
+        "cotizacionesAsignadas": {
+          "titulo": "Cotizaciones asignadas",
+          "descripcion": "Cotizaciones con una asignación vigente."
+        },
+        "cotizacionesSinAsignar": {
+          "titulo": "Cotizaciones sin asignar",
+          "descripcion": "Cotizaciones sin una asignación vigente."
+        },
+        "actividadesRegistradas": {
+          "titulo": "Actividades registradas",
+          "descripcion": "Actividades en estado registrado cuya fecha cae dentro del periodo."
+        },
         "clientesActivos": {
           "titulo": "Clientes activos",
           "descripcion": "Registros de clientes con estado activo."
@@ -176,23 +246,23 @@
         },
         "oportunidadesGanadas": {
           "titulo": "Oportunidades ganadas",
-          "descripcion": "Oportunidades confirmadas con estado ganado."
+          "descripcion": "Oportunidades creadas en el periodo que figuran como ganadas."
         },
         "oportunidadesPerdidas": {
           "titulo": "Oportunidades perdidas",
-          "descripcion": "Oportunidades confirmadas con estado perdido."
+          "descripcion": "Oportunidades creadas en el periodo que figuran como perdidas."
         },
         "tasaConversion": {
           "titulo": "Conversión de oportunidades cerradas",
-          "descripcion": "Ganadas entre oportunidades cerradas (ganadas o perdidas), dentro del conjunto consultado."
+          "descripcion": "Ganadas entre todas las oportunidades cerradas que fueron creadas en el periodo."
         },
         "llamadasCompletadas": {
           "titulo": "Llamadas completadas",
-          "descripcion": "Llamadas con estado completado."
+          "descripcion": "Llamadas completadas con fecha de finalización dentro del periodo."
         },
         "seguimientosPendientes": {
           "titulo": "Seguimientos pendientes",
-          "descripcion": "Seguimientos pendientes o programados."
+          "descripcion": "Seguimientos actualmente pendientes o programados, en cualquier fecha."
         },
         "seguimientosVencidos": {
           "titulo": "Seguimientos vencidos",
@@ -200,7 +270,7 @@
         },
         "tareasPendientes": {
           "titulo": "Tareas pendientes",
-          "descripcion": "Tareas pendientes o en proceso."
+          "descripcion": "Tareas actualmente pendientes o en proceso, en cualquier fecha."
         },
         "tareasVencidas": {
           "titulo": "Tareas vencidas",
@@ -209,6 +279,8 @@
       }
     },
     "reportes": {
+      "coberturaParcial": "Cobertura parcial. Algunas fuentes quedan fuera del alcance autorizado o de la sucursal activa.",
+      "monedaSinConfirmar": "Sin confirmar",
       "titulo": "Reportes comerciales",
       "descripcion": "Consultas comerciales paginadas con filtros y resumen del contexto activo.",
       "disponibilidad": "En demostración los reportes se calculan desde registros locales autorizados. En operación requieren endpoints y permisos específicos de Laravel.",
@@ -218,7 +290,7 @@
       "aplicar": "Aplicar filtros",
       "error": "No fue posible consultar el reporte.",
       "totalConfirmado": "Registros confirmados: {total}",
-      "conversionDefinicion": "Cerradas ganadas: {ganadas} de {cerradas}.",
+      "conversionDefinicion": "Creadas en el periodo y actualmente cerradas: {ganadas} ganadas de {cerradas}.",
       "conversionGrafico": {
         "titulo": "Resultados de oportunidades cerradas",
         "ganadas": "Ganadas",
@@ -233,17 +305,39 @@
       "anterior": "Anterior",
       "siguiente": "Siguiente",
       "filtros": {
+        "todos": "Todos",
+        "busqueda": "Buscar en el reporte",
+        "canal": "Canal de origen",
+        "vinculacion": "Estado de vinculación",
+        "asignacion": "Estado de asignación",
         "fechaInicial": "Fecha inicial",
         "fechaFinal": "Fecha final",
         "estado": "Estado (código)",
         "etapa": "Etapa (código)",
         "categoria": "Categoría (código)",
         "origen": "Origen (código)",
-        "responsable": "Responsable (ID)",
+        "responsable": "Ejecutivo autorizado",
         "responsableNoDisponible": "El catálogo productivo de responsables aún no está disponible.",
         "moneda": "Moneda (ISO 4217)"
       },
       "columnas": {
+        "folio": "Folio",
+        "fechaRecepcion": "Recepción",
+        "canal": "Canal",
+        "estadoAtencion": "Estado de atención",
+        "lineaNegocio": "Línea de negocio",
+        "creadaEn": "Creación",
+        "estadoOriginal": "Estado de origen",
+        "vinculacion": "Vinculación",
+        "moneda": "Moneda",
+        "asignacion": "Asignación",
+        "responsable": "Ejecutivo",
+        "solicitudes": "Solicitudes",
+        "cotizaciones": "Cotizaciones",
+        "actividadesRegistradas": "Actividades registradas",
+        "cotizacionesAsignadas": "Cotizaciones asignadas",
+        "folioCotizacion": "Folio de cotización",
+        "solicitud": "Solicitud relacionada",
         "razonSocial": "Razón social",
         "nombre": "Nombre",
         "titulo": "Oportunidad",
@@ -268,6 +362,26 @@
         "tareasCompletadas": "Tareas completadas"
       },
       "tipos": {
+        "solicitudesComerciales": {
+          "titulo": "Solicitudes comerciales",
+          "descripcion": "Recepción por canal, estado y línea de negocio.",
+          "alcance": "El periodo se aplica a la fecha de recepción."
+        },
+        "cotizaciones": {
+          "titulo": "Cotizaciones comerciales",
+          "descripcion": "Consulta de cotizaciones y vínculos actuales.",
+          "alcance": "Situación actual de las cotizaciones autorizadas, independiente del periodo. El estado de origen se conserva."
+        },
+        "asignaciones": {
+          "titulo": "Asignaciones de cotizaciones",
+          "descripcion": "Responsables vigentes de las cotizaciones.",
+          "alcance": "Situación actual por sucursal, incluidas cotizaciones sin responsable, independiente del periodo."
+        },
+        "lineasNegocio": {
+          "titulo": "Operaciones por línea de negocio",
+          "descripcion": "Solicitudes y cotizaciones agrupadas por clasificación comercial.",
+          "alcance": "Solicitudes recibidas en el periodo y cotizaciones actuales. El total cuenta grupos de clasificación."
+        },
         "clientes": {
           "titulo": "Clientes",
           "descripcion": "Clientes registrados en el contexto empresarial autorizado."
@@ -794,6 +908,7 @@
         "observaciones": "Observaciones"
       },
       "tipos": {
+        "whatsapp": "WhatsApp",
         "llamada": "Llamada",
         "correo": "Correo registrado",
         "reunion": "Reunión",
@@ -1074,6 +1189,11 @@
       }
     },
     "historial": {
+      "cotizacion": {
+        "titulo": "Historial de cotización",
+        "buscar": "Buscar por folio",
+        "observacionOrigen": "Observación histórica de origen"
+      },
       "titulo": "Historial comercial",
       "descripcion": "Consulta cronológicamente los eventos comerciales confirmados del contexto actual.",
       "cronologia": "Cronología comercial",
@@ -1096,6 +1216,9 @@
       "anterior": "Página anterior",
       "siguiente": "Página siguiente",
       "campos": {
+        "autor": "Autor",
+        "motivo": "Motivo",
+        "responsableAnterior": "Responsable anterior",
         "tipo": "Tipo de evento",
         "recurso": "Recurso comercial",
         "responsable": "Responsable",
@@ -1119,6 +1242,17 @@
         "referenciaInvalida": "El tipo o identificador de entidad no es válido."
       },
       "tipos": {
+        "cotizacionVinculada": "Cotización vinculada",
+        "cotizacionAsignada": "Ejecutivo asignado",
+        "cotizacionReasignada": "Ejecutivo reasignado",
+        "llamadaCancelada": "Llamada cancelada",
+        "llamadaResultado": "Resultado de llamada registrado",
+        "seguimientoCancelado": "Seguimiento cancelado",
+        "seguimientoResultado": "Resultado de seguimiento registrado",
+        "tareaIniciada": "Tarea iniciada",
+        "tareaCancelada": "Tarea cancelada",
+        "tareaReprogramada": "Tarea reprogramada",
+        "tareaReabierta": "Tarea reabierta",
         "registroCreado": "Registro creado",
         "registroActualizado": "Registro actualizado",
         "etapaCambiada": "Cambio de etapa",
@@ -1447,6 +1581,7 @@
       }
     },
     "estados": {
+      "integracionPendiente": "Servicio pendiente de integración.",
       "datosDisponibles": "Indicador disponible",
       "noAutorizado": "Información no autorizada",
       "noAutorizadoDescripcion": "No se muestra esta información porque la autorización no está confirmada.",
@@ -1462,6 +1597,7 @@
       "respuestaInvalida": "El servicio devolvió datos con un formato no válido."
     },
     "kpi": {
+      "detalleComparativo": "Ver comparativa",
       "valorNoDisponible": "Valor no disponible",
       "periodosSeries": "Periodos de las series",
       "valorInvalido": "Valor no válido",
@@ -1772,6 +1908,102 @@
       "disponible": "Disponible"
     },
     "funcionalidadPendiente": "Las funcionalidades de este módulo se implementarán en una misión posterior."
+  },
+  "inventario": {
+    "descripcion": "Inventario aeronáutico de la empresa y sucursal activas.",
+    "navegacion": "Secciones de Inventario",
+    "accesos": "Accesos autorizados",
+    "sinAccesos": "No hay secciones autorizadas para el contexto activo.",
+    "servicioNoDisponible": "El servicio de inventario aún no está disponible.",
+    "pendiente": "Funcionalidad pendiente",
+    "volver": "Regresar a Inventario",
+    "partes": {
+      "descripcion": "Consulta el expediente técnico de las partes de aviación.",
+      "crear": "Nueva parte",
+      "editar": "Editar parte",
+      "detalle": "Detalle de parte",
+      "desactivar": "Desactivar parte",
+      "activo": "Activa",
+      "inactivo": "Inactiva",
+      "demostracion": "Catálogo local de demostración con registros sintéticos.",
+      "guardada": "Se guardó la parte.",
+      "desactivada": "Se desactivó la parte y se conservó su expediente.",
+      "confirmacionTitulo": "¿Desactivar esta parte?",
+      "confirmacionDescripcion": "El registro seguirá disponible para consulta y conservará sus referencias.",
+      "coincidencias": "Otros registros tienen el mismo Part Number. Comprueba sus identificadores antes de elegir una parte.",
+      "operacionEnCurso": "Ya existe una operación de guardado en curso.",
+      "referenciasNoDisponibles": "Solo se permiten referencias de un catálogo autorizado. Se conserva la referencia histórica.",
+      "seccionesPendientes": "Las secciones de partes alternativas, compatibilidad, existencias, precios, certificaciones e historial están pendientes de integración.",
+      "secciones": {
+        "tecnica": "Información técnica",
+        "referencias": "Referencias técnicas",
+        "origen": "Origen del registro",
+        "contexto": "Contexto y fechas"
+      },
+      "campos": {
+        "numeroParte": "Part Number",
+        "descripcion": "Descripción",
+        "unidadMedida": "Unidad de medida",
+        "activo": "Estado de la parte",
+        "fabricanteId": "Fabricante",
+        "modeloAeronaveId": "Modelo de aeronave",
+        "modeloMotorId": "Modelo de motor",
+        "referenciasAlternativas": "Referencias alternativas",
+        "sistema": "Sistema de origen",
+        "identificador": "Identificador de origen",
+        "folio": "Folio de origen",
+        "id": "Identificador interno",
+        "empresaId": "Empresa",
+        "sucursalId": "Sucursal",
+        "creadoEn": "Fecha de creación",
+        "actualizadoEn": "Fecha de actualización"
+      }
+    },
+    "grupos": {
+      "catalogo": "Catálogo",
+      "informacionTecnica": "Información técnica",
+      "certificaciones": "Certificaciones",
+      "precios": "Precios",
+      "almacenes": "Almacenes",
+      "movimientos": "Movimientos",
+      "analisis": "Análisis"
+    },
+    "secciones": {
+      "partes": "Partes de aviación",
+      "motores": "Motores",
+      "componentes": "Componentes",
+      "partes-alternativas": "Partes alternativas",
+      "fabricantes": "Fabricantes",
+      "modelos-aeronaves": "Modelos de aeronaves",
+      "modelos-motores": "Modelos de motores",
+      "compatibilidad": "Compatibilidad aeronáutica",
+      "condiciones": "Condiciones",
+      "certificaciones": "Tipos de certificados",
+      "documentacion-tecnica": "Documentación técnica",
+      "precios": "Precios de referencia",
+      "modalidades-comerciales": "Modalidades comerciales",
+      "core-value": "Core Value",
+      "almacenes": "Almacenes",
+      "ubicaciones": "Ubicaciones",
+      "existencias": "Existencias",
+      "reservas": "Reservas",
+      "entradas": "Entradas",
+      "salidas": "Salidas",
+      "transferencias": "Transferencias",
+      "ajustes": "Ajustes",
+      "historial": "Historial",
+      "trazabilidad": "Trazabilidad",
+      "reportes": "Reportes"
+    },
+    "indicadores": {
+      "catalogo": "Catálogo aeronáutico",
+      "existencias": "Existencias",
+      "disponibilidad": "Disponibilidad",
+      "reservas": "Reservas",
+      "certificaciones": "Certificaciones",
+      "almacenes": "Almacenes",
+      "movimientos": "Movimientos"
+    }
   },
   "filtros": {
     "titulo": "Filtros",

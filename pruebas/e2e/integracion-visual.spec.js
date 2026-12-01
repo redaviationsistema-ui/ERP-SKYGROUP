@@ -80,9 +80,9 @@ for (const [tema, densidad] of combinacionesExplicitas) {
     expect(estado.clasesTema).toEqual([`tema-${tema}`])
     expect(estado.clasesDensidad).toEqual([`densidad-${densidad}`])
     expect(estado.tema).toBe(esOscuro ? 'dark' : 'light')
-    expect(estado.fondoToken).toBe(esOscuro ? '#0f172a' : '#f1f5f9')
-    expect(estado.fondoPanel).toBe(esOscuro ? 'rgb(30, 41, 59)' : 'rgb(255, 255, 255)')
-    expect(estado.textoPanel).toBe(esOscuro ? 'rgb(241, 245, 249)' : 'rgb(30, 41, 59)')
+    expect(estado.fondoToken).toBe(esOscuro ? '#050d19' : '#f1f5f9')
+    expect(estado.fondoPanel).toBe(esOscuro ? 'rgb(16, 36, 58)' : 'rgb(255, 255, 255)')
+    expect(estado.textoPanel).toBe(esOscuro ? 'rgb(248, 250, 252)' : 'rgb(30, 41, 59)')
     expect(estado.alturaCampoToken).toBe(dimensiones.token)
     expect(estado.alturaCampo).toBe(dimensiones.campo)
     expect(estado.alturaBoton).toBe(dimensiones.boton)
@@ -112,7 +112,7 @@ for (const densidad of ['compacta', 'normal', 'amplia']) {
     await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
     await expect(page.locator('html')).not.toHaveClass(/tema-claro/)
     await expect(selectorTema(page)).toHaveValue('automatico')
-    expect((await leerEstadoVisual(page)).fondoToken).toBe('#0f172a')
+    expect((await leerEstadoVisual(page)).fondoToken).toBe('#050d19')
 
     await page.emulateMedia({ colorScheme: 'light' })
     await expect(page.locator('html')).toHaveClass(/tema-claro/)
@@ -230,7 +230,7 @@ test('genera capturas representativas para revisión visual automatizada', async
   })
   try {
     const paginaMovil = await contextoMovil.newPage()
-    await paginaMovil.goto('http://127.0.0.1:5174/')
+    await paginaMovil.goto(new URL('/', page.url()).href)
     for (const tema of ['claro', 'oscuro']) {
       await cambiarTema(paginaMovil, tema)
       await expect(paginaMovil.locator('html')).toHaveClass(new RegExp(`tema-${tema}`))

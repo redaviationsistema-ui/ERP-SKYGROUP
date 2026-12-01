@@ -54,7 +54,8 @@ function aplicar() {
   <form v-show="abierto" class="filtros-base" :aria-label="t('filtros.titulo')" @submit.prevent="!deshabilitado && aplicar()">
     <div class="filtros-base__campos">
       <FiltroDinamico v-for="(filtro, indice) in borrador" :key="filtro.identificador" :filtro="filtro"
-        :configuracion="configuraciones[filtro.identificador]" :deshabilitado="deshabilitado"
+        :configuracion="configuraciones[filtro.identificador]"
+        :deshabilitado="deshabilitado || configuraciones[filtro.identificador]?.deshabilitado"
         :error="invalidos.has(filtro.identificador) ? t('filtros.valorInvalido') : undefined"
         @cambiar="actualizar(indice, $event)" />
     </div>

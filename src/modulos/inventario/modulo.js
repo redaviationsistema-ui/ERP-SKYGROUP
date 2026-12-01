@@ -1,3 +1,5 @@
+import { REQUISITOS_INVENTARIO } from './configuraciones/inventario.configuracion'
+
 export const moduloInventario = Object.freeze({
   id: 'inventario',
   claveTitulo: 'modulos.inventario',
@@ -10,5 +12,6 @@ export const moduloInventario = Object.freeze({
   requiereAutenticacion: true,
   requiereEmpresa: true,
   alcanceEmpresarial: 'sucursal',
-  estadoImplementacion: 'pendiente',
+  requisitosAutorizacion: REQUISITOS_INVENTARIO,
+  estadoImplementacion: 'desarrollo',
 })

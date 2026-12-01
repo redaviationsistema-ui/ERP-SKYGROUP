@@ -1,0 +1,167 @@
+/* El tema efectivo vive en html para incluir overlays teletransportados. */
+.tema-oscuro {
+  --p-content-background: var(--erp-color-superficie);
+  --p-content-color: var(--erp-color-texto);
+  --p-content-border-color: var(--erp-color-borde);
+  --p-content-hover-background: var(--erp-oscuro-hover);
+  --p-content-hover-color: var(--erp-color-texto);
+  --p-overlay-select-background: var(--erp-oscuro-elevado);
+  --p-overlay-select-border-color: var(--erp-color-borde-control);
+  --p-overlay-popover-background: var(--erp-color-superficie);
+  --p-overlay-popover-border-color: var(--erp-color-borde-control);
+  --p-overlay-modal-background: var(--erp-color-superficie);
+  --p-overlay-modal-border-color: var(--erp-corporativo-dorado);
+  --p-form-field-background: var(--erp-oscuro-campo);
+  --p-form-field-filled-background: var(--erp-oscuro-campo);
+  --p-form-field-disabled-background: var(--erp-color-superficie-secundaria);
+  --p-form-field-color: var(--erp-color-texto);
+  --p-form-field-placeholder-color: var(--erp-color-texto-terciario);
+  --p-form-field-border-color: var(--erp-color-borde-control);
+  --p-form-field-hover-border-color: var(--erp-corporativo-azul-claro);
+  --p-form-field-focus-border-color: var(--erp-color-borde-activo);
+  --p-form-field-invalid-border-color: var(--erp-color-error);
+  --p-focus-ring-color: var(--erp-color-borde-activo);
+  --p-mask-background: rgb(5 13 25 / .78);
+  --p-highlight-background: var(--erp-oscuro-seleccion);
+  --p-highlight-color: var(--erp-color-texto);
+}
+
+.tema-oscuro .layout-empresarial { background-image: var(--erp-oscuro-fondo); }
+
+.tema-oscuro .barra-superior {
+  background: linear-gradient(105deg, var(--erp-oscuro-encabezado), var(--erp-color-navegacion)) padding-box,
+    var(--erp-oscuro-metal) border-box;
+  border-block-end-color: transparent;
+}
+.tema-oscuro :is(.menu-lateral, .menu-movil__panel) {
+  background-image: radial-gradient(ellipse at top right, rgb(39 82 121 / .20), transparent 58%),
+    linear-gradient(168deg, var(--erp-color-navegacion), var(--erp-color-fondo));
+}
+.tema-oscuro :is(.menu-lateral, .menu-movil__panel) .elemento-menu--activo {
+  border-color: var(--erp-corporativo-dorado);
+  background: linear-gradient(110deg, var(--erp-oscuro-seleccion), var(--erp-color-superficie));
+}
+.tema-oscuro .encabezado-pagina {
+  position: relative;
+  isolation: isolate;
+  padding: .85rem clamp(.85rem, 2vw, 1.3rem);
+  background: var(--erp-oscuro-tarjeta);
+  border: 1px solid var(--erp-color-borde);
+  border-radius: var(--erp-radio-tarjeta);
+}
+.tema-oscuro .encabezado-pagina h1 { color: var(--erp-color-texto); }
+.tema-oscuro .encabezado-pagina__identidad > svg { color: var(--erp-corporativo-dorado-claro); flex: none; }
+.tema-oscuro .encabezado-pagina--aeronautico {
+  min-block-size: 6rem;
+  align-content: center;
+  border-color: var(--erp-corporativo-dorado-oscuro);
+  background: linear-gradient(105deg, var(--erp-color-navegacion), var(--erp-color-superficie-secundaria));
+}
+.encabezado-pagina__decoracion { display: none; }
+.tema-oscuro .encabezado-pagina__decoracion {
+  display: block;
+  position: absolute;
+  inset: auto 0 0 auto;
+  z-index: -1;
+  inline-size: min(46%, 26rem);
+  max-block-size: 100%;
+  color: var(--erp-corporativo-dorado-claro);
+  opacity: .29;
+  pointer-events: none;
+}
+.tema-oscuro :is(.navegacion-secciones-crm, .filtros-reporte-crm__avanzados, .encabezado-panel__filtros) {
+  background: var(--erp-color-superficie);
+  border-color: var(--erp-color-borde);
+}
+.tema-oscuro .navegacion-secciones-crm :is(.categoria-activa, [aria-expanded="true"], a[aria-current="page"]) {
+  color: var(--erp-color-texto);
+  background: var(--erp-oscuro-seleccion);
+  box-shadow: inset 0 -2px var(--erp-corporativo-dorado);
+}
+.tema-oscuro :is(.widget-panel[data-tarjeta-kpi], .vista-panel .widget-panel[data-tarjeta-kpi]) {
+  border: 1px solid transparent;
+  border-radius: var(--erp-radio-tarjeta);
+  background: var(--erp-oscuro-tarjeta) padding-box,
+    var(--erp-oscuro-borde-kpi) border-box, var(--erp-color-superficie);
+  box-shadow: var(--erp-sombra-md);
+}
+.tema-oscuro .widget-panel[data-tarjeta-kpi] .tarjeta-base__identidad > svg {
+  flex: none;
+  box-sizing: content-box;
+  padding: .35rem;
+  border: 1px solid var(--erp-color-borde-control);
+  border-radius: .55rem;
+  background: var(--erp-oscuro-campo);
+  color: var(--erp-corporativo-azul-claro);
+}
+.tema-oscuro .widget-panel[data-tarjeta-kpi] .valor-indicador__valor {
+  color: var(--erp-corporativo-blanco);
+  letter-spacing: -.02em;
+}
+.tema-oscuro :is(.seccion-base__encabezado h2, .vista-crm__grupo > h2) {
+  text-decoration: underline;
+  text-decoration-color: var(--erp-corporativo-dorado);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .38em;
+}
+.tema-oscuro :is(.boton-base:not(.p-button-text, .p-button-danger, .p-button-warn, .p-button-success),
+    .vista-reporte-comercial__actualizar, .vista-reporte-comercial__paginacion button,
+    .filtros-reporte-crm__aplicar, .filtros-reporte-crm__actualizar, .enlace-regreso) {
+  background: var(--erp-corporativo-blanco);
+  color: var(--erp-corporativo-azul-tinta);
+  border: 1px solid var(--erp-corporativo-dorado);
+}
+.tema-oscuro :is(.boton-base:not(.p-button-text, .p-button-danger, .p-button-warn, .p-button-success),
+    .vista-reporte-comercial__actualizar, .filtros-reporte-crm__aplicar, .filtros-reporte-crm__actualizar):not(:disabled):hover {
+  background: var(--erp-corporativo-azul-hielo);
+  border-color: var(--erp-corporativo-dorado-brillante);
+}
+.tema-oscuro :is(.filtros-reporte-crm, .selector-idioma, .selector-tema) :is(input, select),
+.tema-oscuro .campo-base :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, select) {
+  color: var(--erp-color-texto);
+  background-color: var(--erp-oscuro-campo);
+  border-color: var(--erp-color-borde-control);
+}
+.tema-oscuro .filtros-reporte-crm label, .tema-oscuro .campo-base .campo-base__etiqueta { color: var(--erp-color-texto-secundario); }
+.tema-oscuro .campo-base [aria-invalid="true"] { border-color: var(--erp-color-error); }
+.tema-oscuro :is(.campo-base, .filtros-reporte-crm, .superficie-interaccion, .navegacion-secciones-crm) :focus-visible {
+  outline-color: var(--erp-color-borde-activo);
+}
+.tema-oscuro .p-datatable {
+  --p-datatable-row-background: var(--erp-color-superficie);
+  --p-datatable-row-hover-background: var(--erp-oscuro-hover);
+  --p-datatable-row-selected-background: var(--erp-oscuro-seleccion);
+  --p-datatable-header-cell-background: var(--erp-color-superficie-secundaria);
+  --p-datatable-header-cell-color: var(--erp-color-texto);
+}
+.tema-oscuro :is(.tabla-datos, .vista-reporte-comercial__tabla, .grafico-base__tabla-contenedor) th {
+  background: var(--erp-color-superficie-secundaria);
+  color: var(--erp-color-texto);
+  border-block-end: 1px solid var(--erp-corporativo-dorado-oscuro);
+}
+.tema-oscuro .tabla-datos .tabla-datos__fila-seleccionada > td {
+  background: var(--erp-oscuro-seleccion);
+  box-shadow: inset 0 -1px var(--erp-corporativo-dorado);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tema-oscuro .tabla-datos tbody tr:not(.tabla-datos__fila-seleccionada):hover > td,
+  .tema-oscuro .vista-reporte-comercial__tabla tbody tr:hover > td { background: var(--erp-oscuro-hover); }
+}
+.tema-oscuro :is(.superficie-interaccion, .p-confirmdialog, .p-popover, .p-menu) {
+  background: var(--erp-color-superficie) var(--erp-oscuro-tarjeta);
+  border-color: var(--erp-corporativo-dorado-oscuro);
+  color: var(--erp-color-texto);
+  box-shadow: var(--erp-sombra-md);
+}
+.tema-oscuro .notificaciones-base .p-toast-message {
+  background: var(--erp-color-superficie-secundaria);
+  color: var(--erp-color-texto);
+  border: 1px solid var(--erp-color-borde-control);
+  border-inline-start: 3px solid var(--erp-aviso-color, var(--erp-color-informacion));
+  box-shadow: var(--erp-sombra-md);
+}
+.tema-oscuro .p-toast-message[data-p~="success"] { --erp-aviso-color: var(--erp-color-correcto); }
+.tema-oscuro .p-toast-message[data-p~="warn"] { --erp-aviso-color: var(--erp-color-advertencia); }
+.tema-oscuro .p-toast-message[data-p~="error"] { --erp-aviso-color: var(--erp-color-error); }
+.tema-oscuro .notificaciones-base__contenido > svg { color: var(--erp-aviso-color, var(--erp-color-informacion)); }
+.tema-oscuro .p-skeleton { --p-skeleton-background: var(--erp-oscuro-elevado); }

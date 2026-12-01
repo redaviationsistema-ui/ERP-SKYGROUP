@@ -1,4 +1,5 @@
 <script setup>
+import { useMovimientoPagina } from '@/compartido/composables/useMovimientoPagina'
 import { onUnmounted } from 'vue'
 import NotificacionesBase from '@/compartido/componentes/notificaciones/NotificacionesBase.vue'
 import { RouterView } from 'vue-router'
@@ -10,6 +11,7 @@ const detenerActualizadorLocale = registrarActualizadorLocalePrimeVue((locale) =
   config.locale = locale
 })
 
+useMovimientoPagina()
 onUnmounted(detenerActualizadorLocale)
 </script>
 

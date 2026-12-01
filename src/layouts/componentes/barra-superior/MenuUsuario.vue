@@ -13,6 +13,7 @@ const ruta = useRoute()
 const router = useRouter()
 const sesion = useSesion()
 const almacen = useAlmacenSesion()
+const claveEntorno = import.meta.env.DEV ? 'sistema.entornoDesarrollo' : 'sistema.entornoProduccion'
 
 const iniciales = computed(() => {
   const nombre = sesion.usuarioActual.value?.nombre?.trim()
@@ -53,6 +54,7 @@ async function seleccionarAccion(id) {
     <span v-if="sesion.modoDemostracionActivo.value" class="menu-usuario__demostracion" role="status">
       {{ t('autenticacion.modoDemostracion') }}
     </span>
+    <span v-else class="menu-usuario__entorno">{{ t(claveEntorno) }}</span>
     <span class="menu-usuario__iniciales" aria-hidden="true">{{ iniciales }}</span>
     <span class="menu-usuario__identidad">
       <strong class="menu-usuario__nombre">{{ sesion.nombreUsuario.value }}</strong>
@@ -69,11 +71,14 @@ async function seleccionarAccion(id) {
 
 <style scoped>
 .menu-usuario { display: inline-flex; min-width: 0; align-items: center; gap: var(--erp-espacio-2); }
-.menu-usuario__demostracion { padding: var(--erp-espacio-1) var(--erp-espacio-2); border: 1px solid var(--erp-color-borde); border-radius: var(--erp-radio-md); color: var(--erp-color-texto-secundario); font-size: var(--erp-texto-xs); white-space: nowrap; }
-.menu-usuario__iniciales { display: grid; flex: 0 0 auto; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--erp-color-primario); background: color-mix(in srgb, var(--erp-color-primario) 12%, var(--erp-color-superficie)); font-size: var(--erp-texto-xs); font-weight: 700; }
+.menu-usuario__demostracion, .menu-usuario__entorno { padding: var(--erp-espacio-1) var(--erp-espacio-2); border: 1px solid #496482; border-radius: var(--erp-radio-md); color: var(--erp-corporativo-plata); font-size: var(--erp-texto-xs); white-space: nowrap; }
+.menu-usuario__demostracion { color: var(--erp-corporativo-dorado-brillante); border-color: var(--erp-corporativo-dorado-oscuro); }
+.menu-usuario__iniciales { display: grid; flex: 0 0 auto; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--erp-corporativo-dorado-brillante); background: var(--erp-corporativo-azul-acero); font-size: var(--erp-texto-xs); font-weight: 700; }
 .menu-usuario__identidad { display: grid; min-width: 0; max-width: 11rem; }
 .menu-usuario__nombre, .menu-usuario__correo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menu-usuario__nombre { color: var(--erp-color-texto); font-size: var(--erp-texto-sm); }
-.menu-usuario__correo { color: var(--erp-color-texto-secundario); font-size: var(--erp-texto-xs); }
-@media (max-width: 767px) { .menu-usuario__nombre { display: none; } }
+.menu-usuario__nombre { color: var(--erp-corporativo-blanco); font-size: var(--erp-texto-sm); }
+.menu-usuario__correo { color: var(--erp-corporativo-plata); font-size: var(--erp-texto-xs); }
+@media (max-width: 900px) { .menu-usuario__entorno { display: none; } }
+@media (max-width: 900px) { .menu-usuario__identidad { display: none; } }
+@media (max-width: 30rem) { .menu-usuario__iniciales { display: none; } }
 </style>

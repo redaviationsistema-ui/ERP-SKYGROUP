@@ -52,7 +52,7 @@ test('conserva tema y densidad al navegar a un módulo', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/tema-oscuro/)
   await expect(page.locator('html')).toHaveClass(/densidad-compacta/)
   await expect(page.locator('.estado-base')).toContainText('Pendiente')
-  await expect(page.locator('.panel-modulo-pendiente')).toHaveCSS('background-color', 'rgb(30, 41, 59)')
+  await expect(page.locator('.panel-modulo-pendiente')).toHaveCSS('background-color', 'rgb(16, 36, 58)')
 })
 
 test('la ruta inexistente mantiene la página 404 y el regreso al inicio', async ({ page }) => {

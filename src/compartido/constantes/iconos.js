@@ -1,4 +1,10 @@
 import {
+  UserPlus,
+  Target,
+  Inbox,
+  Headset,
+  Globe,
+  BadgeCheck,
   ArrowLeft,
   ArrowRight,
   Ban,
@@ -108,6 +114,12 @@ export const CATALOGO_ICONOS = Object.freeze({
     desconocido: CircleHelp,
   }),
   indicadores: Object.freeze({
+    calificacion: BadgeCheck,
+    web: Globe,
+    atencion: Headset,
+    solicitudes: Inbox,
+    oportunidad: Target,
+    captacion: UserPlus,
     aumento: TrendingUp,
     disminucion: TrendingDown,
     neutral: Minus,

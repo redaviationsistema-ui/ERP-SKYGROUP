@@ -1,4 +1,5 @@
 <script setup>
+import '@/recursos/estilos/entorno-empresarial.css'
 import { useTemplateRef, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -61,7 +62,7 @@ function alCerrarMovil() {
     />
 
     <ContenedorPrincipal ref="principal" class="layout-empresarial__contenido">
-      <NavegacionContextual />
+      <NavegacionContextual v-if="ruta.name !== 'panel'" />
       <RouterView />
     </ContenedorPrincipal>
 
@@ -78,7 +79,7 @@ function alCerrarMovil() {
   grid-template: "encabezado encabezado" auto "lateral contenido" minmax(0, 1fr) "pie pie" auto / var(--ancho-lateral) minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
-  background: var(--erp-color-fondo);
+  background: var(--erp-entorno-fondo, var(--erp-color-fondo));
 }
 .layout-empresarial--colapsado { --ancho-lateral: var(--erp-ancho-menu-colapsado); }
 .layout-empresarial__encabezado { grid-area: encabezado; }
@@ -90,7 +91,7 @@ function alCerrarMovil() {
 .salto-contenido:focus-visible { outline: 2px solid var(--erp-color-borde-activo); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-  .layout-empresarial { transition: grid-template-columns var(--erp-transicion-normal) ease; }
+  .layout-empresarial { transition: grid-template-columns var(--movimiento-medio) var(--curva-premium); }
 }
 @media (max-width: 767px) {
   .layout-empresarial {

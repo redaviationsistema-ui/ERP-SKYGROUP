@@ -102,7 +102,7 @@ test('mantiene independientes las seis combinaciones de tema y densidad', async 
   const alturas = { compacta: '32px', normal: '40px', amplia: '48px' }
   for (const combinacion of combinaciones) {
     expect(combinacion.tema).toBe(combinacion.modo === 'claro' ? 'light' : 'dark')
-    expect(combinacion.fondo).toBe(combinacion.modo === 'claro' ? '#f1f5f9' : '#0f172a')
+    expect(combinacion.fondo).toBe(combinacion.modo === 'claro' ? '#f1f5f9' : '#050d19')
     expect(combinacion.alturaCampo).toBe(alturas[combinacion.densidad])
     expect(combinacion.clases).toContain(`tema-${combinacion.modo}`)
     expect(combinacion.clases).toContain(`densidad-${combinacion.densidad}`)

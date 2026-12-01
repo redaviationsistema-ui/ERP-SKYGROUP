@@ -145,3 +145,8 @@ export const lineasNegocioDemostracionAdaptador = Object.freeze({
     return { datos: structuredClone(registro), estado: 200 }
   },
 })
+
+export function leerLineasParaReportes(contexto) {
+  revisar(contexto)
+  return [...obtener(contexto)].map(({ id, nombre }) => ({ id: String(id), nombre }))
+}

@@ -1,5 +1,8 @@
 import { useAlmacenSesion } from '@/almacenes/sesion.almacen'
 import { establecerSesionSolicitud } from '@/servicios/api/gestor-solicitudes'
+import { REQUISITOS_INVENTARIO } from '@/modulos/inventario/configuraciones/inventario.configuracion'
+
+const PERMISOS = ['modulos.consultar', REQUISITOS_INVENTARIO.permiso]
 
 const EMPRESA = Object.freeze({
   id: 'e2e:empresa-fixture',
@@ -30,7 +33,7 @@ export function prepararSesionEmpresarialE2E(pinia) {
       nombre: 'Usuario de pruebas E2E',
       correo: 'usuario@pruebas.invalid',
       roles: ['administrador-pruebas'],
-      permisos: ['modulos.consultar'],
+      permisos: PERMISOS,
       empresasAutorizadas: [EMPRESA],
       sucursalesAutorizadas: [SUCURSAL],
     },
@@ -52,7 +55,7 @@ export function prepararSesionEmpresarialE2E(pinia) {
       version: 'fixture-e2e',
     },
     roles: ['administrador-pruebas'],
-    permisos: ['modulos.consultar'],
+    permisos: PERMISOS,
   })) {
     throw new Error('No se pudo preparar la sesión empresarial aislada de E2E.')
   }

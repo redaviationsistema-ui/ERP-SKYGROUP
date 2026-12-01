@@ -29,9 +29,9 @@ describe('contratos del dashboard y reportes CRM', () => {
     expect(FiltrosDashboardCrmSchema.safeParse({ moneda: 'MX' }).success).toBe(false)
   })
 
-  it('valida paginación acotada y las ocho definiciones de reporte', () => {
+  it('valida paginación acotada y las doce definiciones de reporte', () => {
     expect(ConfiguracionReporteCrmSchema.safeParse({ pagina: 1, porPagina: 1000 }).success).toBe(false)
-    expect(REPORTES_CRM.map(({ id }) => id)).toEqual(['clientes', 'prospectos', 'oportunidades', 'conversion', 'llamadas', 'seguimientos', 'tareas', 'ejecutivos'])
+    expect(REPORTES_CRM.map(({ id }) => id)).toEqual(['clientes', 'prospectos', 'oportunidades', 'conversion', 'llamadas', 'seguimientos', 'tareas', 'ejecutivos', 'solicitudes-comerciales', 'cotizaciones', 'asignaciones', 'lineas-negocio'])
     expect(PaginaReporteCrmSchema.safeParse({ estado: 'disponible', registros: [], total: 0, pagina: 1, porPagina: 20, resumen: { total: 0 }, metadatos }).success).toBe(true)
   })
 

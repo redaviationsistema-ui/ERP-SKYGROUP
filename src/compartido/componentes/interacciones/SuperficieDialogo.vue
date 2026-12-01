@@ -31,11 +31,17 @@ const opciones = computed(() => propiedades.panel
   ? { position: POSICIONES_PANEL[propiedades.posicion], showCloseIcon: false, dismissable: false, blockScroll: propiedades.modal }
   : { draggable: false, closable: false, maximizable: propiedades.maximizable && !propiedades.cargando, dismissableMask: false })
 let inicioExterior = false
+let contenidoSuperficie
 
-async function alAbrir() {
+function alAbrir() {
   abrir()
+  void enfocarSuperficie()
+}
+
+async function enfocarSuperficie() {
   await nextTick()
-  const elemento = superficie.value
+  const elemento = contenidoSuperficie?.closest('.superficie-interaccion')
+  superficie.value = elemento
   if (!propiedades.modelValue || !elemento || elemento.contains(document.activeElement)) return
   const inicial = elemento.querySelector('[autofocus]:not(:disabled)')
   const destino = inicial ?? elemento
@@ -43,6 +49,7 @@ async function alAbrir() {
 }
 
 function registrarSuperficie(elemento) {
+  contenidoSuperficie = elemento
   superficie.value = elemento?.closest('.superficie-interaccion')
 }
 
@@ -91,6 +98,7 @@ function cerrarExterior(evento) {
       footer: { class: 'superficie-interaccion__pie' },
     }"
     @show="alAbrir"
+    @after-show="panel && enfocarSuperficie()"
     @hide="!panel && cerrar()"
     @after-hide="panel && cerrar()"
   >

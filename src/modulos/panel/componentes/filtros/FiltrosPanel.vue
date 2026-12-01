@@ -99,8 +99,12 @@ function cambiar(cambio) {
 
 <style scoped>
 .filtros-panel { display: grid; width: 100%; min-width: 0; gap: var(--erp-espacio-2); }
-.filtros-panel__controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: end; gap: var(--erp-espacio-3); }
-.filtros-panel__acciones { display: flex; min-width: 0; flex-wrap: wrap; align-items: end; gap: var(--erp-espacio-2); }
+.filtros-panel__controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), auto)); align-items: end; gap: var(--erp-espacio-3); }
+.filtros-panel__acciones { grid-column: 1 / -1; display: flex; min-width: 0; flex-wrap: wrap; align-items: end; gap: var(--erp-espacio-2); }
 .filtros-panel__error { margin: 0; color: var(--erp-color-error); font-size: var(--erp-texto-xs); }
 .filtros-panel__cargando { margin: 0; color: var(--erp-color-texto-secundario); font-size: var(--erp-texto-xs); }
+@media (min-width: 77rem) {
+  .filtros-panel__controles { grid-template-columns: repeat(auto-fit, minmax(12rem, auto)); }
+  .filtros-panel__acciones { grid-column: auto; }
+}
 </style>

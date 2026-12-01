@@ -7,6 +7,7 @@ import BotonBase from '../botones/BotonBase.vue'
 const propiedades = defineProps({
   acciones: { type: Object, default: () => ({}) },
   modo: { type: String, default: 'crear' },
+  guardadoConfirmado: Boolean,
   guardando: Boolean,
   validando: Boolean,
   deshabilitado: Boolean,
@@ -47,6 +48,7 @@ const guardar = computed(() => !consulta.value && propiedades.acciones.guardar)
       <BotonBase
         v-if="guardar"
         tipo="submit"
+        :confirmado="guardadoConfirmado && !modificado && !ocupado"
         :etiqueta="t(guardar.claveEtiqueta || (modo === 'editar' ? 'acciones.guardarCambios' : 'acciones.guardar'))"
         :deshabilitado="bloqueado || guardar.deshabilitado || (guardar.requiereCambios && !modificado)"
         :cargando="ocupado"

@@ -28,9 +28,9 @@ export const widgetsPanel = Object.freeze([
   crearWidget({ id: 'grafico-resumen-ventas', area: 'graficos', titulo: 'resumenVentas', descripcion: 'disponibilidadPendiente', tipo: 'grafico', orden: 10, columnas: 6, icono: 'modulos.ventas' }),
   crearWidget({ id: 'grafico-ingresos-egresos', area: 'graficos', titulo: 'ingresosEgresos', descripcion: 'disponibilidadPendiente', tipo: 'grafico', orden: 20, columnas: 6, icono: 'modulos.finanzas' }),
   crearWidget({ id: 'grafico-actividad-comercial', area: 'graficos', titulo: 'actividadComercial', descripcion: 'disponibilidadPendiente', tipo: 'grafico', orden: 30, columnas: 12, icono: 'modulos.crm' }),
-  crearWidget({ id: 'operacion-actividad-reciente', area: 'operaciones', titulo: 'actividadReciente', descripcion: 'disponibilidadPendiente', tipo: 'actividad', orden: 10, columnas: 3, icono: 'estados.informacion' }),
-  crearWidget({ id: 'operacion-tareas', area: 'operaciones', titulo: 'tareas', descripcion: 'disponibilidadPendiente', tipo: 'tarea', orden: 20, columnas: 3, icono: 'estados.pendiente' }),
-  crearWidget({ id: 'operacion-alertas', area: 'operaciones', titulo: 'alertasEmpresariales', descripcion: 'disponibilidadPendiente', tipo: 'alerta', orden: 30, columnas: 3, icono: 'estados.advertencia' }),
+  crearWidget({ id: 'operacion-actividad-reciente', area: 'operaciones', titulo: 'actividadReciente', descripcion: 'disponibilidadPendiente', tipo: 'actividad', orden: 10, columnas: 4, icono: 'estados.informacion' }),
+  crearWidget({ id: 'operacion-tareas', area: 'operaciones', titulo: 'tareas', descripcion: 'disponibilidadPendiente', tipo: 'tarea', orden: 20, columnas: 4, icono: 'estados.pendiente' }),
+  crearWidget({ id: 'operacion-alertas', area: 'operaciones', titulo: 'alertasEmpresariales', descripcion: 'disponibilidadPendiente', tipo: 'alerta', orden: 30, columnas: 4, icono: 'estados.advertencia' }),
   crearWidget({ id: 'operacion-accesos-rapidos', area: 'accesos', titulo: 'accesosRapidos', descripcion: 'disponibilidadPendiente', tipo: 'accesoRapido', orden: 10, columnas: 12, icono: 'acciones.siguiente' }),
 ])
 

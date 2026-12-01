@@ -27,3 +27,14 @@ test('actualiza títulos y estados al cambiar el idioma', async ({ page }) => {
   await expect(obtenerModulo(page, 'ventas')).toContainText('Sales')
   await expect(obtenerModulo(page, 'ventas')).toContainText('Pending')
 })
+
+test('el permiso general de Inventario no habilita subsecciones ni enlaces', async ({ page }) => {
+  await page.goto('/inventario')
+  const vista = page.getByTestId('vista-inventario')
+  await expect(vista.getByRole('heading', { name: 'Inventario', exact: true })).toBeVisible()
+  await expect(vista).toContainText('No hay secciones autorizadas para el contexto activo.')
+  await expect(vista.getByRole('navigation')).toHaveCount(0)
+  await expect(vista.getByRole('link')).toHaveCount(0)
+  await page.goto('/inventario/partes')
+  await expect(page).toHaveURL('/acceso-denegado')
+})

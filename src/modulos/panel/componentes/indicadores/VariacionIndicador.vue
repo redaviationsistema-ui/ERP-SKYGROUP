@@ -6,6 +6,7 @@ import { useFormatosRegionales } from '@/compartido/composables/useFormatosRegio
 import { compararDecimalCero, obtenerDireccionVariacion, presentarPeriodoComparativo, presentarValorIndicador } from '../../utilidades/presentarIndicador'
 
 const propiedades = defineProps({
+  compacto: Boolean,
   variacionAbsoluta: { type: [Number, String], default: null },
   variacionPorcentual: { type: [Number, String], default: null },
   valorPeriodoAnterior: { type: [Number, String], default: null },
@@ -80,8 +81,8 @@ const hayVariacion = computed(() => propiedades.variacionAbsoluta !== null && pr
         {{ variacionPorcentual.estado === 'disponible' ? variacionPorcentual.texto : t('panel.kpi.porcentajeInvalido') }}
       </span>
       <span v-else-if="periodoAnteriorCero" class="variacion-indicador__porcentaje">{{ t('panel.kpi.porcentajeInvalido') }}</span>
-      <span v-if="tono === 'neutral'" class="variacion-indicador__interpretacion">{{ t('panel.kpi.interpretacionNeutral') }}</span>
-      <span v-if="valorAnterior.estado === 'disponible'" class="variacion-indicador__valor-anterior">
+      <span v-if="!compacto && tono === 'neutral'" class="variacion-indicador__interpretacion">{{ t('panel.kpi.interpretacionNeutral') }}</span>
+      <span v-if="!compacto && valorAnterior.estado === 'disponible'" class="variacion-indicador__valor-anterior">
         {{ t('panel.kpi.valorPeriodoAnterior') }}: {{ valorAnterior.texto }}
       </span>
     </template>
@@ -89,7 +90,13 @@ const hayVariacion = computed(() => propiedades.variacionAbsoluta !== null && pr
       <IconoBase nombre="estados.informacion" :tamano="16" />
       <span>{{ t('panel.kpi.sinComparativa') }}</span>
     </template>
-    <span v-if="periodo" class="variacion-indicador__periodo">
+    <details v-if="compacto && monedasCompatibles && hayVariacion && (periodo || valorAnterior.estado === 'disponible' || tono === 'neutral')" class="variacion-indicador__detalle">
+      <summary>{{ t('panel.kpi.detalleComparativo') }}</summary>
+      <p v-if="tono === 'neutral'" class="erp-detalle-fila">{{ t('panel.kpi.interpretacionNeutral') }}</p>
+      <p v-if="valorAnterior.estado === 'disponible'">{{ t('panel.kpi.valorPeriodoAnterior') }} {{ valorAnterior.texto }}</p>
+      <p v-if="periodo">{{ t('panel.kpi.periodoAnterior') }} {{ periodo }}</p>
+    </details>
+    <span v-if="!compacto && periodo" class="variacion-indicador__periodo">
       {{ t('panel.kpi.periodoAnterior') }}: {{ periodo }}
     </span>
   </div>
@@ -102,4 +109,7 @@ const hayVariacion = computed(() => propiedades.variacionAbsoluta !== null && pr
 .variacion-indicador--neutral, .variacion-indicador--incompatible { color: var(--erp-color-texto-secundario); }
 .variacion-indicador__etiqueta, .variacion-indicador__valor, .variacion-indicador__porcentaje { font-weight: 600; font-variant-numeric: tabular-nums; }
 .variacion-indicador__interpretacion, .variacion-indicador__periodo, .variacion-indicador__valor-anterior { flex-basis: 100%; color: var(--erp-color-texto-secundario); }
+.variacion-indicador__detalle { flex-basis: 100%; }
+.variacion-indicador__detalle summary { cursor: pointer; }
+.variacion-indicador__detalle p { margin: .25rem 0 0; }
 </style>

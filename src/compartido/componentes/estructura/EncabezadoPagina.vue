@@ -3,6 +3,7 @@ import { useId } from 'vue'
 import IconoBase from '@/compartido/componentes/iconografia/IconoBase.vue'
 
 defineProps({
+  aeronautico: Boolean,
   titulo: { type: String, required: true },
   descripcion: { type: String, default: '' },
   icono: { type: String, default: '' },
@@ -12,7 +13,13 @@ const identificadorTitulo = `encabezado-pagina-${useId()}`
 </script>
 
 <template>
-  <header class="encabezado-pagina" :aria-labelledby="identificadorTitulo">
+  <header class="encabezado-pagina" :class="{ 'encabezado-pagina--aeronautico': aeronautico }" :aria-labelledby="identificadorTitulo">
+    <svg v-if="aeronautico" class="encabezado-pagina__decoracion" viewBox="0 0 520 124" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <path d="M10 125C196 114 308 30 520 14M130 125C297 97 366 55 520 40M246 125C343 110 425 76 520 68" />
+        <path d="m332 79 37-15-16-35 12-5 36 27 48-18c14-5 23 1 13 7l-51 25-3 29-13 5-14-23-37 14z" />
+      </g>
+    </svg>
     <div v-if="$slots.navegacion" class="encabezado-pagina__navegacion">
       <slot name="navegacion" />
     </div>

@@ -3,7 +3,7 @@ import Breadcrumbs from './Breadcrumbs.vue'
 </script>
 
 <template>
-  <div class="navegacion-contextual">
+  <div class="navegacion-contextual" data-movimiento="slide-left">
     <Breadcrumbs />
     <slot name="accionesModulo" />
     <slot name="navegacionSecundaria" />

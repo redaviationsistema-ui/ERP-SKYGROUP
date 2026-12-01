@@ -40,12 +40,13 @@ export function useDashboardCrm(habilitado = () => true) {
   }
 
   function aplicarFiltros() {
-    if (filtrosProvisionales.value.fechaInicial && filtrosProvisionales.value.fechaFinal && filtrosProvisionales.value.fechaInicial > filtrosProvisionales.value.fechaFinal) return Promise.resolve(false)
+    const { periodoId, fechaInicial, fechaFinal } = filtrosProvisionales.value
+    if (periodoId === 'personalizado' && (!fechaInicial || !fechaFinal || fechaInicial > fechaFinal)) return Promise.resolve(false)
     filtrosAplicados.value = { ...filtrosProvisionales.value }
     return actualizar()
   }
 
-  watch(() => [habilitado(), sesion.contextoEmpresarial.value?.empresaId, sesion.contextoEmpresarial.value?.sucursalId, sesion.usuarioActual.value?.id, sesion.contextoEnCambio.value], () => {
+  watch(() => [habilitado(), sesion.contextoEmpresarial.value?.empresaId, sesion.contextoEmpresarial.value?.sucursalId, sesion.usuarioActual.value, sesion.contextoEnCambio.value], () => {
     revisionContexto.value += 1
     revision += 1
     controlador?.abort()

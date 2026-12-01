@@ -32,6 +32,7 @@ function crearEnrutador() {
         children: [
           { path: '', name: 'inicio', component: componente, meta: { requiereAutenticacion: true } },
           { path: 'panel', name: 'panel', component: componente, meta: { requiereAutenticacion: true } },
+          { path: 'crm/cotizaciones/:id', name: 'crm-cotizacion-detalle', component: componente, meta: { requiereAutenticacion: true } },
           { path: 'inventario', name: 'inventario', component: componente, meta: { requiereAutenticacion: true } },
           { path: 'sin-clasificar', name: 'sin-clasificar', component: componente },
         ],
@@ -88,6 +89,15 @@ describe('guardia centralizada de autenticación', () => {
     await router.push({ name: 'inventario', query: { filtro: 'confidencial' } })
     expect(router.currentRoute.value.name).toBe('autenticacion-iniciar-sesion')
     expect(router.currentRoute.value.query).toEqual({ destino: 'inventario' })
+    expect(servicio.consultarSesion).toHaveBeenCalledTimes(1)
+  })
+
+  it('redirige una ficha privada a autenticación sin copiar sus parámetros', async () => {
+    const router = crearEnrutador()
+    retirarGuardia = registrarGuardiaAutenticacion(router, pinia)
+    await router.push('/crm/cotizaciones/registro-local')
+    expect(router.currentRoute.value.name).toBe('autenticacion-iniciar-sesion')
+    expect(router.currentRoute.value.query).toEqual({ destino: 'panel' })
     expect(servicio.consultarSesion).toHaveBeenCalledTimes(1)
   })
 

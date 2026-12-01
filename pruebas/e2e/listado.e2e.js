@@ -48,7 +48,7 @@ test('desplaza internamente en móvil y reacciona al tema, densidad e idioma', a
   await expect(celda).toHaveCSS('padding-top', '6px')
   await page.evaluate(() => document.documentElement.classList.add('tema-oscuro', 'densidad-amplia'))
   await expect(celda).toHaveCSS('padding-top', '14px')
-  await expect(page.getByRole('columnheader').first()).toHaveCSS('background-color', 'rgb(51, 65, 85)')
+  await expect(page.getByRole('columnheader').first()).toHaveCSS('background-color', 'rgb(19, 44, 69)')
   await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en-US')
   await expect(page.getByRole('button', { name: /Name.*Unsorted/ })).toBeVisible()
   await expect(page.getByRole('cell', { name: /Nov 28, 2026/ })).toBeVisible()

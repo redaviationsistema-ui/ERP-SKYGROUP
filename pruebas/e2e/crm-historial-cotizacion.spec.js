@@ -1,0 +1,36 @@
+import { expect, test } from '@playwright/test'
+import { abrirCategoriaCrm } from './utilidades/abrirCategoriaCrm'
+
+test('consulta historial consolidado de cotización y distingue la observación original sin API', async ({ page }) => {
+  const api = []
+  const errores = []
+  page.on('request', (peticion) => { if (new URL(peticion.url()).pathname.startsWith('/api/')) api.push(peticion.url()) })
+  page.on('pageerror', (error) => errores.push(error.message))
+  await page.goto('/autenticacion/iniciar-sesion')
+  await page.getByTestId('ingresar-demostracion').click()
+  await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Cotizaciones')
+  await page.getByRole('link', { name: 'Cotizaciones vinculadas', exact: true }).click()
+  await page.getByRole('link', { name: 'COT-LOCAL-801', exact: true }).click()
+  await page.getByRole('link', { name: 'Vincular cotización', exact: true }).click()
+  await page.getByRole('textbox', { name: 'ID de cliente CRM', exact: true }).fill('demo-cliente-1')
+  await page.getByRole('button', { name: 'Guardar vínculos' }).click()
+  await page.getByRole('link', { name: 'Historial de cotización', exact: true }).click()
+  await expect(page).toHaveURL(/\/crm\/cotizaciones\/cotizacion-local-801\/historial$/)
+  await expect(page.getByRole('heading', { name: 'Observación histórica de origen' })).toBeVisible()
+  await expect(page.getByText('Nota histórica ficticia de cotización.', { exact: true })).toBeVisible()
+  await expect(page.locator('.evento-comercial')).toHaveCount(1)
+  const evento = page.getByRole('link', { name: 'Cotización vinculada · COT-LOCAL-801', exact: true })
+  await expect(evento).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Buscar por folio' }).fill('FOLIO-NO-EXISTENTE')
+  await page.getByRole('button', { name: 'Aplicar filtros' }).click()
+  await expect(evento).toHaveCount(0)
+  await page.getByRole('searchbox', { name: 'Buscar por folio' }).fill('COT-LOCAL-801')
+  await page.getByRole('button', { name: 'Aplicar filtros' }).click()
+  await evento.click()
+  await expect(page.getByRole('heading', { name: 'Detalle del evento comercial' })).toBeVisible()
+  await expect(page.getByText('Administrador ERP', { exact: true }).last()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'COT-LOCAL-801', exact: true })).toBeEnabled()
+  expect(api).toEqual([])
+  expect(errores).toEqual([])
+})

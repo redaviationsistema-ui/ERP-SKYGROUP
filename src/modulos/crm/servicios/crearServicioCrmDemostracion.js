@@ -1,5 +1,6 @@
 import { getActivePinia } from 'pinia'
 import { useAlmacenSesion } from '@/almacenes/sesion.almacen'
+import { autorizarEnSesionActual } from '@/compartido/composables/useAutorizacion'
 import { ErrorServicioCrmNoDisponible } from './crearServicioCrm'
 
 const permisoLocal = import.meta.env.DEV && !import.meta.env.PROD
@@ -17,6 +18,26 @@ function estadoDemostracion(permitirSinRol = false) {
     return { activo: true, invalido: true }
   }
   return { activo: true, sesion }
+}
+
+export function obtenerContextoCrmLocalVigente(permiso) {
+  const modo = estadoDemostracion()
+  if (!modo.activo) return null
+  const sesion = modo.sesion
+  const contexto = sesion?.contextoEmpresarial
+  const usuario = sesion?.usuarioActual
+  const requisitos = { permiso, alcanceEmpresarial: 'sucursal' }
+  function confirmarContextoLocal() {
+    if (!contexto?.sucursalId || !usuario?.id || !sesion.modoDemostracionActivo
+      || sesion.contextoEmpresarial !== contexto || sesion.usuarioActual !== usuario
+      || !sesion.roles?.includes('Administrador de demostración') || !autorizarEnSesionActual(requisitos)) {
+      throw Object.assign(new Error('La operación CRM requiere autorización y contexto vigente.'), {
+        api: { tipo: 'autorizacion', estado: 403, claveMensaje: 'errores.api.accesoDenegado', erroresCampos: {} },
+      })
+    }
+  }
+  confirmarContextoLocal()
+  return Object.freeze({ ...contexto, usuarioId: usuario.id, confirmarContextoLocal })
 }
 
 function errorValidacion(incidencias) {

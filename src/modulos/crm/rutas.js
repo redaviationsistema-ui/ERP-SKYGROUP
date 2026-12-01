@@ -1,3 +1,5 @@
+import { requisitosHistorialCotizacion } from './configuraciones/historial-comercial.configuracion'
+import { PERMISOS_COMPROMISOS_COTIZACION } from './configuraciones/compromisos-cotizacion.configuracion'
 import { PERMISOS_LLAMADAS_COTIZACION } from './configuraciones/llamadas.configuracion'
 import { PERMISOS_ASIGNACIONES_COTIZACION as permisosAsignacion } from './configuraciones/asignaciones-cotizacion.configuracion'
 import { PERMISOS_COTIZACIONES, requisitosCotizacion } from './configuraciones/cotizaciones-crm.configuracion'
@@ -31,7 +33,6 @@ const componentesVistas = Object.freeze({
   reportes: () => import('./vistas/VistaReportesCrm.vue'),
   lineasNegocio: () => import('./vistas/lineas-negocio/VistaLineasNegocio.vue'),
   solicitudesComerciales: () => import('./vistas/solicitudes-comerciales/VistaSolicitudesComerciales.vue'),
-  solicitudesWeb: () => import('./vistas/solicitudes-comerciales/VistaSolicitudesComerciales.vue'),
 })
 
 const requisitoLineaNegocio = (permiso) => Object.freeze({
@@ -41,6 +42,13 @@ const requisitoLineaNegocio = (permiso) => Object.freeze({
 })
 
 const rutasCotizaciones = [
+  { path: 'cotizaciones/:id/historial', name: 'crm-cotizacion-historial', component: () => import('./vistas/cotizaciones/VistaHistorialCotizacion.vue'),
+    meta: metaCrm('crm.historial.cotizacion.titulo', 'desarrollo', requisitosHistorialCotizacion) },
+  ...['seguimientos', 'tareas'].map((recurso) => ({
+    path: `cotizaciones/:id/${recurso}`, name: `crm-cotizacion-${recurso}`, props: { recurso },
+    component: () => import('./vistas/cotizaciones/VistaCompromisosCotizacion.vue'),
+    meta: metaCrm(`crm.compromisosCotizacion.${recurso}`, 'desarrollo', requisitosCotizacion(PERMISOS_COMPROMISOS_COTIZACION[recurso].consultar)),
+  })),
   { path: 'cotizaciones/:id/llamadas', name: 'crm-cotizacion-llamadas', component: () => import('./vistas/cotizaciones/VistaLlamadasCotizacion.vue'), meta: metaCrm('crm.llamadas.cotizacion.relacionadas', 'desarrollo', requisitosCotizacion(PERMISOS_LLAMADAS_COTIZACION.consultar)) },
   { path: 'cotizaciones/mis-cotizaciones', name: 'crm-cotizaciones-mias', component: () => import('./vistas/cotizaciones/VistaMisCotizaciones.vue'), meta: metaCrm('crm.asignacionesCotizacion.mias', 'desarrollo', requisitosCotizacion(permisosAsignacion.mias)) },
   { path: 'cotizaciones/asignaciones', name: 'crm-cotizaciones-asignaciones', component: () => import('./vistas/cotizaciones/VistaGestionAsignacionesCotizacion.vue'), meta: metaCrm('crm.asignacionesCotizacion.asignaciones', 'desarrollo', requisitosCotizacion(permisosAsignacion.consultar)) },
@@ -81,6 +89,10 @@ const componentesReportes = Object.freeze({
   seguimientos: () => import('./vistas/reportes/VistaReporteSeguimientos.vue'),
   tareas: () => import('./vistas/reportes/VistaReporteTareas.vue'),
   ejecutivos: () => import('./vistas/reportes/VistaReporteEjecutivos.vue'),
+  'solicitudes-comerciales': () => import('./vistas/reportes/VistaReporteSolicitudesComerciales.vue'),
+  'cotizaciones': () => import('./vistas/reportes/VistaReporteCotizaciones.vue'),
+  'asignaciones': () => import('./vistas/reportes/VistaReporteAsignaciones.vue'),
+  'lineas-negocio': () => import('./vistas/reportes/VistaReporteLineasNegocio.vue'),
 })
 
 const rutasEmpresas = [
@@ -145,7 +157,7 @@ export const rutaCrm = Object.freeze({
   children: [
     ...rutasEmpresas,
     ...rutasComerciales,
-    ...SECCIONES_CRM.filter((seccion) => seccion.id !== 'historial').map((seccion) => ({
+    ...SECCIONES_CRM.filter(({ id }) => !['historial', 'solicitudesWeb'].includes(id)).map((seccion) => ({
       path: seccion.ruta,
       name: seccion.nombreRuta,
       component: seccion.id === 'clientes'
@@ -163,7 +175,7 @@ export const rutaCrm = Object.freeze({
       path: `reportes/${reporte.id}`,
       name: reporte.ruta,
       component: componentesReportes[reporte.id],
-      meta: { ...metaCrm(`${reporte.clave}.titulo`, 'desarrollo'), requisitosAutorizacion: null },
+      meta: { ...metaCrm(`${reporte.clave}.titulo`, 'desarrollo'), requisitosAutorizacion: reporte.requisitos ?? null },
     })),
   ],
 })

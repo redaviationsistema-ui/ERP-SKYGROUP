@@ -18,7 +18,7 @@ const modulo = computed(() => modulos.value.find(({ id }) => id === propiedades.
 
 <template>
   <ContenedorPagina v-if="modulo" ancho-maximo="1100px" :data-modulo-id="modulo.id">
-    <EncabezadoPagina :titulo="modulo.titulo" :icono="modulo.icono">
+    <EncabezadoPagina aeronautico :titulo="modulo.titulo" :icono="modulo.icono">
       <template #navegacion>
         <p class="grupo-modulo">{{ modulo.tituloGrupo }}</p>
       </template>

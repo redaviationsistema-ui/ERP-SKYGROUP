@@ -28,6 +28,7 @@ function alternar(evento) {
 
 <template>
   <BotonIcono
+    class="control-menu"
     :icono="icono"
     :etiqueta="etiqueta"
     :aria-expanded="expandido"

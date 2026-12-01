@@ -1,9 +1,18 @@
 {
   "sistema": {
+    "entornoDesarrollo": "Development",
+    "entornoProduccion": "Production",
     "nombre": "Enterprise ERP",
     "descripcion": "Enterprise management system"
   },
   "crm": {
+    "compromisosCotizacion": {
+      "seguimientos": "Related follow-ups",
+      "tareas": "Related tasks",
+      "folio": "Quote number",
+      "llamadaOrigen": "Originating call",
+      "noDisponible": "The quote or call reference is unavailable in the current context."
+    },
     "asignacionesCotizacion": {
       "responsable": "Responsible executive",
       "estado": "Assignment status",
@@ -125,7 +134,18 @@
     "titulo": "Enterprise CRM",
     "descripcion": "Manage commercial relationships within the active business context.",
     "dashboard": {
+      "especializado": {
+        "titulo": "Lead intake, quotes and workload",
+        "alcance": "Requests use their receipt date. Quotes and assignments reflect the current state. Workload includes open calls, pending follow-ups and open tasks by recorded owner.",
+        "sinResponsable": "No recorded owner",
+        "vinculada": "Linked",
+        "sinVincular": "Unlinked",
+        "vigente": "Assigned",
+        "sinAsignar": "Unassigned"
+      },
       "gruposKpi": {
+        "captacion": "Lead intake",
+        "cotizaciones": "Quotes",
         "cartera": "Sales portfolio",
         "desempeno": "Sales performance",
         "seguimiento": "Operational follow-up",
@@ -145,6 +165,12 @@
       "distribucionActual": "Current opportunities",
       "sinDistribucion": "There is no confirmed distribution to display.",
       "distribuciones": {
+        "solicitudesCanal": "Requests by channel",
+        "solicitudesLinea": "Requests by business line",
+        "cotizacionesLinea": "Quotes by business line",
+        "cotizacionesAsignacion": "Assignment distribution",
+        "cotizacionesEjecutivo": "Quotes by account executive",
+        "cargaEjecutivo": "Open workload by account executive",
         "prospectosOrigen": "Prospects by current source",
         "oportunidadesCategoria": "Opportunities by current category",
         "llamadasEstado": "Calls by current status",
@@ -154,6 +180,50 @@
       "valoresSeparados": "Estimated pipeline amounts separated by currency",
       "pipelineMoneda": "Estimated pipeline in {moneda}: {valor}",
       "indicadores": {
+        "solicitudesRecibidas": {
+          "titulo": "Requests received",
+          "descripcion": "Received during the period, in any status."
+        },
+        "solicitudesPendientes": {
+          "titulo": "Pending requests",
+          "descripcion": "Received during the period and awaiting review."
+        },
+        "solicitudesEnAtencion": {
+          "titulo": "Requests under review",
+          "descripcion": "Received during the period and currently under review."
+        },
+        "solicitudesAtendidas": {
+          "titulo": "Handled requests",
+          "descripcion": "Received during the period and currently marked as handled."
+        },
+        "solicitudesWeb": {
+          "titulo": "Web requests",
+          "descripcion": "Received through the web channel during the period."
+        },
+        "cotizacionesAutorizadas": {
+          "titulo": "Authorized quotes",
+          "descripcion": "Quotes available to view in the active context, regardless of period."
+        },
+        "cotizacionesVinculadas": {
+          "titulo": "Linked quotes",
+          "descripcion": "Quotes with at least one current CRM link."
+        },
+        "cotizacionesSinVincular": {
+          "titulo": "Unlinked quotes",
+          "descripcion": "Quotes with no current CRM links."
+        },
+        "cotizacionesAsignadas": {
+          "titulo": "Assigned quotes",
+          "descripcion": "Quotes with a current assignment."
+        },
+        "cotizacionesSinAsignar": {
+          "titulo": "Unassigned quotes",
+          "descripcion": "Quotes without a current assignment."
+        },
+        "actividadesRegistradas": {
+          "titulo": "Logged activities",
+          "descripcion": "Activities marked as logged and dated within the period."
+        },
         "clientesActivos": {
           "titulo": "Active customers",
           "descripcion": "Customer records with active status."
@@ -176,23 +246,23 @@
         },
         "oportunidadesGanadas": {
           "titulo": "Won opportunities",
-          "descripcion": "Opportunities confirmed with won status."
+          "descripcion": "Opportunities created during the period and currently marked as won."
         },
         "oportunidadesPerdidas": {
           "titulo": "Lost opportunities",
-          "descripcion": "Opportunities confirmed with lost status."
+          "descripcion": "Opportunities created during the period and currently marked as lost."
         },
         "tasaConversion": {
           "titulo": "Closed opportunity conversion",
-          "descripcion": "Won opportunities divided by closed opportunities (won or lost) in the queried set."
+          "descripcion": "Won opportunities divided by all closed opportunities created during the period."
         },
         "llamadasCompletadas": {
           "titulo": "Completed calls",
-          "descripcion": "Calls with completed status."
+          "descripcion": "Calls completed during the selected period."
         },
         "seguimientosPendientes": {
           "titulo": "Pending follow-ups",
-          "descripcion": "Pending or scheduled follow-ups."
+          "descripcion": "Follow-ups currently pending or scheduled, regardless of date."
         },
         "seguimientosVencidos": {
           "titulo": "Overdue follow-ups",
@@ -200,7 +270,7 @@
         },
         "tareasPendientes": {
           "titulo": "Pending tasks",
-          "descripcion": "Pending or in-progress tasks."
+          "descripcion": "Tasks currently pending or in progress, regardless of date."
         },
         "tareasVencidas": {
           "titulo": "Overdue tasks",
@@ -209,6 +279,8 @@
       }
     },
     "reportes": {
+      "coberturaParcial": "Partial coverage. Some sources fall outside the authorized scope or active branch.",
+      "monedaSinConfirmar": "Unconfirmed",
       "titulo": "Commercial reports",
       "descripcion": "Paginated commercial queries with filters and a summary for the active context.",
       "disponibilidad": "In demonstration, reports use authorized local records. Production requires Laravel endpoints and specific permissions.",
@@ -218,7 +290,7 @@
       "aplicar": "Apply filters",
       "error": "The report could not be loaded.",
       "totalConfirmado": "Confirmed records: {total}",
-      "conversionDefinicion": "Won closures: {ganadas} of {cerradas}.",
+      "conversionDefinicion": "Created during the period and currently closed: {ganadas} won out of {cerradas}.",
       "conversionGrafico": {
         "titulo": "Closed opportunity outcomes",
         "ganadas": "Won",
@@ -233,17 +305,39 @@
       "anterior": "Previous",
       "siguiente": "Next",
       "filtros": {
+        "todos": "All",
+        "busqueda": "Search report",
+        "canal": "Source channel",
+        "vinculacion": "Link status",
+        "asignacion": "Assignment status",
         "fechaInicial": "Start date",
         "fechaFinal": "End date",
         "estado": "Status (code)",
         "etapa": "Stage (code)",
         "categoria": "Category (code)",
         "origen": "Source (code)",
-        "responsable": "Owner (ID)",
+        "responsable": "Authorized account executive",
         "responsableNoDisponible": "The production owner catalog is not available yet.",
         "moneda": "Currency (ISO 4217)"
       },
       "columnas": {
+        "folio": "Reference",
+        "fechaRecepcion": "Received",
+        "canal": "Channel",
+        "estadoAtencion": "Request status",
+        "lineaNegocio": "Business line",
+        "creadaEn": "Created",
+        "estadoOriginal": "Original status",
+        "vinculacion": "Link status",
+        "moneda": "Currency",
+        "asignacion": "Assignment",
+        "responsable": "Account executive",
+        "solicitudes": "Requests",
+        "cotizaciones": "Quotes",
+        "actividadesRegistradas": "Logged activities",
+        "cotizacionesAsignadas": "Assigned quotes",
+        "folioCotizacion": "Quote reference",
+        "solicitud": "Related request",
         "razonSocial": "Legal name",
         "nombre": "Name",
         "titulo": "Opportunity",
@@ -268,6 +362,26 @@
         "tareasCompletadas": "Completed tasks"
       },
       "tipos": {
+        "solicitudesComerciales": {
+          "titulo": "Commercial requests",
+          "descripcion": "Intake by channel, status and business line.",
+          "alcance": "The period applies to the receipt date."
+        },
+        "cotizaciones": {
+          "titulo": "Commercial quotes",
+          "descripcion": "Quotes and their current CRM links.",
+          "alcance": "Current state of authorized quotes, regardless of period. The original status is preserved."
+        },
+        "asignaciones": {
+          "titulo": "Quote assignments",
+          "descripcion": "Current owners of quotes.",
+          "alcance": "Current branch view, including unassigned quotes, regardless of period."
+        },
+        "lineasNegocio": {
+          "titulo": "Operations by business line",
+          "descripcion": "Requests and quotes grouped by commercial classification.",
+          "alcance": "Requests received during the period and current quotes. The total counts classification groups."
+        },
         "clientes": {
           "titulo": "Customers",
           "descripcion": "Customers registered in the authorized business context."
@@ -794,6 +908,7 @@
         "observaciones": "Notes"
       },
       "tipos": {
+        "whatsapp": "WhatsApp",
         "llamada": "Call",
         "correo": "Recorded email",
         "reunion": "Meeting",
@@ -1074,6 +1189,11 @@
       }
     },
     "historial": {
+      "cotizacion": {
+        "titulo": "Quote history",
+        "buscar": "Search by quote number",
+        "observacionOrigen": "Historical source note"
+      },
       "titulo": "Commercial history",
       "descripcion": "Review confirmed commercial events in the active context in chronological order.",
       "cronologia": "Commercial timeline",
@@ -1096,6 +1216,9 @@
       "anterior": "Previous page",
       "siguiente": "Next page",
       "campos": {
+        "autor": "Author",
+        "motivo": "Reason",
+        "responsableAnterior": "Previous owner",
         "tipo": "Event type",
         "recurso": "Commercial resource",
         "responsable": "Responsible user",
@@ -1119,6 +1242,17 @@
         "referenciaInvalida": "The entity type or identifier is invalid."
       },
       "tipos": {
+        "cotizacionVinculada": "Quote linked",
+        "cotizacionAsignada": "Executive assigned",
+        "cotizacionReasignada": "Executive reassigned",
+        "llamadaCancelada": "Call canceled",
+        "llamadaResultado": "Call result recorded",
+        "seguimientoCancelado": "Follow-up canceled",
+        "seguimientoResultado": "Follow-up result recorded",
+        "tareaIniciada": "Task started",
+        "tareaCancelada": "Task canceled",
+        "tareaReprogramada": "Task rescheduled",
+        "tareaReabierta": "Task reopened",
         "registroCreado": "Record created",
         "registroActualizado": "Record updated",
         "etapaCambiada": "Stage changed",
@@ -1447,6 +1581,7 @@
       }
     },
     "estados": {
+      "integracionPendiente": "Service integration pending.",
       "datosDisponibles": "Indicator available",
       "noAutorizado": "Information not authorized",
       "noAutorizadoDescripcion": "This information is hidden because authorization is not confirmed.",
@@ -1462,6 +1597,7 @@
       "respuestaInvalida": "The service returned data in an invalid format."
     },
     "kpi": {
+      "detalleComparativo": "View comparison",
       "valorNoDisponible": "Value unavailable",
       "periodosSeries": "Series periods",
       "valorInvalido": "Invalid value",
@@ -1772,6 +1908,102 @@
       "disponible": "Available"
     },
     "funcionalidadPendiente": "The features for this module will be implemented in a later mission."
+  },
+  "inventario": {
+    "descripcion": "Aviation inventory for the active company and branch.",
+    "navegacion": "Inventory sections",
+    "accesos": "Authorized shortcuts",
+    "sinAccesos": "No sections are authorized for the active context.",
+    "servicioNoDisponible": "The inventory service is not available yet.",
+    "pendiente": "Feature pending",
+    "volver": "Back to Inventory",
+    "partes": {
+      "descripcion": "Browse the technical records for aviation parts.",
+      "crear": "New part",
+      "editar": "Edit part",
+      "detalle": "Part details",
+      "desactivar": "Deactivate part",
+      "activo": "Active",
+      "inactivo": "Inactive",
+      "demostracion": "Local demo catalog with synthetic records.",
+      "guardada": "The part was saved.",
+      "desactivada": "The part was deactivated and its record was retained.",
+      "confirmacionTitulo": "Deactivate this part?",
+      "confirmacionDescripcion": "The record will remain available for reference and retain its links.",
+      "coincidencias": "Other records have the same Part Number. Check their identifiers before choosing a part.",
+      "operacionEnCurso": "A save operation is already in progress.",
+      "referenciasNoDisponibles": "Only references from an authorized catalog are allowed. The historical reference is retained.",
+      "seccionesPendientes": "Alternate parts, compatibility, stock, prices, certificates, and history are awaiting integration.",
+      "secciones": {
+        "tecnica": "Technical information",
+        "referencias": "Technical references",
+        "origen": "Record origin",
+        "contexto": "Context and dates"
+      },
+      "campos": {
+        "numeroParte": "Part Number",
+        "descripcion": "Description",
+        "unidadMedida": "Unit of measure",
+        "activo": "Part status",
+        "fabricanteId": "Manufacturer",
+        "modeloAeronaveId": "Aircraft model",
+        "modeloMotorId": "Engine model",
+        "referenciasAlternativas": "Alternate references",
+        "sistema": "Source system",
+        "identificador": "Source identifier",
+        "folio": "Source reference number",
+        "id": "Internal identifier",
+        "empresaId": "Company",
+        "sucursalId": "Branch",
+        "creadoEn": "Created at",
+        "actualizadoEn": "Updated at"
+      }
+    },
+    "grupos": {
+      "catalogo": "Catalog",
+      "informacionTecnica": "Technical information",
+      "certificaciones": "Certifications",
+      "precios": "Pricing",
+      "almacenes": "Warehouses",
+      "movimientos": "Movements",
+      "analisis": "Analysis"
+    },
+    "secciones": {
+      "partes": "Aviation parts",
+      "motores": "Engines",
+      "componentes": "Components",
+      "partes-alternativas": "Alternate parts",
+      "fabricantes": "Manufacturers",
+      "modelos-aeronaves": "Aircraft models",
+      "modelos-motores": "Engine models",
+      "compatibilidad": "Aircraft compatibility",
+      "condiciones": "Conditions",
+      "certificaciones": "Certificate types",
+      "documentacion-tecnica": "Technical documentation",
+      "precios": "Reference prices",
+      "modalidades-comerciales": "Commercial terms",
+      "core-value": "Core Value",
+      "almacenes": "Warehouses",
+      "ubicaciones": "Locations",
+      "existencias": "Stock",
+      "reservas": "Reservations",
+      "entradas": "Receipts",
+      "salidas": "Issues",
+      "transferencias": "Transfers",
+      "ajustes": "Adjustments",
+      "historial": "History",
+      "trazabilidad": "Traceability",
+      "reportes": "Reports"
+    },
+    "indicadores": {
+      "catalogo": "Aviation catalog",
+      "existencias": "Stock",
+      "disponibilidad": "Availability",
+      "reservas": "Reservations",
+      "certificaciones": "Certifications",
+      "almacenes": "Warehouses",
+      "movimientos": "Movements"
+    }
   },
   "filtros": {
     "titulo": "Filters",

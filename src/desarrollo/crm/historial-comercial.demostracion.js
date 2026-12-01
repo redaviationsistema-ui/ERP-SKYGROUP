@@ -12,7 +12,7 @@ function claveContexto(contexto) {
   if (!contexto || typeof contexto !== 'object' || !contexto.empresaId || !contexto.sucursalId || !contexto.usuarioId) {
     throw new Error('El historial requiere empresa, sucursal y usuario confirmados.')
   }
-  return `${contexto.empresaId}:${contexto.sucursalId}:${contexto.usuarioId}`
+  return JSON.stringify(['usuario', contexto.empresaId, contexto.sucursalId, contexto.usuarioId])
 }
 
 function normalizarContexto(contexto) {
@@ -22,10 +22,15 @@ function normalizarContexto(contexto) {
   return contexto
 }
 
-function obtener(contexto) {
-  const clave = claveContexto(contexto)
+function claveSucursal(contexto) {
+  if (!contexto?.empresaId || !contexto?.sucursalId) throw new Error('El historial requiere empresa y sucursal confirmadas.')
+  return JSON.stringify(['cotizaciones', contexto.empresaId, contexto.sucursalId])
+}
+
+function obtener(contexto, compartidos = false) {
+  const clave = compartidos ? claveSucursal(contexto) : claveContexto(contexto)
   if (!colecciones.has(clave)) {
-    const eventos = semilla
+    const eventos = (compartidos ? [] : semilla)
       .filter(({ contextoEmpresaId }) => contextoEmpresaId === contexto.empresaId)
       .map((evento) => EventoComercialSchema.parse(structuredClone(evento)))
     colecciones.set(clave, eventos)
@@ -54,51 +59,92 @@ function tituloRegistro(recurso, registro) {
   return String(registro.titulo ?? registro.asunto ?? registro.nombreComercial ?? registro.razonSocial ?? registro.nombre ?? `Registro ${registro.id}`).slice(0, 240)
 }
 
+function persona(valor) {
+  if (!valor) return null
+  const id = typeof valor === 'object' ? valor.id : valor
+  if (id == null) return null
+  return { id: String(id), nombre: String(valor.nombre ?? id).slice(0, 240) }
+}
+
 export function registrarEventoComercial(contexto, entrada) {
   contexto = normalizarContexto(contexto)
-  const eventos = obtener(contexto)
-  const clave = claveContexto(contexto)
+  if (entrada.confirmado === false) return null
+  const compartido = Boolean(entrada.cotizacion)
+  const clave = compartido ? claveSucursal(contexto) : claveContexto(contexto)
+  const eventos = obtener(contexto, compartido)
   const secuencia = (secuencias.get(clave) ?? 0) + 1
-  secuencias.set(clave, secuencia)
+  const origen = entrada.cotizacion?.origen
+  if (origen && (String(origen.empresaId) !== String(contexto.empresaId) || String(origen.sucursalId) !== String(contexto.sucursalId))) {
+    throw new Error('El evento pertenece a otro contexto.')
+  }
   const evento = EventoComercialSchema.parse({
     ...entrada,
-    id: `${entrada.recurso}-${entrada.registroId}-${secuencia}`,
+    id: compartido ? `evento-cotizacion-${String(secuencia).padStart(8, '0')}-${crypto.randomUUID()}`
+      : `${entrada.recurso}-${entrada.registroId}-${secuencia}`,
     fechaHora: entrada.fechaHora ?? new Date().toISOString(),
-    responsable: entrada.responsable ?? { id: String(contexto.usuarioId), nombre: 'Usuario de demostración' },
+    autor: persona(entrada.autor ?? contexto.actorLlamada ?? contexto.actorHistorial),
+    responsable: persona(entrada.responsable),
+    responsableAnterior: persona(entrada.responsableAnterior),
     relaciones: entrada.relaciones ?? [],
     metadatos: entrada.metadatos ?? {},
-    contextoEmpresaId: contexto.empresaId,
+    contextoEmpresaId: String(contexto.empresaId),
+    contextoSucursalId: String(contexto.sucursalId),
     confirmado: true,
     programado: false,
   })
+  secuencias.set(clave, secuencia)
   eventos.unshift(evento)
   return structuredClone(evento)
 }
 
-export function registrarMutacionComercial(contexto, recurso, anterior, actual, operacion = 'registroActualizado') {
+export function registrarCambioCotizacion(contexto, cotizacion, entrada) {
+  const referencia = { id: cotizacion.id, origen: cotizacion.origen, folio: cotizacion.folio }
+  const folio = String(cotizacion.folio || cotizacion.id)
+  return registrarEventoComercial(contexto, {
+    ...entrada, recurso: 'cotizaciones', registroId: String(cotizacion.id), cotizacion: referencia,
+    titulo: folio.slice(0, 240),
+    relaciones: [{ tipo: 'cotizaciones', id: String(cotizacion.id), nombre: folio.slice(0, 240) }, ...(entrada.relaciones ?? [])],
+  })
+}
+
+export function cambioComercialReal(anterior, actual) {
+  if (!anterior) return true
+  const datos = (registro) => Object.fromEntries(Object.entries(registro).filter(([campo]) => campo !== 'metadatos').sort(([a], [b]) => a.localeCompare(b)))
+  return JSON.stringify(datos(anterior)) !== JSON.stringify(datos(actual))
+}
+
+export function registrarMutacionComercial(contexto, recurso, anterior, actual, operacion = 'registroActualizado', opciones = {}) {
+  if (actual.cotizacion && !cambioComercialReal(anterior, actual)) return null
   contexto = normalizarContexto(contexto)
   const tipo = recurso === 'actividades' && operacion === 'registroCreado' ? 'actividadRegistrada' : operacion
   const recursosRelacionados = {
     empresa: 'empresas', empresaComercial: 'empresas', cliente: 'clientes', contacto: 'contactos',
     prospecto: 'prospectos', oportunidad: 'oportunidades', llamada: 'llamadas',
-    seguimiento: 'seguimientos', actividad: 'actividades',
+    seguimiento: 'seguimientos', actividad: 'actividades', cotizacion: 'cotizaciones',
   }
   const relaciones = Object.entries(recursosRelacionados).map(([campo, tipo]) => relacion(tipo, actual[campo])).filter(Boolean)
-  const responsable = actual.responsableAsignado ?? actual.responsableComercial ?? actual.ejecutivoResponsable ?? actual.ejecutivoAsignado ?? actual.usuarioCreador
+  for (const referencia of relaciones) if (referencia.tipo === 'cotizaciones') referencia.nombre = String(actual.cotizacion.folio ?? actual.cotizacion.id).slice(0, 240)
+  const unicas = [...new Map(relaciones.map((referencia) => [JSON.stringify([referencia.tipo, referencia.id]), referencia])).values()]
+  const responsable = actual.responsableAsignado ?? actual.responsableComercial ?? actual.ejecutivoResponsable ?? actual.ejecutivoAsignado ?? actual.ejecutivoHistorico ?? (actual.cotizacion ? null : actual.usuarioCreador)
   return registrarEventoComercial(contexto, {
     tipo,
     recurso,
     registroId: String(actual.id),
-    titulo: tipo === 'actividadRegistrada' ? 'Actividad comercial registrada' : `${tituloRegistro(recurso, actual)}${tipo === 'registroCreado' ? ' · registro creado' : ' · registro actualizado'}`,
-    descripcion: actual.descripcion ?? actual.asunto ?? actual.observaciones ?? null,
+    titulo: actual.cotizacion ? tituloRegistro(recurso, actual) : tipo === 'actividadRegistrada' ? 'Actividad comercial registrada' : `${tituloRegistro(recurso, actual)}${tipo === 'registroCreado' ? ' · registro creado' : ' · registro actualizado'}`,
+    descripcion: actual.cotizacion ? (actual.observaciones ?? actual.descripcion ?? null) : (actual.descripcion ?? actual.asunto ?? actual.observaciones ?? null),
     fechaHora: new Date().toISOString(),
     responsable: responsable ? { id: String(typeof responsable === 'object' ? responsable.id : responsable), nombre: String(typeof responsable === 'object' ? responsable.nombre ?? responsable.id : responsable) } : undefined,
-    relaciones,
-    estadoAnterior: anterior?.estado ?? anterior?.etapaComercial ?? null,
-    estadoPosterior: actual.estado ?? actual.etapaComercial ?? null,
+    relaciones: unicas,
+    cotizacion: actual.cotizacion ? { id: actual.cotizacion.id, origen: actual.cotizacion.origen, folio: actual.cotizacion.folio } : undefined,
+    motivo: opciones.motivo,
+    responsableAnterior: opciones.responsableAnterior,
+    estadoAnterior: normalizarEstado(anterior?.estado ?? anterior?.etapaComercial),
+    estadoPosterior: normalizarEstado(actual.estado ?? actual.etapaComercial),
     resultado: actual.resultado ?? null,
   })
 }
+
+const normalizarEstado = (estado) => estado == null ? null : String(estado?.id ?? estado).slice(0, 120)
 
 function coincideEntidad(evento, tipo, id) {
   return (evento.recurso === tipo && evento.registroId === id)
@@ -106,33 +152,44 @@ function coincideEntidad(evento, tipo, id) {
 }
 
 export const historialComercialDemostracionAdaptador = Object.freeze({
-  listar(contexto, parametros = {}, { signal } = {}) {
+  listar(contexto, parametros = {}, { signal, proyectar } = {}) {
     revisar(signal)
     const filtros = FiltrosHistorialComercialSchema.parse(parametros)
-    let eventos = obtener(contexto).filter((evento) => {
-      const fecha = new Intl.DateTimeFormat('en-CA', { timeZone: contexto.zonaHoraria || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(evento.fechaHora))
-      const texto = `${evento.titulo} ${evento.descripcion ?? ''} ${evento.registroId} ${evento.relaciones.map(({ nombre, id }) => `${nombre ?? ''} ${id}`).join(' ')}`.toLocaleLowerCase()
-      return (!filtros.desde || fecha >= filtros.desde)
-        && (!filtros.hasta || fecha <= filtros.hasta)
-        && (!filtros.tipo || evento.tipo === filtros.tipo)
-        && (!filtros.recurso || evento.recurso === filtros.recurso)
-        && (!filtros.responsableId || evento.responsable?.id === filtros.responsableId)
-        && (!filtros.entidadTipo || coincideEntidad(evento, filtros.entidadTipo, filtros.entidadId))
-        && (!filtros.search || texto.includes(filtros.search.toLocaleLowerCase()))
-    })
-    eventos = [...eventos].sort((a, b) => Date.parse(b.fechaHora) - Date.parse(a.fechaHora) || b.id.localeCompare(a.id))
-    const totalVisible = eventos.length
-    const ultimaPagina = Math.max(1, Math.ceil(totalVisible / filtros.per_page))
-    const paginaActual = Math.min(filtros.page, ultimaPagina)
-    const datos = eventos.slice((paginaActual - 1) * filtros.per_page, paginaActual * filtros.per_page)
-    revisar(signal)
-    return { datos: structuredClone(datos), estado: 200, paginacion: { tipo: 'completa', paginaActual, porPagina: filtros.per_page, total: totalVisible, ultimaPagina, tieneAnterior: paginaActual > 1, tieneSiguiente: paginaActual < ultimaPagina, desde: totalVisible ? (paginaActual - 1) * filtros.per_page + 1 : 0, hasta: Math.min(paginaActual * filtros.per_page, totalVisible) } }
+    const propios = obtener(contexto)
+    const compartidos = proyectar ? obtener(contexto, true) : []
+    const candidatos = [...propios, ...compartidos].filter((evento) => !filtros.entidadTipo || coincideEntidad(evento, filtros.entidadTipo, filtros.entidadId))
+    const prepararPagina = (visibles) => {
+      let eventos = visibles.filter((evento) => {
+        const fecha = new Intl.DateTimeFormat('en-CA', { timeZone: contexto.zonaHoraria || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(evento.fechaHora))
+        const texto = `${evento.cotizacion?.folio ?? ''} ${evento.titulo} ${evento.descripcion ?? ''} ${evento.registroId} ${evento.relaciones.map(({ nombre, id }) => `${nombre ?? ''} ${id}`).join(' ')}`.toLocaleLowerCase()
+        return (!filtros.desde || fecha >= filtros.desde)
+          && (!filtros.hasta || fecha <= filtros.hasta)
+          && (!filtros.tipo || evento.tipo === filtros.tipo)
+          && (!filtros.recurso || evento.recurso === filtros.recurso)
+          && (!filtros.responsableId || evento.responsable?.id === filtros.responsableId)
+          && (!filtros.entidadTipo || coincideEntidad(evento, filtros.entidadTipo, filtros.entidadId))
+          && (!filtros.folio || String(evento.cotizacion?.folio ?? '').toLocaleLowerCase().includes(filtros.folio.toLocaleLowerCase()))
+          && (!filtros.search || texto.includes(filtros.search.toLocaleLowerCase()))
+      })
+      eventos = [...eventos].sort((a, b) => Date.parse(b.fechaHora) - Date.parse(a.fechaHora) || b.id.localeCompare(a.id))
+      const totalVisible = eventos.length
+      const ultimaPagina = Math.max(1, Math.ceil(totalVisible / filtros.per_page))
+      const paginaActual = Math.min(filtros.page, ultimaPagina)
+      const datos = eventos.slice((paginaActual - 1) * filtros.per_page, paginaActual * filtros.per_page)
+      revisar(signal)
+      return { datos: structuredClone(datos), estado: 200, paginacion: { tipo: 'completa', paginaActual, porPagina: filtros.per_page, total: totalVisible, ultimaPagina, tieneAnterior: paginaActual > 1, tieneSiguiente: paginaActual < ultimaPagina, desde: totalVisible ? (paginaActual - 1) * filtros.per_page + 1 : 0, hasta: Math.min(paginaActual * filtros.per_page, totalVisible) } }
+    }
+    return proyectar ? Promise.all(candidatos.map(proyectar)).then((resultados) => prepararPagina(resultados.filter(Boolean))) : prepararPagina(candidatos)
   },
-  consultar(contexto, id, { signal } = {}) {
+  consultar(contexto, id, { signal, proyectar } = {}) {
     revisar(signal)
-    const evento = obtener(contexto).find((registro) => registro.id === String(id))
-    if (!evento) throw Object.assign(new Error('El evento no está disponible en el contexto actual.'), { api: { tipo: 'noEncontrado', estado: 404, claveMensaje: 'errores.api.noEncontrado' } })
-    return { datos: structuredClone(evento), estado: 200 }
+    const evento = [...obtener(contexto), ...(proyectar ? obtener(contexto, true) : [])].find((registro) => registro.id === String(id))
+    function devolver(autorizado) {
+      revisar(signal)
+      if (!autorizado) throw Object.assign(new Error('El evento no está disponible en el contexto actual.'), { api: { tipo: 'noEncontrado', estado: 404, claveMensaje: 'errores.api.noEncontrado' } })
+      return { datos: structuredClone(autorizado), estado: 200 }
+    }
+    return evento && proyectar ? Promise.resolve(proyectar(evento)).then(devolver) : devolver(evento)
   },
   consultarPorEntidad(contexto, tipo, id, parametros = {}, opciones = {}) {
     const resultado = this.listar(contexto, { ...parametros, entidadTipo: tipo, entidadId: id }, opciones)

@@ -6,25 +6,48 @@
 :root.tema-oscuro {
   color-scheme: dark;
 
-  --erp-color-fondo: #0f172a;
-  --erp-color-superficie: #1e293b;
-  --erp-color-superficie-secundaria: #334155;
+  --erp-color-fondo: var(--erp-corporativo-azul-medianoche);
+  --erp-color-superficie: #10243a;
+  --erp-color-superficie-secundaria: #132c45;
+  --erp-oscuro-campo: #091827;
+  --erp-oscuro-hover: #193b58;
+  --erp-oscuro-elevado: #1c3852;
+  --erp-oscuro-seleccion: #203e58;
+  --erp-oscuro-encabezado: #071422;
 
-  --erp-color-texto: #f1f5f9;
-  --erp-color-texto-secundario: #cbd5e1;
-  --erp-color-texto-sobre-primario: #0f172a;
-  --erp-color-texto-sobre-navegacion: #f8fafc;
+  --erp-color-texto: #f8fafc;
+  --erp-color-texto-secundario: var(--erp-corporativo-plata);
+  --erp-color-texto-terciario: #94a3b8;
+  --erp-color-texto-sobre-primario: var(--erp-corporativo-azul-medianoche);
+  --erp-color-texto-sobre-navegacion: var(--erp-color-texto);
 
-  --erp-color-borde: #334155;
-  --erp-color-borde-activo: #60a5fa;
-  --erp-color-borde-control: #94a3b8;
+  --erp-color-borde: #29435b;
+  --erp-color-borde-activo: var(--erp-corporativo-dorado-claro);
+  --erp-color-borde-control: #64819c;
 
-  --erp-color-navegacion: #020617;
-  --erp-color-primario: #60a5fa;
-  --erp-color-primario-hover: #93c5fd;
+  --erp-color-navegacion: var(--erp-corporativo-azul-marino);
+  --erp-color-primario: var(--erp-corporativo-azul-claro);
+  --erp-color-primario-hover: #b6d8fa;
+  --erp-color-secundario: var(--erp-color-texto-terciario);
 
-  --erp-color-correcto: #4ade80;
-  --erp-color-advertencia: #fbbf24;
-  --erp-color-error: #f87171;
-  --erp-color-informacion: #38bdf8;
+  --erp-color-correcto: #72dda4;
+  --erp-color-advertencia: var(--erp-corporativo-dorado-claro);
+  --erp-color-error: #ffa2aa;
+  --erp-color-informacion: var(--erp-corporativo-azul-claro);
+
+  --erp-radio-md: 8px;
+  --erp-radio-tarjeta: 14px;
+  --erp-sombra-md: 0 8px 24px rgb(0 0 0 / .25);
+  --erp-oscuro-fondo: radial-gradient(ellipse at top right, rgb(30 70 110 / .18), transparent 55%),
+    linear-gradient(160deg, var(--erp-color-fondo), var(--erp-color-navegacion) 55%, var(--erp-color-fondo));
+  --erp-oscuro-tarjeta: linear-gradient(145deg, #17334f, var(--erp-color-superficie) 48%, var(--erp-oscuro-campo));
+  --erp-oscuro-metal: linear-gradient(135deg, var(--erp-corporativo-dorado-oscuro), var(--erp-corporativo-dorado) 24%,
+    var(--erp-corporativo-dorado-brillante) 42%, var(--erp-corporativo-dorado-claro) 55%,
+    var(--erp-corporativo-dorado-oscuro) 78%, var(--erp-corporativo-dorado));
+  --erp-oscuro-borde-kpi: linear-gradient(145deg, #af925e, var(--erp-color-borde) 42%, #725d40);
+  --erp-grafica-1: var(--erp-corporativo-dorado);
+  --erp-grafica-2: var(--erp-corporativo-azul-claro);
+  --erp-grafica-3: #6196ce;
+  --erp-grafica-4: var(--erp-corporativo-dorado-claro);
+  --erp-grafica-5: var(--erp-corporativo-plata);
 }

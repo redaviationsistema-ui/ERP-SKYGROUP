@@ -1,4 +1,6 @@
 <script setup>
+import { rutasRecursosHistorial } from '../../configuraciones/historial-comercial.configuracion'
+import { esIdentificadorRecurso } from '@/compartido/contratos/recursos.contratos'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useFormatosRegionales } from '@/compartido/composables/useFormatosRegionales'
@@ -8,8 +10,9 @@ const propiedades = defineProps({ evento: { type: Object, required: true } })
 const { t } = useI18n({ useScope: 'global' })
 const router = useRouter()
 const formatos = useFormatosRegionales()
-const rutasEntidad = { empresas: 'crm-empresa-detalle', clientes: 'crm-cliente-detalle', contactos: 'crm-contacto-detalle', prospectos: 'crm-prospecto-detalle', oportunidades: 'crm-oportunidad-detalle' }
-const referenciaSegura = (id) => /^[\w-]{1,160}$/.test(String(id ?? ''))
+const legadas = new Set(['empresas', 'clientes', 'contactos', 'prospectos', 'oportunidades'])
+const enlace = (relacion) => (propiedades.evento.cotizacion || legadas.has(relacion.tipo))
+  && rutasRecursosHistorial[relacion.tipo] && esIdentificadorRecurso(relacion.id)
 function abrirDetalle() { void router.push({ name: 'crm-historial-evento', params: { id: propiedades.evento.id } }) }
 </script>
 
@@ -17,13 +20,15 @@ function abrirDetalle() { void router.push({ name: 'crm-historial-evento', param
   <article class="evento-comercial" :class="{ 'evento-comercial--programado': evento.programado }">
     <time :datetime="evento.fechaHora">{{ formatos.formatearFechaHora(evento.fechaHora) }}</time>
     <div class="evento-comercial__contenido">
-      <h3><RouterLink :to="{ name: 'crm-historial-evento', params: { id: evento.id } }">{{ evento.titulo }}</RouterLink></h3>
+      <h3><RouterLink :to="{ name: 'crm-historial-evento', params: { id: evento.id } }">{{ evento.cotizacion ? `${t(`crm.historial.tipos.${evento.tipo}`)} · ${evento.titulo}` : evento.titulo }}</RouterLink></h3>
       <p v-if="evento.descripcion">{{ evento.descripcion }}</p>
       <p v-if="evento.programado" class="evento-comercial__programado">{{ t('crm.historial.programado') }}</p>
+      <p v-if="evento.autor">{{ t('crm.historial.campos.autor') }}: {{ evento.autor.nombre }}</p>
+      <p v-if="evento.motivo">{{ t('crm.historial.campos.motivo') }}: {{ evento.motivo }}</p>
       <p v-if="evento.responsable">{{ t('crm.historial.campos.responsable') }}: {{ evento.responsable.nombre }}</p>
       <ul v-if="evento.relaciones.length" class="evento-comercial__relaciones" :aria-label="t('crm.historial.relaciones')">
         <li v-for="relacion in evento.relaciones" :key="`${relacion.tipo}:${relacion.id}`">
-          <RouterLink v-if="rutasEntidad[relacion.tipo] && referenciaSegura(relacion.id)" :to="{ name: rutasEntidad[relacion.tipo], params: { id: relacion.id } }">{{ relacion.nombre ?? relacion.id }}</RouterLink>
+          <RouterLink v-if="enlace(relacion)" :to="{ name: rutasRecursosHistorial[relacion.tipo], params: { id: relacion.id } }">{{ relacion.nombre ?? relacion.id }}</RouterLink>
           <span v-else>{{ relacion.nombre ?? relacion.id }}</span>
         </li>
       </ul>

@@ -58,7 +58,7 @@ test('conserva la contracción al redimensionar y protege el foco dentro del men
   await expect(menu).toBeHidden()
   await expect(page.locator('.p-drawer-mask')).toHaveCount(0)
   await expect(page.locator('body')).not.toHaveClass(/p-overflow-hidden/)
-  await expect(page.locator('#navegacion-lateral')).toHaveCSS('width', '64px')
+  await expect(page.locator('#navegacion-lateral')).toHaveCSS('width', '76px')
   await expect(main).toHaveAttribute('data-prueba', 'persistente')
 })
 

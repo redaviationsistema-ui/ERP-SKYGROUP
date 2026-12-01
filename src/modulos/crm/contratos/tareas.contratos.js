@@ -1,3 +1,4 @@
+import { entradaCompromisoCotizacion, lecturaCompromisoCotizacion, validarEntradaCompromiso } from './compromisos-cotizacion.contratos'
 import { z } from 'zod'
 import { IdentificadorCrmSchema, InstanteCrmSchema, ReferenciaEntidadCrmSchema, crearContratoLectura, crearContratoActualizacionParcial } from './crm.contratos'
 
@@ -31,10 +32,11 @@ function validarFechas(datos, contexto) {
   }
 }
 
-export const TareaCreacionSchema = z.strictObject({ ...camposEditables, responsableAsignado: referenciaOpcional, estado: EstadoTareaCrmSchema.default('pendiente') }).superRefine(validarFechas)
+export const TareaCreacionSchema = z.strictObject({ ...camposEditables, ...entradaCompromisoCotizacion, responsableAsignado: referenciaOpcional, estado: EstadoTareaCrmSchema.default('pendiente') }).superRefine(validarFechas).superRefine(validarEntradaCompromiso)
 export const TareaActualizacionSchema = z.strictObject(camposEditables).superRefine(validarFechas)
 export const TareaActualizacionParcialSchema = crearContratoActualizacionParcial(z.strictObject(camposEditables), validarFechas)
 export const TareaLecturaSchema = crearContratoLectura(z.object({
+  ...lecturaCompromisoCotizacion,
   ...camposEditables,
   estado: EstadoTareaCrmSchema,
   responsableAsignado: ReferenciaEntidadCrmSchema.nullable().optional(),

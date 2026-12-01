@@ -18,7 +18,7 @@ function columnasWidget(widget) {
 
 function estiloWidget(widget) {
   return {
-    gridColumn: `span ${columnasWidget(widget)}`,
+    '--panel-span-configurado': `span ${columnasWidget(widget)}`,
     gridRow: `span ${Math.max(1, Number.isSafeInteger(widget?.dimensiones?.filas) ? widget.dimensiones.filas : 1)}`,
   }
 }
@@ -44,14 +44,14 @@ function estiloWidget(widget) {
 </template>
 
 <style scoped>
-.cuadricula-panel { display: grid; grid-template-columns: repeat(var(--panel-columnas), minmax(0, 1fr)); align-items: stretch; gap: var(--erp-separacion-elementos); min-width: 0; }
-.cuadricula-panel__elemento { min-width: 0; }
-@media (max-width: 1024px) {
-  .cuadricula-panel { --panel-columnas: 6 !important; }
-  .cuadricula-panel__elemento[data-columnas='6'], .cuadricula-panel__elemento[data-columnas='7'], .cuadricula-panel__elemento[data-columnas='8'], .cuadricula-panel__elemento[data-columnas='9'], .cuadricula-panel__elemento[data-columnas='10'], .cuadricula-panel__elemento[data-columnas='11'], .cuadricula-panel__elemento[data-columnas='12'] { grid-column: 1 / -1 !important; }
+.cuadricula-panel { display: grid; grid-template-columns: repeat(var(--panel-columnas-visibles, var(--panel-columnas)), minmax(0, 1fr)); align-items: stretch; gap: var(--erp-separacion-elementos); min-width: 0; }
+.cuadricula-panel__elemento { min-width: 0; grid-column: var(--panel-span-responsivo, var(--panel-span-configurado)); }
+@container (max-width: 46rem) {
+  .cuadricula-panel__elemento[data-columnas='3'],
+  .cuadricula-panel__elemento[data-columnas='4'] { --panel-span-responsivo: span 6; }
 }
-@media (max-width: 640px) {
-  .cuadricula-panel { --panel-columnas: 1 !important; }
-  .cuadricula-panel__elemento { grid-column: 1 / -1 !important; grid-row: auto !important; }
+@container (max-width: 34rem) {
+  .cuadricula-panel { --panel-columnas-visibles: 1; }
+  .cuadricula-panel > .cuadricula-panel__elemento { grid-column: 1 / -1; }
 }
 </style>
