@@ -2,7 +2,7 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { autorizarEnSesionActual } from '@/compartido/composables/useAutorizacion'
 import { useEstadoCrm, autorizacionEscrituraDemostracionCrm } from './useEstadoCrm'
 import { useLlamadas } from './useLlamadas'
-import { servicioLlamadas } from '../servicios'
+import { servicioLlamadas, puedeVincularLlamadaCotizacion } from '../servicios/llamadas.servicio'
 import { LlamadaLecturaSchema, RegistroResultadoLlamadaSchema } from '../contratos/llamadas.contratos'
 
 export function useRegistroLlamada() {
@@ -15,10 +15,10 @@ export function useRegistroLlamada() {
   let ocupado = false
   let liberado = false
   const idActual = computed(() => consulta.identificador.value)
-  const puedeEscribir = computed(() => demostracion.value && autorizarEnSesionActual(autorizacionEscrituraDemostracionCrm))
+  const puedeEscribir = computed(() => demostracion.value && autorizarEnSesionActual(autorizacionEscrituraDemostracionCrm)
+    && (!consulta.registro.value?.cotizacion || puedeVincularLlamadaCotizacion()))
 
-  const retirarObservador = watch(() => sesion.contextoEmpresarial.value?.empresaId, (actual, anterior) => {
-    if (actual === anterior) return
+  const retirarObservador = watch(() => sesion.contextoEmpresarial.value, () => {
     epoch += 1
     operacion.value = null
     operacionIncierta.value = false
@@ -44,14 +44,14 @@ export function useRegistroLlamada() {
     if (nombre === 'registrarResultado') RegistroResultadoLlamadaSchema.parse(datos)
     ocupado = true
     const turno = epoch
-    const contexto = sesion.contextoEmpresarial.value?.empresaId
+    const contexto = sesion.contextoEmpresarial.value
     operacion.value = nombre
     errorOperacion.value = null
     try {
       const respuesta = nombre === 'registrarResultado'
         ? await servicioLlamadas[nombre](id, datos)
         : await servicioLlamadas[nombre](id)
-      if (turno !== epoch || String(sesion.contextoEmpresarial.value?.empresaId) !== String(contexto)) return false
+      if (turno !== epoch || sesion.contextoEmpresarial.value !== contexto) return false
       const validacion = LlamadaLecturaSchema.safeParse(respuesta?.datos)
       if (!respuesta?.confirmado || !validacion.success) throw Object.assign(new Error('La operación de llamada no regresó una confirmación válida.'), { api: { tipo: 'incierto' } })
       await cargar(id)

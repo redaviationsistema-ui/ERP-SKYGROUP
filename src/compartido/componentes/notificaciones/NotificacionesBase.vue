@@ -1,9 +1,7 @@
 <script setup>
 import Toast from 'primevue/toast'
 import IconoBase from '../iconografia/IconoBase.vue'
-import { GRUPO_NOTIFICACIONES, VARIANTES_NOTIFICACIONES } from '../../contratos/notificaciones.contratos'
-
-const iconos = Object.fromEntries(Object.values(VARIANTES_NOTIFICACIONES).map(({ severidad, icono }) => [severidad, icono]))
+import { GRUPO_NOTIFICACIONES } from '../../contratos/notificaciones.contratos'
 </script>
 
 <template>
@@ -16,9 +14,7 @@ const iconos = Object.fromEntries(Object.values(VARIANTES_NOTIFICACIONES).map(({
       closeButton: { class: 'notificaciones-base__cierre', type: 'button' },
     }"
     position="top-right"
-    mode="expanded"
   >
-    <template #messageicon="{ message }"><IconoBase :nombre="iconos[message.severity] || 'informacion'" :tamano="18" /></template>
     <template #closeicon><IconoBase nombre="cerrar" :tamano="16" /></template>
   </Toast>
 </template>
@@ -29,7 +25,7 @@ const iconos = Object.fromEntries(Object.values(VARIANTES_NOTIFICACIONES).map(({
 .notificaciones-base__contenido { gap: var(--erp-separacion-elementos); padding: var(--erp-padding-contenedor); }
 .notificaciones-base__cierre { min-width: var(--erp-altura-boton); min-height: var(--erp-altura-boton); }
 @media (max-width: 560px) {
-  .notificaciones-base[data-position="top-right"] {
+  .notificaciones-base[data-p~="top-right"] {
     top: calc(env(safe-area-inset-top) + var(--erp-espacio-3)) !important;
     right: var(--erp-espacio-3) !important;
   }

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { filtroLineaNegocio } from './clasificacion-comercial.configuracion'
 import { EtapaPipelineSchema, TransicionPipelineSchema } from '../contratos/pipeline.contratos'
 
 export const FiltrosPipelineSchema = z.array(z.strictObject({
@@ -9,6 +10,7 @@ export const FiltrosPipelineSchema = z.array(z.strictObject({
 }))
 
 export const filtrosPipeline = FiltrosPipelineSchema.parse([
+  filtroLineaNegocio,
   { identificador: 'empresa', campo: 'empresa', tipo: 'texto', operador: 'igual' },
   { identificador: 'cliente', campo: 'cliente', tipo: 'texto', operador: 'igual' },
   { identificador: 'prospecto', campo: 'prospecto', tipo: 'texto', operador: 'igual' },

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { defineComponent, nextTick, ref } from 'vue'
 import { expect, it } from 'vitest'
+import { crearPiniaPrueba } from '../utilidades/crearPiniaPrueba'
+import { useAlmacenSesion } from '@/almacenes/sesion.almacen'
 import { useBusquedaModulos } from '@/compartido/composables/useBusquedaModulos'
 import { registrarVisitaModulo, useModulosRecientes } from '@/compartido/composables/useModulosRecientes'
 import Breadcrumbs from '@/layouts/componentes/navegacion/Breadcrumbs.vue'
@@ -11,13 +13,19 @@ import { montarComponente } from '../utilidades/montarComponente'
 it('busca sin acentos y reacciona al idioma sin incluir módulos transversales', async () => {
   const internacionalizacion = crearI18nPrueba()
   const consulta = ref('  FACTURACION   ')
+  const pinia = crearPiniaPrueba()
+  useAlmacenSesion(pinia).$patch({
+    usuario: { id: 'usuario-busqueda-prueba', permisos: ['crm.consultar'], roles: [] },
+    sesion: { autenticada: true, contextoEmpresarial: { empresaId: 'empresa-busqueda-prueba', sucursalId: 'sucursal-busqueda-prueba' } },
+    estado: 'autenticada',
+  })
   let resultados
   await montarComponente(defineComponent({
     setup() {
       resultados = useBusquedaModulos(consulta)
       return () => null
     },
-  }), { internacionalizacion })
+  }), { pinia, internacionalizacion })
   const ids = () => resultados.value.map(({ id }) => id)
   expect(ids()).toEqual(['facturacion'])
   consulta.value = 'comer'

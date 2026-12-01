@@ -10,7 +10,7 @@ import {
 
 test('navega entre inicio y módulos conservando el enlace activo', async ({ page }) => {
   await navegarVista(page, '/')
-  await expect(page.getByTestId('navegacion-modulos').getByRole('link')).toHaveCount(15)
+  await expect(page.getByTestId('navegacion-modulos').getByRole('link')).toHaveCount(14)
   await navegarModulo(page, 'Ventas')
 
   await expect(page).toHaveURL(/\/ventas$/)

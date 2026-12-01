@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { abrirCategoriaCrm } from './utilidades/abrirCategoriaCrm'
 
 test('inicia sesión local, confirma el contexto sin tráfico externo y lo invalida al salir', async ({ page }) => {
   const destinosExternos = []
@@ -12,7 +13,7 @@ test('inicia sesión local, confirma el contexto sin tráfico externo y lo inval
   await page.clock.install({ time: new Date('2026-11-28T18:00:00-06:00') })
   await page.goto('/autenticacion/iniciar-sesion')
   await expect(page.getByRole('status').filter({ hasText: 'Modo demostración local' })).toBeVisible()
-  await page.getByTestId('ingresar-demostracion').click()
+  await page.getByTestId('ingresar-demostracion').evaluate((boton) => { boton.click(); boton.click() })
   await expect(page).toHaveURL(/\/panel$/)
   await expect(page.getByTestId('vista-panel')).toBeVisible()
   await expect(page.getByRole('heading', { level: 1, name: 'Panel de control' })).toBeVisible()
@@ -121,6 +122,12 @@ test('inicia sesión local, confirma el contexto sin tráfico externo y lo inval
   await expect(page.getByTestId('ingresar-demostracion')).toBeVisible()
   expect(destinosExternos).toEqual([])
   expect(solicitudesApi).toEqual([])
+
+  await page.getByTestId('ingresar-demostracion').click()
+  await expect(page).toHaveURL(/\/panel$/)
+  await expect(page.getByTestId('contexto-panel')).toContainText('Sky Group')
+  expect(destinosExternos).toEqual([])
+  expect(solicitudesApi).toEqual([])
 })
 
 test('navega las secciones CRM autorizadas sin solicitudes de API y conserva tema y diseño adaptable', async ({ page }) => {
@@ -136,11 +143,14 @@ test('navega las secciones CRM autorizadas sin solicitudes de API y conserva tem
   await expect(page).toHaveURL(/\/panel$/)
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
   await expect(page).toHaveURL(/\/crm$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'CRM empresarial' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard comercial' })).toBeVisible()
   await expect(page.getByTestId('crm-contexto-empresa')).toContainText('Sky Group')
+  await abrirCategoriaCrm(page, 'Gestión comercial')
   await expect(page.getByRole('link', { name: 'Clientes', exact: true })).toBeVisible()
+  await abrirCategoriaCrm(page, 'Oportunidades')
   await expect(page.getByRole('link', { name: 'Oportunidades comerciales', exact: true })).toBeVisible()
 
+  await abrirCategoriaCrm(page, 'Gestión comercial')
   await page.getByRole('link', { name: 'Clientes', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/clientes$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Clientes' })).toBeVisible()
@@ -173,6 +183,7 @@ test('presenta el dashboard CRM local y abre un reporte comercial independiente 
   await expect(dashboard.locator('[data-testid="widget-panel"][data-indicador-estado="vacio"]')).toHaveCount(1)
   await expect(dashboard.getByRole('heading', { name: 'Oportunidades por etapa actual' })).toBeVisible()
   await expect(dashboard.getByTestId('grafico-base')).toHaveCount(6)
+  await abrirCategoriaCrm(page, 'Análisis')
   await page.getByRole('link', { name: 'Reportes CRM', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/reportes$/)
   const enlaceReporteOportunidades = page.locator('a[href="/crm/reportes/oportunidades"]')
@@ -256,6 +267,7 @@ test('flujo local de listado, creación y edición comercial sin tráfico API', 
   await page.getByTestId('ingresar-demostracion').click()
   await expect(page).toHaveURL(/\/panel$/)
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Gestión comercial')
   await page.getByRole('link', { name: 'Empresas', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/empresas$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Empresas y cuentas comerciales' })).toBeVisible()
@@ -295,6 +307,7 @@ test('flujos locales de clientes y contactos validan relaciones, edición, idiom
   await page.getByTestId('ingresar-demostracion').click()
   await expect(page).toHaveURL(/\/panel$/)
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Gestión comercial')
   await page.getByRole('link', { name: 'Clientes', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/clientes$/)
   await expect(page.getByRole('row', { name: /Distribuidora Ejemplo del Valle/ })).toBeVisible()
@@ -313,6 +326,7 @@ test('flujos locales de clientes y contactos validan relaciones, edición, idiom
   await expect(page.getByText('Cliente individual actualizado')).toBeVisible()
 
   await page.getByRole('link', { name: 'CRM', exact: true }).click()
+  await abrirCategoriaCrm(page, 'Gestión comercial')
   await page.getByRole('link', { name: 'Contactos', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/contactos$/)
   await expect(page.getByRole('row', { name: /Patricia Muestra/ })).toBeVisible()
@@ -347,6 +361,7 @@ test('flujo local de prospectos conserva calificación, presupuesto decimal y re
   await page.goto('/autenticacion/iniciar-sesion')
   await page.getByTestId('ingresar-demostracion').click()
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Captación')
   await page.getByRole('link', { name: 'Prospectos', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/prospectos$/)
   await expect(page.getByRole('row', { name: /Consulta comercial de demostración/ })).toBeVisible()
@@ -388,6 +403,7 @@ test('flujo local de oportunidades crea y edita y el pipeline confirma transicio
   await page.goto('/autenticacion/iniciar-sesion')
   await page.getByTestId('ingresar-demostracion').click()
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Oportunidades')
   await page.getByRole('link', { name: 'Oportunidades comerciales', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/oportunidades$/)
   await expect(page.getByRole('row', { name: /Negociación de servicio sintético/ })).toBeVisible()
@@ -424,6 +440,7 @@ test('flujo local de oportunidades crea y edita y el pipeline confirma transicio
   await expect(page.getByText('Oportunidad Playwright editada')).toBeVisible()
 
   await page.getByRole('link', { name: 'CRM', exact: true }).click()
+  await abrirCategoriaCrm(page, 'Oportunidades')
   await page.getByRole('link', { name: 'Pipeline de ventas', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/pipeline$/)
   const tablero = page.getByTestId('tablero-pipeline')
@@ -452,6 +469,7 @@ test('flujo local de llamadas programa, inicia, finaliza y registra resultado si
   await page.goto('/autenticacion/iniciar-sesion')
   await page.getByTestId('ingresar-demostracion').click()
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Actividades')
   await page.getByRole('link', { name: 'Llamadas', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/llamadas$/)
   await expect(page.getByRole('row', { name: /Seguimiento de propuesta comercial/ })).toBeVisible()
@@ -503,6 +521,7 @@ test('seguimientos y actividades usan CRUD compartido, agenda y relaciones expl�
   await page.goto('/autenticacion/iniciar-sesion')
   await page.getByTestId('ingresar-demostracion').click()
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Actividades')
   await page.getByRole('link', { name: 'Llamadas', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/llamadas$/)
   const filaLlamada = page.getByRole('row', { name: /Seguimiento de propuesta comercial/ })
@@ -553,6 +572,7 @@ test('tareas comerciales soportan CRUD, vencimiento, ciclo de vida, asignaciones
   await page.goto('/autenticacion/iniciar-sesion')
   await page.getByTestId('ingresar-demostracion').click()
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Actividades')
   await page.getByRole('link', { name: 'Tareas', exact: true }).first().click()
   await expect(page).toHaveURL(/\/crm\/tareas$/)
   await expect(page.getByRole('row', { name: /Preparar propuesta comercial/ })).toBeVisible()
@@ -599,6 +619,7 @@ test('tareas comerciales soportan CRUD, vencimiento, ciclo de vida, asignaciones
   await expect(page.getByRole('row', { name: /Tarea Playwright de asignación/ })).toHaveCount(0)
 
   await page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCategoriaCrm(page, 'Análisis')
   await page.getByRole('link', { name: 'Historial comercial', exact: true }).click()
   await expect(page).toHaveURL(/\/crm\/historial$/)
   await expect(page.getByRole('heading', { name: 'Historial comercial' })).toBeVisible()

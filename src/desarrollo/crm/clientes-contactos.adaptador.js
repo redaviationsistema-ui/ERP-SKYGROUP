@@ -1,3 +1,9 @@
+import {
+  actorLlamadaConfirmado, errorVinculoLlamada, filtrarLlamadasAutorizadas,
+  obtenerContextoCotizacionLlamada, verificarLlamadaVinculada,
+} from './llamadas-cotizacion.demostracion'
+import { lineasNegocioDemostracionAdaptador } from './lineas-negocio.adaptador'
+import { SIN_LINEA_NEGOCIO, TODAS_LINEAS_NEGOCIO } from '@/modulos/crm/configuraciones/clasificacion-comercial.configuracion'
 import { ClienteCreacionSchema, ClienteLecturaSchema } from '@/modulos/crm/contratos/clientes.contratos'
 import { ContactoCreacionSchema, ContactoLecturaSchema } from '@/modulos/crm/contratos/contactos.contratos'
 import { ProspectoCreacionSchema, ProspectoLecturaSchema } from '@/modulos/crm/contratos/prospectos.contratos'
@@ -49,11 +55,11 @@ const esquemas = Object.freeze({
     { id: 'demo-contacto-2', nombre: 'Rafael', apellidos: 'Modelo', cargo: 'Operaciones', empresa: { id: 'demo-empresa-2', nombre: 'Muestra Norte' }, cliente: null, correoElectronico: 'rafael@example.invalid', telefono: null, canalContactoPreferido: null, contactoPrincipal: false, estado: 'activo', observaciones: 'Contacto ficticio.', metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } },
   ] },
   prospectos: { lectura: ProspectoLecturaSchema, creacion: ProspectoCreacionSchema, iniciales: [
-    { id: 'demo-prospecto-1', nombre: 'Consulta comercial de demostración', empresaComercial: { id: 'demo-empresa-1', nombre: 'Horizonte Demo' }, datosContacto: { correoElectronico: 'prospecto1@example.invalid', telefono: '+52 55 0000 0301' }, origenComercial: 'referencia-demo', categoriaInteres: 'categoria-demo-1', productoServicioSolicitado: 'Servicio de ejemplo', presupuestoEstimado: { valor: '0', moneda: 'MXN' }, calificacionComercial: 'calificacion-demo-1', estado: 'estado-demo-1', ejecutivoAsignado: null, fechaProximoSeguimiento: '2026-12-15', observaciones: 'Presupuesto igual a cero declarado para datos sintéticos.', metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } },
+    { id: 'demo-prospecto-1', lineaNegocioId: 'demo-linea-negocio-1', solicitudComercialId: 'demo-solicitud-comercial-1', nombre: 'Consulta comercial de demostración', empresaComercial: { id: 'demo-empresa-1', nombre: 'Horizonte Demo' }, datosContacto: { correoElectronico: 'prospecto1@example.invalid', telefono: '+52 55 0000 0301' }, origenComercial: 'referencia-demo', categoriaInteres: 'categoria-demo-1', productoServicioSolicitado: 'Servicio de ejemplo', presupuestoEstimado: { valor: '0', moneda: 'MXN' }, calificacionComercial: 'calificacion-demo-1', estado: 'estado-demo-1', ejecutivoAsignado: null, fechaProximoSeguimiento: '2026-12-15', observaciones: 'Presupuesto igual a cero declarado para datos sintéticos.', metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } },
     { id: 'demo-prospecto-2', nombre: 'Solicitud inicial de muestra', empresaComercial: null, datosContacto: { correoElectronico: 'prospecto2@example.invalid', telefono: null }, origenComercial: null, categoriaInteres: null, productoServicioSolicitado: null, presupuestoEstimado: null, calificacionComercial: null, estado: 'estado-demo-1', ejecutivoAsignado: null, fechaProximoSeguimiento: null, observaciones: null, metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } },
   ] },
   oportunidades: { lectura: OportunidadLecturaSchema, creacion: OportunidadCreacionSchema, iniciales: [
-    { id: 'demo-oportunidad-1', titulo: 'Negociación de servicio sintético', empresa: { id: 'demo-empresa-1', nombre: 'Horizonte Demo' }, cliente: { id: 'demo-cliente-1', nombre: 'Distribuidora Ejemplo del Valle' }, prospecto: { id: 'demo-prospecto-1', nombre: 'Consulta comercial de demostración' }, categoriaComercial: 'categoria-demo-1', productoServicio: 'Servicio de ejemplo', etapaComercial: 'negociacion', estado: 'abierta', importeEstimado: { valor: '250000.00', moneda: 'MXN' }, probabilidad: 60, fechaEstimadaCierre: '2026-12-30', ejecutivoResponsable: null, fechaProximoSeguimiento: '2026-12-15', observaciones: 'Registro sintético para demostración; no representa una venta.', metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } },
+    { id: 'demo-oportunidad-1', lineaNegocioId: 'demo-linea-negocio-1', solicitudComercialId: 'demo-solicitud-comercial-1', titulo: 'Negociación de servicio sintético', empresa: { id: 'demo-empresa-1', nombre: 'Horizonte Demo' }, cliente: { id: 'demo-cliente-1', nombre: 'Distribuidora Ejemplo del Valle' }, prospecto: { id: 'demo-prospecto-1', nombre: 'Consulta comercial de demostración' }, categoriaComercial: 'categoria-demo-1', productoServicio: 'Servicio de ejemplo', etapaComercial: 'negociacion', estado: 'abierta', importeEstimado: { valor: '250000.00', moneda: 'MXN' }, probabilidad: 60, fechaEstimadaCierre: '2026-12-30', ejecutivoResponsable: null, fechaProximoSeguimiento: '2026-12-15', observaciones: 'Registro sintético para demostración; no representa una venta.', metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } },
     { id: 'demo-oportunidad-2', titulo: 'Propuesta comercial ficticia', empresa: { id: 'demo-empresa-2', nombre: 'Muestra Norte' }, cliente: null, prospecto: null, categoriaComercial: 'categoria-demo-2', productoServicio: 'Producto de muestra', etapaComercial: 'propuesta', estado: 'abierta', importeEstimado: { valor: '0', moneda: 'USD' }, probabilidad: null, fechaEstimadaCierre: null, ejecutivoResponsable: null, fechaProximoSeguimiento: null, observaciones: null, metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } },
     { id: 'demo-oportunidad-3', titulo: 'Oportunidad sin importe', empresa: null, cliente: null, prospecto: { id: 'demo-prospecto-2', nombre: 'Solicitud inicial de muestra' }, categoriaComercial: null, productoServicio: null, etapaComercial: 'nueva', estado: 'abierta', importeEstimado: null, probabilidad: null, fechaEstimadaCierre: null, ejecutivoResponsable: null, fechaProximoSeguimiento: null, observaciones: null, metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } },
   ] },
@@ -80,15 +86,24 @@ const esquemas = Object.freeze({
 
 const colecciones = new Map()
 const secuencias = new Map()
+const recursosClasificables = new Set(['prospectos', 'oportunidades'])
+function sucursalComercial(contexto) {
+  return contexto?.sucursalId ?? IDENTIFICADOR_SUCURSAL_DEMOSTRACION
+}
 function contextoEmpresa(contexto) { return typeof contexto === 'object' && contexto !== null ? contexto.empresaId : contexto }
 function claveColeccion(recurso, contexto) {
+  if (recursosClasificables.has(recurso)) return JSON.stringify([recurso, contextoEmpresa(contexto), sucursalComercial(contexto)])
   if (recurso === 'tareas' && typeof contexto === 'object' && contexto !== null) return `${recurso}:${contexto.empresaId}:${contexto.sucursalId}:${contexto.usuarioId}`
   return `${recurso}:${String(contextoEmpresa(contexto))}`
 }
 function obtener(recurso, contexto) {
   if (contexto == null) throw new Error('Se requiere contexto empresarial confirmado.')
   const clave = claveColeccion(recurso, contexto)
-  if (!colecciones.has(clave)) colecciones.set(clave, esquemas[recurso].iniciales.map((registro) => esquemas[recurso].lectura.parse(structuredClone(registro))))
+  if (!colecciones.has(clave)) {
+    const iniciales = recursosClasificables.has(recurso) && sucursalComercial(contexto) !== IDENTIFICADOR_SUCURSAL_DEMOSTRACION
+      ? [] : esquemas[recurso].iniciales
+    colecciones.set(clave, iniciales.map((registro) => esquemas[recurso].lectura.parse(structuredClone(registro))))
+  }
   return colecciones.get(clave)
 }
 
@@ -137,6 +152,7 @@ export async function consultarDatosDashboardDemostracion(contexto, filtros = {}
   const registros = Object.fromEntries(nombresRecursos.map((recurso) => [
     recurso,
     structuredClone(obtener(recurso, contexto).filter((registro) => {
+      if (recurso === 'llamadas' && registro.cotizacion) return false
       if (filtros.estado && registro.estado !== filtros.estado) return false
       if (filtros.etapa && registro.etapaComercial !== filtros.etapa) return false
       if (filtros.origen && registro.origenComercial !== filtros.origen) return false
@@ -202,6 +218,12 @@ function etiqueta(registro) { return [registro.nombre, registro.apellidos, regis
 function valorRuta(registro, ruta) { return ruta.split('.').reduce((valor, segmento) => valor?.[segmento], registro) }
 function fechaSiguiente(fecha) { const [anio, mes, dia] = fecha.split('-').map(Number); const siguiente = new Date(Date.UTC(anio, mes - 1, dia + 1, 12)); return `${siguiente.getUTCFullYear()}-${String(siguiente.getUTCMonth() + 1).padStart(2, '0')}-${String(siguiente.getUTCDate()).padStart(2, '0')}` }
 function filtroCoincide(recurso, registro, campo, valor, contexto) {
+  if (recurso === 'llamadas' && ['cotizacion.id', 'ejecutivoHistorico'].includes(campo)) {
+    const id = idRelacion(valorRuta(registro, campo))
+    return id != null && valor != null && String(id) === String(valor)
+  }
+  if (campo === 'lineaNegocioId' && valor === TODAS_LINEAS_NEGOCIO) return true
+  if (campo === 'lineaNegocioId' && valor === SIN_LINEA_NEGOCIO) return registro.lineaNegocioId == null
   if (recurso === 'tareas' && ['venceDesde', 'venceHasta'].includes(campo)) {
     if (!registro.venceEn) return false
     const zona = contexto?.zonaHoraria
@@ -212,7 +234,29 @@ function filtroCoincide(recurso, registro, campo, valor, contexto) {
   return String(idRelacion(valorRuta(registro, campo)) ?? '').toLocaleLowerCase() === String(valor).toLocaleLowerCase()
 }
 function errorNoEncontrado() { return Object.assign(new Error('El registro no existe en la demostración local.'), { api: { tipo: 'noEncontrado', estado: 404, claveMensaje: 'errores.api.noEncontrado' } }) }
-async function validarRelaciones(recurso, registro, contexto) {
+async function validarClasificacion(registro, contexto, anterior) {
+  for (const campo of ['lineaNegocioId', 'solicitudComercialId']) {
+    const id = registro[campo]
+    if (id == null || String(id) === String(anterior?.[campo])) continue
+    try {
+      if (!contexto?.empresaId || !contexto?.sucursalId) throw new Error('Contexto incompleto.')
+      if (campo === 'lineaNegocioId') {
+        const { datos } = await lineasNegocioDemostracionAdaptador.consultar(contexto, id)
+        if (!datos.activo) throw new Error('Línea inactiva.')
+      } else {
+        const { solicitudesComercialesDemostracionAdaptador } = await import('./solicitudes-comerciales.adaptador')
+        await solicitudesComercialesDemostracionAdaptador.consultar(contexto, id)
+      }
+    } catch {
+      throw Object.assign(new Error('La referencia comercial no está disponible en el contexto actual.'), {
+        api: { tipo: 'validacion', estado: 422, claveMensaje: 'crm.validaciones.relacionNoDisponible', erroresCampos: { [campo]: ['crm.validaciones.relacionNoDisponible'] } },
+      })
+    }
+  }
+}
+
+async function validarRelaciones(recurso, registro, contexto, anterior) {
+  if (recursosClasificables.has(recurso)) await validarClasificacion(registro, contexto, anterior)
   if (recurso === 'tareas') {
     const empresaId = contextoEmpresa(contexto)
     const relaciones = [
@@ -376,9 +420,11 @@ function crearAdaptador(recurso) {
   return Object.freeze({
     async listar(contexto, parametros = {}, { signal } = {}) {
       revisar(signal)
-      let registros = obtener(recurso, contexto).filter((registro) => {
+      const disponibles = obtener(recurso, contexto)
+      const autorizados = recurso === 'llamadas' ? await filtrarLlamadasAutorizadas(contexto, disponibles, signal) : disponibles
+      let registros = autorizados.filter((registro) => {
         const termino = String(parametros.search ?? '').toLocaleLowerCase()
-        const texto = `${etiqueta(registro)} ${registro.titulo ?? ''} ${registro.asunto ?? ''} ${registro.datosContacto?.correoElectronico ?? registro.correoElectronico ?? ''} ${registro.tipoCliente ?? ''}`.toLocaleLowerCase()
+        const texto = `${etiqueta(registro)} ${registro.titulo ?? ''} ${registro.asunto ?? ''} ${registro.datosContacto?.correoElectronico ?? registro.correoElectronico ?? ''} ${registro.tipoCliente ?? ''}${recurso === 'llamadas' ? ` ${registro.telefono ?? ''} ${registro.cotizacion?.folio ?? ''}` : ''}`.toLocaleLowerCase()
         return (!termino || texto.includes(termino)) && Object.entries(parametros.filter ?? {}).every(([campo, valor]) => filtroCoincide(recurso, registro, campo, valor, contexto))
       })
       const orden = String(parametros.sort ?? '').split(',').filter(Boolean)
@@ -399,16 +445,22 @@ function crearAdaptador(recurso) {
       revisar(signal)
       const registro = obtener(recurso, contexto).find((item) => String(item.id) === String(id))
       if (!registro) throw errorNoEncontrado()
+      if (recurso === 'llamadas') await verificarLlamadaVinculada(contexto, registro, { signal })
       return { datos: structuredClone(registro), estado: 200 }
     },
     async crear(contexto, datos, { signal } = {}) {
       revisar(signal)
-      const validos = esquemas[recurso].creacion.parse(datos)
+      const entrada = esquemas[recurso].creacion.parse(datos)
+      const { cotizacionId, claveProgramacion, ...validos } = entrada
+      const vinculo = recurso === 'llamadas' && cotizacionId != null
+        ? await obtenerContextoCotizacionLlamada(contexto, cotizacionId, { escritura: true, signal }) : null
+      if (vinculo) {
+        validos.cliente ??= vinculo.cliente
+        validos.contacto ??= vinculo.contacto
+        validos.responsableComercial = null
+      }
       await validarRelaciones(recurso, validos, contexto)
-      const clave = claveColeccion(recurso, contexto)
-      const secuencia = (secuencias.get(clave) ?? esquemas[recurso].iniciales.length) + 1
-      secuencias.set(clave, secuencia)
-      const prefijo = ({ oportunidades: 'oportunidad', actividades: 'actividad', tareas: 'tarea' })[recurso] ?? recurso.slice(0, -1)
+      revisar(signal)
       const datosRelacionados = recurso === 'llamadas'
         ? { ...validos, ...await presentarRelacionesLlamada(validos, contexto) }
       : recurso === 'tareas'
@@ -416,7 +468,23 @@ function crearAdaptador(recurso) {
         : ['seguimientos', 'actividades'].includes(recurso)
           ? { ...validos, ...await presentarReferenciasActividad(recurso, validos, contexto) }
           : validos
-      const registro = esquemas[recurso].lectura.parse({ ...datosRelacionados, id: `demo-${prefijo}-${secuencia}`, metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } })
+      revisar(signal)
+      if (recurso === 'llamadas') contexto?.confirmarContextoLocal?.()
+      if (vinculo) {
+        const claveEnvio = JSON.stringify([contexto.empresaId, contexto.sucursalId, contexto.usuarioId, claveProgramacion])
+        if (programacionesVinculadas.has(claveEnvio)) throw errorVinculoLlamada(409)
+        programacionesVinculadas.add(claveEnvio)
+        Object.assign(datosRelacionados, {
+          cotizacion: vinculo.cotizacion, ejecutivoHistorico: vinculo.ejecutivoHistorico,
+          autorRegistro: actorLlamadaConfirmado(contexto), ejecutorLlamada: null,
+        })
+      }
+      const clave = claveColeccion(recurso, contexto)
+      const secuencia = (secuencias.get(clave) ?? esquemas[recurso].iniciales.length) + 1
+      secuencias.set(clave, secuencia)
+      const prefijo = ({ oportunidades: 'oportunidad', actividades: 'actividad', tareas: 'tarea' })[recurso] ?? recurso.slice(0, -1)
+      const registro = esquemas[recurso].lectura.parse({ ...datosRelacionados, id: recursosClasificables.has(recurso) && sucursalComercial(contexto) !== IDENTIFICADOR_SUCURSAL_DEMOSTRACION
+        ? crypto.randomUUID() : `demo-${prefijo}-${secuencia}`, metadatos: { creadoEn: fechaDemo, actualizadoEn: fechaDemo } })
       obtener(recurso, contexto).push(registro)
       registrarMutacionComercial(contexto, recurso, null, registro, 'registroCreado')
       return { datos: structuredClone(registro), estado: 201 }
@@ -427,8 +495,13 @@ function crearAdaptador(recurso) {
       const indice = registros.findIndex((item) => String(item.id) === String(id))
       if (indice < 0) throw errorNoEncontrado()
       const anterior = registros[indice]
+      if (recurso === 'llamadas' && anterior.cotizacion) {
+        await verificarLlamadaVinculada(contexto, anterior, { escritura: true, signal })
+        if (anterior.estado !== 'programada') throw errorVinculoLlamada(409)
+      }
       const validos = (esquemas[recurso].actualizacion ?? esquemas[recurso].creacion).parse(datos)
-      await validarRelaciones(recurso, validos, contexto)
+      await validarRelaciones(recurso, validos, contexto, anterior)
+      revisar(signal)
       const datosRelacionados = recurso === 'llamadas'
         ? { ...validos, ...await presentarRelacionesLlamada(validos, contexto) }
         : recurso === 'tareas'
@@ -436,6 +509,12 @@ function crearAdaptador(recurso) {
         : ['seguimientos', 'actividades'].includes(recurso)
           ? { ...validos, ...await presentarReferenciasActividad(recurso, validos, contexto) }
           : validos
+      revisar(signal)
+      if (recurso === 'llamadas') {
+        contexto?.confirmarContextoLocal?.()
+        if (registros[indice] !== anterior) throw errorVinculoLlamada(409)
+        if (anterior.cotizacion) datosRelacionados.responsableComercial = anterior.responsableComercial
+      }
       const registro = esquemas[recurso].lectura.parse({ ...registros[indice], ...datosRelacionados, id: registros[indice].id, metadatos: { ...registros[indice].metadatos, actualizadoEn: fechaDemo } })
       registros[indice] = registro
       registrarMutacionComercial(contexto, recurso, anterior, registro)
@@ -473,9 +552,10 @@ export const oportunidadesDemostracionAdaptador = Object.freeze({
   },
 })
 
+const programacionesVinculadas = new Set()
 const llamadasBase = crearAdaptador('llamadas')
 const mutacionesLlamadasActivas = new Set()
-function operarLlamada(contexto, id, operacion, cambio) {
+async function operarLlamada(contexto, id, operacion, cambio) {
   revisar()
   const clave = `${claveColeccion('llamadas', contexto)}:${String(id)}`
   if (mutacionesLlamadasActivas.has(clave)) throw Object.assign(new Error('Ya hay una operación de llamada en curso.'), { api: { tipo: 'conflicto', estado: 409, claveMensaje: 'crm.llamadas.errores.mutacionEnCurso' } })
@@ -485,6 +565,11 @@ function operarLlamada(contexto, id, operacion, cambio) {
     const indice = registros.findIndex((registro) => String(registro.id) === String(id))
     if (indice < 0) throw errorNoEncontrado()
     const actual = registros[indice]
+    if (actual.cotizacion) {
+      await verificarLlamadaVinculada(contexto, actual, { escritura: true })
+      if (registros[indice] !== actual) throw errorVinculoLlamada(409)
+    }
+    contexto?.confirmarContextoLocal?.()
     const transicion = transicionLlamadaPermitida(operacion, actual.estado)
     if (!transicion) throw Object.assign(new Error('La transición del ciclo de vida no está permitida.'), { api: { tipo: 'validacion', estado: 422, claveMensaje: 'crm.llamadas.errores.transicionNoPermitida' } })
     const actualizado = LlamadaLecturaSchema.parse({ ...actual, ...cambio(actual), estado: transicion.destino, metadatos: { ...actual.metadatos, actualizadoEn: new Date().toISOString() } })
@@ -501,8 +586,14 @@ function operarLlamada(contexto, id, operacion, cambio) {
 
 export const llamadasDemostracionAdaptador = Object.freeze({
   ...llamadasBase,
+  async consultarCotizacionLlamada(contexto, id, opciones) {
+    return { datos: await obtenerContextoCotizacionLlamada(contexto, id, opciones), estado: 200 }
+  },
   iniciar(contexto, id) {
-    return operarLlamada(contexto, id, 'iniciar', () => RegistroInicioLlamadaSchema.parse({ fechaHoraInicioReal: new Date().toISOString() }))
+    return operarLlamada(contexto, id, 'iniciar', (actual) => ({
+      ...RegistroInicioLlamadaSchema.parse({ fechaHoraInicioReal: new Date().toISOString() }),
+      ...(actual.cotizacion ? { ejecutorLlamada: actorLlamadaConfirmado(contexto) } : {}),
+    }))
   },
   finalizar(contexto, id) {
     return operarLlamada(contexto, id, 'finalizar', (actual) => {
@@ -523,6 +614,8 @@ export const llamadasDemostracionAdaptador = Object.freeze({
     const validado = RegistroResultadoLlamadaSchema.parse(datos)
     return operarLlamada(contexto, id, 'registrarResultado', (actual) => {
       if (actual.estado !== 'completada') throw Object.assign(new Error('El resultado se registra después de finalizar la llamada.'), { api: { tipo: 'conflicto', estado: 409, claveMensaje: 'crm.llamadas.errores.resultadoNoDisponible' } })
+      if (actual.cotizacion && actual.resultado === validado.resultado
+        && (validado.observaciones === undefined || actual.observaciones === validado.observaciones)) throw errorVinculoLlamada(409)
       return validado
     })
   },

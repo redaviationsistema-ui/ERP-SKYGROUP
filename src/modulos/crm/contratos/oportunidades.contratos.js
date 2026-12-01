@@ -6,10 +6,13 @@ import {
   EstadoComercialSchema,
   FechaCalendarioCrmSchema,
   ImporteMonetarioCrmSchema,
+  IdentificadorCrmSchema,
   ReferenciaEntidadCrmSchema,
 } from './crm.contratos'
 
 const camposOportunidad = z.strictObject({
+  lineaNegocioId: IdentificadorCrmSchema.nullable().optional(),
+  solicitudComercialId: IdentificadorCrmSchema.nullable().optional(),
   titulo: z.string().trim().min(1),
   cliente: ReferenciaEntidadCrmSchema.nullable().optional(),
   empresa: ReferenciaEntidadCrmSchema.nullable().optional(),
@@ -34,7 +37,7 @@ export const OportunidadLecturaSchema = crearContratoLectura(camposOportunidad)
 /** Conserva identificadores de relaciones y presupuestos decimales tal como los define el contrato. */
 export function normalizarFormularioOportunidad(valores) {
   const datos = structuredClone(valores)
-  for (const campo of ['cliente', 'empresa', 'prospecto', 'categoriaComercial', 'estado', 'ejecutivoResponsable', 'productoServicio', 'fechaEstimadaCierre', 'fechaProximoSeguimiento', 'observaciones']) {
+  for (const campo of ['lineaNegocioId', 'solicitudComercialId', 'cliente', 'empresa', 'prospecto', 'categoriaComercial', 'estado', 'ejecutivoResponsable', 'productoServicio', 'fechaEstimadaCierre', 'fechaProximoSeguimiento', 'observaciones']) {
     if (datos[campo] === '') datos[campo] = null
   }
   if (datos.probabilidad === '') datos.probabilidad = null

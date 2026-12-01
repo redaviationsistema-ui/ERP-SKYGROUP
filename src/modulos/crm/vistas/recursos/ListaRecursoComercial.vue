@@ -1,4 +1,6 @@
 <script setup>
+import { useCatalogoLineasSolicitud } from '../../composables/useCatalogoLineasSolicitud'
+import { configurarFiltroLinea } from '../../configuraciones/clasificacion-comercial.configuracion'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -33,6 +35,7 @@ const filtrosAbiertos = ref(false)
 const esCliente = propiedades.recurso === 'clientes'
 const esProspecto = propiedades.recurso === 'prospectos'
 const esOportunidad = propiedades.recurso === 'oportunidades'
+const catalogo = useCatalogoLineasSolicitud({ incluirInactivas: true, habilitado: esProspecto || esOportunidad })
 const entidad = esCliente ? 'cliente' : esProspecto ? 'prospecto' : esOportunidad ? 'oportunidad' : 'contacto'
 const titulo = `crm.${propiedades.recurso}.titulo`
 const listado = esCliente ? clientesListado : esProspecto ? prospectosListado : esOportunidad ? oportunidadesListado : contactosListado
@@ -41,10 +44,14 @@ const nombresFiltro = Object.fromEntries(definicionesFiltros.map(({ identificado
 const consulta = esCliente
   ? useClientes({ filtros: definicionesFiltros, camposPermitidos: ['tipoCliente', 'nombre', 'razonSocial', 'pais', 'estado'], busqueda: { debounce: true, intervalo: 350 } })
   : esProspecto
-    ? useProspectos({ filtros: definicionesFiltros, camposPermitidos: ['nombre', 'estado', 'origenComercial'], busqueda: { debounce: true, intervalo: 350 } })
+    ? useProspectos({ filtros: definicionesFiltros, camposPermitidos: ['nombre', 'estado', 'origenComercial', 'lineaNegocioId'], busqueda: { debounce: true, intervalo: 350 } })
     : esOportunidad
-      ? useOportunidades({ filtros: definicionesFiltros, camposPermitidos: ['titulo', 'estado', 'etapaComercial'], busqueda: { debounce: true, intervalo: 350 } })
+      ? useOportunidades({ filtros: definicionesFiltros, camposPermitidos: ['titulo', 'estado', 'etapaComercial', 'lineaNegocioId'], busqueda: { debounce: true, intervalo: 350 } })
       : useContactos({ filtros: definicionesFiltros, camposPermitidos: ['nombre', 'apellidos', 'estado'], busqueda: { debounce: true, intervalo: 350 } })
+const configuracionesFiltros = computed(() => ({
+  ...Object.fromEntries(Object.entries(nombresFiltro).map(([id, claveTitulo]) => [id, { claveTitulo }])),
+  ...(esProspecto || esOportunidad ? { lineaNegocioId: configurarFiltroLinea(catalogo.lineas.value) } : {}),
+}))
 const registros = computed(() => consulta.coleccion.registros.value)
 const servicio = esCliente ? servicioClientes : esProspecto ? servicioProspectos : esOportunidad ? servicioOportunidades : servicioContactos
 const disponible = computed(() => demostracion.value || servicio.disponible)
@@ -72,7 +79,7 @@ watch(consulta.busqueda.terminoAplicado, cargar)
     </template>
     <template #filtros>
       <label class="busqueda-comercial">{{ t(`crm.${recurso}.buscar`) }}<input type="search" :value="consulta.busqueda.termino.value" @input="buscar"></label>
-      <FiltrosBase v-model:abierto="filtrosAbiertos" :modelo="consulta.filtros" :configuraciones="Object.fromEntries(Object.entries(nombresFiltro).map(([id, claveTitulo]) => [id, { claveTitulo }]))" @aplicar="cargar" />
+      <FiltrosBase v-model:abierto="filtrosAbiertos" :modelo="consulta.filtros" :configuraciones="configuracionesFiltros" @aplicar="cargar" />
     </template>
     <template #acciones-registro="{ identificador }">
       <BotonBase :etiqueta="t(`crm.${recurso}.detalle.accion`)" variante="secundario" apariencia="texto" @click="detalle(identificador)" />
@@ -82,6 +89,7 @@ watch(consulta.busqueda.terminoAplicado, cargar)
     <template #celda-cliente="{ registro }">{{ registro.cliente?.nombre ?? registro.cliente?.id ?? '—' }}</template>
     <template #celda-presupuesto="{ registro }">{{ presentarPresupuesto(registro.presupuestoEstimado, formatos.idioma.value) }}</template>
     <template #celda-importe="{ registro }">{{ presentarPresupuesto(registro.importeEstimado, formatos.idioma.value) }}</template>
+    <template #celda-lineaNegocio="{ registro }">{{ catalogo.nombreLinea(registro.lineaNegocioId) ?? t('crm.clasificacion.sinLinea') }}</template>
     <template #celda-categoria="{ registro }">{{ etiquetaCatalogo(registro.categoriaComercial ?? registro.categoriaInteres) }}</template>
     <template #celda-calificacion="{ registro }">{{ etiquetaCatalogo(registro.calificacionComercial) }}</template>
     <template #celda-estado="{ registro }">{{ etiquetaCatalogo(registro.estado) }}</template>

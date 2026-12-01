@@ -22,11 +22,11 @@ const indicador = (identificador, valor, opciones = {}) => ({
 let pinia
 let router
 
-async function montarResumenes({ indicadores = [], resumenes, erroresPorSeccion } = {}) {
+async function montarResumenes({ indicadores = [], resumenes, erroresPorSeccion, permisos = [] } = {}) {
   pinia = crearPiniaPrueba()
   setActivePinia(pinia)
   useAlmacenSesion(pinia).$patch({
-    usuario: { id: 'usuario-resumen', permisos: [], roles: [] },
+    usuario: { id: 'usuario-resumen', permisos, roles: [] },
     sesion: { autenticada: true, contextoEmpresarial: contexto },
     estado: 'autenticada',
   })
@@ -71,6 +71,7 @@ describe('resúmenes empresariales del panel', () => {
 
   it('reutiliza indicadores ya consultados, conserva cero y no reemplaza un valor con datos duplicados', async () => {
     const obtener = await montarResumenes({
+      permisos: ['crm.consultar'],
       indicadores: [indicador('indicador-ventas', '120000.00'), indicador('indicador-clientes', '0')],
       resumenes: [{
         identificador: 'ventas', indicadores: [indicador('indicador-ventas', '999999.00')],
@@ -88,6 +89,7 @@ describe('resúmenes empresariales del panel', () => {
 
   it('aísla resumen incompatible y contexto o periodo distintos sin afectar otros módulos', async () => {
     const obtener = await montarResumenes({
+      permisos: ['crm.consultar'],
       indicadores: [indicador('indicador-clientes', '42')],
       resumenes: [
         { identificador: 'ventas', indicadores: 'formato incompatible' },

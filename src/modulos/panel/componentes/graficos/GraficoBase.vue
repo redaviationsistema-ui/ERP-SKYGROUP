@@ -16,12 +16,12 @@ import {
 } from 'chart.js'
 import { useI18n } from 'vue-i18n'
 import { useFormatosRegionales } from '@/compartido/composables/useFormatosRegionales'
-import { usePreferencias } from '@/compartido/composables/usePreferencias'
 import { presentarValorIndicador } from '../../utilidades/presentarIndicador'
 
 Chart.register(ArcElement, BarController, BarElement, CategoryScale, DoughnutController, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip)
 
 const propiedades = defineProps({
+  compacto: { type: Boolean, default: false },
   tipo: { type: String, required: true, validator: (valor) => ['linea', 'barras', 'circular', 'dona'].includes(valor) },
   etiquetas: { type: Array, default: () => [] },
   series: { type: Array, default: () => [] },
@@ -32,7 +32,7 @@ const propiedades = defineProps({
 
 const canvas = ref(null)
 const formatos = useFormatosRegionales()
-const preferencias = usePreferencias()
+const revisionTema = ref(0)
 const { t, te } = useI18n({ useScope: 'global' })
 let instancia = null
 let observarTema = null
@@ -56,7 +56,7 @@ function presentarFila(fila) {
 
 const tipoChart = computed(() => ({ linea: 'line', barras: 'bar', circular: 'pie', dona: 'doughnut' })[propiedades.tipo])
 const paleta = computed(() => {
-  void preferencias.tema.value
+  void revisionTema.value
   if (typeof document === 'undefined') return ['#1e3a5f', '#0369a1', '#64748b', '#b45309', '#15803d', '#7c3aed']
   const estilos = getComputedStyle(document.documentElement)
   return ['--erp-color-primario', '--erp-color-informacion', '--erp-color-secundario', '--erp-color-advertencia', '--erp-color-correcto', '--erp-color-error']
@@ -86,15 +86,19 @@ const valoresChart = computed(() => propiedades.series.map((serie, indice) => {
   }
 }))
 const opcionesChart = computed(() => {
-  const texto = paleta.value[2]
-  const rejilla = paleta.value[2]
+  void revisionTema.value
+  const estilos = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement)
+  const texto = propiedades.compacto ? estilos?.getPropertyValue('--erp-color-texto').trim() || paleta.value[2] : paleta.value[2]
+  const rejilla = estilos?.getPropertyValue('--erp-color-borde').trim() || `${paleta.value[2]}33`
+  const cantidadesEnteras = propiedades.compacto && propiedades.series.length > 0
+    && propiedades.series.every((serie) => serie.tipoDato === 'cantidad' && serie.valores.every((valor) => valor == null || Number.isInteger(valor)))
   return {
     responsive: true,
     maintainAspectRatio: false,
     animation: false,
     interaction: { mode: 'nearest', intersect: propiedades.tipo === 'dona' || propiedades.tipo === 'circular' },
     plugins: {
-      legend: { display: true, position: 'bottom', labels: { color: texto, usePointStyle: true, boxWidth: 8, padding: 16 } },
+      legend: { display: true, position: 'bottom', labels: { color: texto, usePointStyle: true, boxWidth: 8, padding: propiedades.compacto ? 8 : 16, ...(propiedades.compacto ? { font: { size: 11 } } : {}) } },
       tooltip: {
         callbacks: {
           label(contexto) {
@@ -121,12 +125,13 @@ const opcionesChart = computed(() => {
           beginAtZero: true,
           ticks: {
             color: texto,
+            ...(cantidadesEnteras ? { precision: 0 } : {}),
             callback(valor) {
               if (tipoDato.value === 'monetario' && moneda.value) return formatos.formatearMoneda(Number(valor), moneda.value)
               return formatos.formatearNumero(Number(valor))
             },
           },
-          grid: { color: `${rejilla}33` },
+          grid: { color: propiedades.compacto ? rejilla : `${paleta.value[2]}33` },
         },
       },
     }),
@@ -156,14 +161,14 @@ function actualizarInstancia() {
   instancia.update('none')
 }
 
-watch(() => [propiedades.tipo, propiedades.etiquetas, propiedades.series, preferencias.tema.value, formatos.idioma.value], () => {
+watch(() => [propiedades.compacto, propiedades.tipo, propiedades.etiquetas, propiedades.series, revisionTema.value, formatos.idioma.value], () => {
   void nextTick(actualizarInstancia)
 }, { deep: true, flush: 'post' })
 
 onMounted(() => {
   void nextTick(actualizarInstancia)
   if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
-    observarTema = new MutationObserver(() => { void nextTick(actualizarInstancia) })
+    observarTema = new MutationObserver(() => { revisionTema.value += 1 })
     observarTema.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
   }
 })
@@ -174,7 +179,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="grafico-base" :data-tipo-grafico="tipo" data-testid="grafico-base">
+  <div class="grafico-base" :class="{ 'grafico-base--compacto': compacto }" :data-tipo-grafico="tipo" data-testid="grafico-base">
     <ul v-if="seriesConPeriodo.length" class="grafico-base__periodos" :aria-label="t('panel.graficos.periodosSeries')">
       <li v-for="serie in seriesConPeriodo" :key="serie.identificador">
         <span>{{ serie.etiqueta }}:</span> {{ presentarPeriodo(serie.periodo) }}
@@ -222,4 +227,6 @@ onBeforeUnmount(() => {
 .grafico-base__tabla-contenedor caption { padding: var(--erp-espacio-2); color: var(--erp-color-texto); font-weight: 600; text-align: start; }
 .grafico-base__tabla-contenedor th, .grafico-base__tabla-contenedor td { padding: var(--erp-espacio-2); border-block-start: var(--erp-borde-grosor) solid var(--erp-color-borde); text-align: start; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .grafico-base__lienzo { min-height: 12rem; aspect-ratio: 4 / 3; } }
+.grafico-base--compacto .grafico-base__lienzo { height: clamp(14rem, 23vw, 19rem); min-height: 0; max-height: none; aspect-ratio: auto; }
+.grafico-base--compacto[data-tipo-grafico="dona"] .grafico-base__lienzo { height: 16rem; }
 </style>

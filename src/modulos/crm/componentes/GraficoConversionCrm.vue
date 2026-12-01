@@ -13,10 +13,12 @@ const series = computed(() => [{ etiqueta: t('crm.reportes.conversionGrafico.ser
 
 <template>
   <section class="grafico-conversion-crm" :aria-label="t('crm.reportes.conversionGrafico.titulo')">
-    <GraficoBase tipo="dona" :titulo="t('crm.reportes.conversionGrafico.titulo')" :etiqueta-accesible="t('crm.reportes.conversionGrafico.titulo')" :etiquetas="etiquetas" :series="series" :filas="filas" />
+    <h2>{{ t('crm.reportes.conversionGrafico.titulo') }}</h2>
+    <GraficoBase compacto tipo="dona" :titulo="t('crm.reportes.conversionGrafico.titulo')" :etiqueta-accesible="t('crm.reportes.conversionGrafico.titulo')" :etiquetas="etiquetas" :series="series" :filas="filas" />
   </section>
 </template>
 
 <style scoped>
-.grafico-conversion-crm { min-width: 0; padding: var(--erp-padding-contenedor); border: var(--erp-borde-grosor) solid var(--erp-color-borde); border-radius: var(--erp-radio-tarjeta); background: var(--erp-color-superficie); }
+.grafico-conversion-crm { display: grid; gap: var(--erp-espacio-2); min-width: 0; padding: var(--erp-padding-contenedor); border: var(--erp-borde-grosor) solid var(--erp-color-borde); border-radius: var(--erp-radio-tarjeta); background: var(--erp-color-superficie); }
+.grafico-conversion-crm h2 { margin: 0; font-size: var(--erp-texto-md); }
 </style>

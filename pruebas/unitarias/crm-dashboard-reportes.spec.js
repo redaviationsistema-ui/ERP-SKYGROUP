@@ -43,6 +43,11 @@ describe('contratos del dashboard y reportes CRM', () => {
 
   it('actualiza el resumen de demostración tras confirmar una oportunidad local', async () => {
     const contexto = { empresaId: 'crm-dashboard-aislado-test', sucursalId: 'sucursal-test', usuarioId: 'usuario-test', zonaHoraria: 'America/Mexico_City' }
+    for (const moneda of ['MXN', 'USD']) {
+      await oportunidadesDemostracionAdaptador.crear(contexto, {
+        titulo: `Prueba en ${moneda}`, etapaComercial: 'nueva', estado: 'abierta', importeEstimado: { valor: '5.25', moneda },
+      })
+    }
     const antes = await consultarDatosDashboardDemostracion(contexto)
     const abiertasAntes = antes.indicadores.find(({ identificador }) => identificador === 'oportunidadesAbiertas').valor
     await oportunidadesDemostracionAdaptador.crear(contexto, { titulo: 'Oportunidad de prueba local', etapaComercial: 'nueva', estado: 'abierta', importeEstimado: null })

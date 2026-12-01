@@ -1,8 +1,12 @@
+import { PERMISOS_LLAMADAS_COTIZACION } from './configuraciones/llamadas.configuracion'
+import { PERMISOS_ASIGNACIONES_COTIZACION as permisosAsignacion } from './configuraciones/asignaciones-cotizacion.configuracion'
+import { PERMISOS_COTIZACIONES, requisitosCotizacion } from './configuraciones/cotizaciones-crm.configuracion'
 import { crearRutaModulo } from '@/rutas/crearRutaModulo'
 import { moduloCrm } from './modulo'
 import { SECCIONES_CRM } from './configuraciones/crm.configuracion'
 import { useAlmacenSesion } from '@/almacenes/sesion.almacen'
 import { REPORTES_CRM } from './configuraciones/reportes-crm.configuracion'
+import { PERMISOS_LINEAS_NEGOCIO } from './configuraciones/lineas-negocio.configuracion'
 
 function protegerEscrituraDemostracion() {
   const sesion = useAlmacenSesion()
@@ -14,6 +18,7 @@ function protegerEscrituraDemostracion() {
 }
 
 const componentesVistas = Object.freeze({
+  cotizaciones: () => import('./vistas/cotizaciones/VistaCotizaciones.vue'),
   empresas: () => import('./vistas/empresas/VistaEmpresas.vue'),
   prospectos: () => import('./vistas/VistaProspectos.vue'),
   llamadas: () => import('./vistas/VistaLlamadas.vue'),
@@ -24,7 +29,48 @@ const componentesVistas = Object.freeze({
   tareas: () => import('./vistas/VistaTareas.vue'),
   historial: () => import('./vistas/historial/VistaHistorialComercial.vue'),
   reportes: () => import('./vistas/VistaReportesCrm.vue'),
+  lineasNegocio: () => import('./vistas/lineas-negocio/VistaLineasNegocio.vue'),
+  solicitudesComerciales: () => import('./vistas/solicitudes-comerciales/VistaSolicitudesComerciales.vue'),
+  solicitudesWeb: () => import('./vistas/solicitudes-comerciales/VistaSolicitudesComerciales.vue'),
 })
+
+const requisitoLineaNegocio = (permiso) => Object.freeze({
+  permiso,
+  alcanceEmpresarial: 'empresa',
+  requiereContextoEmpresarial: true,
+})
+
+const rutasCotizaciones = [
+  { path: 'cotizaciones/:id/llamadas', name: 'crm-cotizacion-llamadas', component: () => import('./vistas/cotizaciones/VistaLlamadasCotizacion.vue'), meta: metaCrm('crm.llamadas.cotizacion.relacionadas', 'desarrollo', requisitosCotizacion(PERMISOS_LLAMADAS_COTIZACION.consultar)) },
+  { path: 'cotizaciones/mis-cotizaciones', name: 'crm-cotizaciones-mias', component: () => import('./vistas/cotizaciones/VistaMisCotizaciones.vue'), meta: metaCrm('crm.asignacionesCotizacion.mias', 'desarrollo', requisitosCotizacion(permisosAsignacion.mias)) },
+  { path: 'cotizaciones/asignaciones', name: 'crm-cotizaciones-asignaciones', component: () => import('./vistas/cotizaciones/VistaGestionAsignacionesCotizacion.vue'), meta: metaCrm('crm.asignacionesCotizacion.asignaciones', 'desarrollo', requisitosCotizacion(permisosAsignacion.consultar)) },
+  { path: 'cotizaciones/:id/asignar', name: 'crm-cotizacion-asignar', component: () => import('./vistas/cotizaciones/VistaAsignarCotizacion.vue'), meta: metaCrm('crm.asignacionesCotizacion.asignar', 'desarrollo', requisitosCotizacion(permisosAsignacion.asignar)) },
+  { path: 'cotizaciones/:id/reasignar', name: 'crm-cotizacion-reasignar', component: () => import('./vistas/cotizaciones/VistaReasignarCotizacion.vue'), meta: metaCrm('crm.asignacionesCotizacion.reasignar', 'desarrollo', requisitosCotizacion(permisosAsignacion.reasignar)) },
+  { path: 'cotizaciones/:id/asignaciones', name: 'crm-cotizacion-historial-asignaciones', component: () => import('./vistas/cotizaciones/VistaHistorialAsignacionesCotizacion.vue'), meta: metaCrm('crm.asignacionesCotizacion.historial', 'desarrollo', requisitosCotizacion(permisosAsignacion.historial)) },
+  { path: 'cotizaciones/:id', name: 'crm-cotizacion-detalle', component: () => import('./vistas/cotizaciones/VistaDetalleCotizacion.vue'), meta: metaCrm('crm.cotizaciones.detalle', 'desarrollo', requisitosCotizacion(PERMISOS_COTIZACIONES.consultar)) },
+  { path: 'cotizaciones/:id/partidas', name: 'crm-cotizacion-partidas', component: () => import('./vistas/cotizaciones/VistaPartidasCotizacion.vue'), meta: metaCrm('crm.cotizaciones.partidas', 'desarrollo', requisitosCotizacion(PERMISOS_COTIZACIONES.partidas)) },
+  { path: 'cotizaciones/:id/vincular', name: 'crm-cotizacion-vincular', component: () => import('./vistas/cotizaciones/VistaVincularCotizacion.vue'), meta: metaCrm('crm.cotizaciones.vincular', 'desarrollo', requisitosCotizacion(PERMISOS_COTIZACIONES.vincular)) },
+]
+
+const rutasLineasNegocio = [
+  { path: 'lineas-negocio/nueva', name: 'crm-linea-negocio-crear', component: () => import('./vistas/lineas-negocio/VistaCrearLineaNegocio.vue'), meta: { ...metaCrm('crm.lineasNegocio.crear.titulo', 'desarrollo', requisitoLineaNegocio(PERMISOS_LINEAS_NEGOCIO.crear)) } },
+  { path: 'lineas-negocio/:id/editar', name: 'crm-linea-negocio-editar', component: () => import('./vistas/lineas-negocio/VistaEditarLineaNegocio.vue'), meta: { ...metaCrm('crm.lineasNegocio.editar.titulo', 'desarrollo', requisitoLineaNegocio(PERMISOS_LINEAS_NEGOCIO.editar)) } },
+  { path: 'lineas-negocio/:id', name: 'crm-linea-negocio-detalle', component: () => import('./vistas/lineas-negocio/VistaDetalleLineaNegocio.vue'), meta: { ...metaCrm('crm.lineasNegocio.detalle.titulo', 'desarrollo', requisitoLineaNegocio(PERMISOS_LINEAS_NEGOCIO.consultar)) } },
+]
+
+const permisoConsultaSolicitud = Object.freeze({ permiso: 'crm.solicitudes-comerciales.consultar', alcanceEmpresarial: 'empresa', requiereContextoEmpresarial: true })
+const permisoCrearSolicitud = Object.freeze({ permiso: 'crm.solicitudes-comerciales.crear', alcanceEmpresarial: 'empresa', requiereContextoEmpresarial: true })
+const permisoEditarSolicitud = Object.freeze({ permiso: 'crm.solicitudes-comerciales.editar', alcanceEmpresarial: 'empresa', requiereContextoEmpresarial: true })
+const rutasSolicitudesComerciales = [
+  { path: 'solicitudes-comerciales/nueva', name: 'crm-solicitud-comercial-crear', component: () => import('./vistas/solicitudes-comerciales/VistaCrearSolicitudComercial.vue'), meta: metaCrm('crm.solicitudesComerciales.crear.titulo', 'desarrollo', permisoCrearSolicitud) },
+  { path: 'solicitudes-comerciales/:id/editar', name: 'crm-solicitud-comercial-editar', component: () => import('./vistas/solicitudes-comerciales/VistaEditarSolicitudComercial.vue'), meta: metaCrm('crm.solicitudesComerciales.editar.titulo', 'desarrollo', permisoEditarSolicitud) },
+  { path: 'solicitudes-comerciales/:id', name: 'crm-solicitud-comercial-detalle', component: () => import('./vistas/solicitudes-comerciales/VistaDetalleSolicitudComercial.vue'), meta: metaCrm('crm.solicitudesComerciales.detalle.titulo', 'desarrollo', permisoConsultaSolicitud) },
+]
+const rutaSolicitudesWeb = {
+  path: 'solicitudes-web', name: 'crm-solicitudes-web',
+  component: () => import('./vistas/solicitudes-comerciales/VistaSolicitudesWeb.vue'),
+  meta: metaCrm('crm.solicitudesWeb.titulo', 'desarrollo', permisoConsultaSolicitud),
+}
 
 const componentesReportes = Object.freeze({
   clientes: () => import('./vistas/reportes/VistaReporteClientes.vue'),
@@ -77,13 +123,13 @@ const rutasComerciales = [
   { path: 'contactos/:id', name: 'crm-contacto-detalle', component: () => import('./vistas/contactos/VistaDetalleContacto.vue'), meta: metaCrm('crm.contactos.detalle.titulo', 'desarrollo') },
 ]
 
-function metaCrm(claveTitulo, estadoImplementacion) {
+function metaCrm(claveTitulo, estadoImplementacion, requisitosAutorizacion = moduloCrm.requisitosAutorizacion) {
   return {
     moduloId: moduloCrm.id,
     claveTitulo,
     requiereAutenticacion: true,
     clasificacionAcceso: 'privada',
-    requisitosAutorizacion: moduloCrm.requisitosAutorizacion,
+    requisitosAutorizacion,
     requiereEmpresa: true,
     alcanceEmpresarial: 'empresa',
     estadoImplementacion,
@@ -107,8 +153,12 @@ export const rutaCrm = Object.freeze({
         : seccion.id === 'contactos'
           ? () => import('./vistas/contactos/VistaContactos.vue')
           : componentesVistas[seccion.id],
-      meta: metaCrm(`${seccion.clave}.titulo`, seccion.estadoImplementacion),
+      meta: metaCrm(`${seccion.clave}.titulo`, seccion.estadoImplementacion, seccion.requisitosAutorizacion ?? undefined),
     })),
+    ...rutasCotizaciones,
+    ...rutasLineasNegocio,
+    ...rutasSolicitudesComerciales,
+    rutaSolicitudesWeb,
     ...REPORTES_CRM.map((reporte) => ({
       path: `reportes/${reporte.id}`,
       name: reporte.ruta,

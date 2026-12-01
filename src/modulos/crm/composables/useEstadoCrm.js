@@ -1,7 +1,8 @@
 import { computed } from 'vue'
 import { useSesion } from '@/compartido/composables/useSesion'
 
-export const autorizacionEscrituraDemostracionCrm = Object.freeze({ roles: ['Administrador de demostración'], alcanceEmpresarial: 'empresa' })
+export const autorizacionEscrituraDemostracionCrm = import.meta.env.DEV && !import.meta.env.PROD
+  ? Object.freeze({ roles: ['Administrador de demostración'], alcanceEmpresarial: 'empresa' }) : null
 
 export function useEstadoCrm() {
   const sesion = useSesion()

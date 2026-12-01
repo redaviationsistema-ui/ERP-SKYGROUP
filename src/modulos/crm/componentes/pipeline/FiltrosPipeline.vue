@@ -1,14 +1,16 @@
 <script setup>
+import { configurarFiltroLinea } from '../../configuraciones/clasificacion-comercial.configuracion'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BotonBase from '@/compartido/componentes/botones/BotonBase.vue'
 import FiltrosBase from '@/compartido/componentes/filtros/FiltrosBase.vue'
 
-const propiedades = defineProps({ consulta: { type: Object, required: true }, etapas: { type: Array, default: () => [] }, deshabilitado: Boolean })
+const propiedades = defineProps({ consulta: { type: Object, required: true }, lineas: { type: Array, default: () => [] }, etapas: { type: Array, default: () => [] }, deshabilitado: Boolean })
 const { t } = useI18n({ useScope: 'global' })
 const abierto = ref(false)
 const busqueda = computed(() => propiedades.consulta.busqueda.termino.value)
 const configuraciones = computed(() => ({
+  lineaNegocioId: configurarFiltroLinea(propiedades.lineas),
   empresa: { claveTitulo: 'crm.oportunidades.campos.empresa' },
   cliente: { claveTitulo: 'crm.oportunidades.campos.cliente' },
   prospecto: { claveTitulo: 'crm.oportunidades.campos.prospecto' },

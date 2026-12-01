@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { useCatalogoLineasSolicitud } from '../../composables/useCatalogoLineasSolicitud'
+import { computed, defineAsyncComponent, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import PaginaDetalle from '@/compartido/componentes/crud/PaginaDetalle.vue'
@@ -19,6 +20,7 @@ import ControlPermiso from '@/compartido/componentes/seguridad/ControlPermiso.vu
 import { autorizacionEscrituraDemostracionCrm } from '../../composables/useEstadoCrm'
 import { presentarPresupuesto } from '../../utilidades/presentarPresupuesto'
 
+const CotizacionesRelacionadas = defineAsyncComponent(() => import('../../componentes/CotizacionesRelacionadas.vue'))
 const propiedades = defineProps({ recurso: { type: String, required: true } })
 const ruta = useRoute()
 const router = useRouter()
@@ -28,6 +30,7 @@ const { demostracion } = useEstadoCrm()
 const esCliente = propiedades.recurso === 'clientes'
 const esProspecto = propiedades.recurso === 'prospectos'
 const esOportunidad = propiedades.recurso === 'oportunidades'
+const catalogo = useCatalogoLineasSolicitud({ incluirInactivas: true, habilitado: esProspecto || esOportunidad })
 const singularRecurso = esOportunidad ? 'oportunidad' : propiedades.recurso.slice(0, -1)
 const consulta = esCliente ? useClientes({ modo: 'registro' }) : esProspecto ? useProspectos({ modo: 'registro' }) : esOportunidad ? useOportunidades({ modo: 'registro' }) : useContactos({ modo: 'registro' })
 const configuracion = esCliente ? clientesDetalle : esProspecto ? prospectosDetalle : esOportunidad ? oportunidadesDetalle : contactosDetalle
@@ -65,7 +68,11 @@ onMounted(consultar)
       <BotonBase :etiqueta="t('crm.historial.verHistorialEntidad')" variante="secundario" :deshabilitado="!registroActual?.id" @click="abrirHistorialContextual" />
       <ControlPermiso v-if="demostracion" v-bind="autorizacionEscrituraDemostracionCrm"><template #default><BotonBase :etiqueta="t('crm.tareas.crearDesdeRecurso')" variante="secundario" @click="crearTareaContextual" /></template></ControlPermiso>
     </template>
-    <template v-if="demostracion" #contenido-adicional><p class="aviso-demostracion" role="status">{{ t('crm.empresas.demostracion') }}</p></template>
+    <template #contenido-adicional="{ registro }">
+      <p v-if="demostracion" class="aviso-demostracion" role="status">{{ t('crm.empresas.demostracion') }}</p>
+      <CotizacionesRelacionadas v-if="registro && (esCliente || esProspecto || esOportunidad)"
+        :campo="esCliente ? 'clienteId' : esProspecto ? 'prospectoId' : 'oportunidadId'" :id="registro.id" />
+    </template>
     <template #campo-empresaComercial="{ registro }">
       <RouterLink v-if="idReferencia(registro.empresaComercial)" :to="{ name: 'crm-empresa-detalle', params: { id: idReferencia(registro.empresaComercial) } }">{{ etiquetaReferencia(registro.empresaComercial) }}</RouterLink>
       <span v-else>—</span>
@@ -84,6 +91,11 @@ onMounted(consultar)
     <template #campo-estado="{ registro }">{{ etiquetaReferencia(registro.estado) }}</template>
     <template #campo-ejecutivoAsignado="{ registro }">{{ etiquetaReferencia(registro.ejecutivoAsignado) }}</template>
     <template #campo-fechaProximoSeguimiento="{ registro }">{{ registro.fechaProximoSeguimiento ? formatos.formatearFecha(registro.fechaProximoSeguimiento) : '—' }}</template>
+    <template #campo-lineaNegocioId="{ valor }">{{ catalogo.nombreLinea(valor) ?? t('crm.clasificacion.sinLinea') }}</template>
+    <template #campo-solicitudComercialId="{ valor }">
+      <RouterLink v-if="valor != null" :to="{ name: 'crm-solicitud-comercial-detalle', params: { id: valor } }">{{ valor }}</RouterLink>
+      <span v-else>—</span>
+    </template>
     <template #campo-prospecto="{ registro }"><RouterLink v-if="idReferencia(registro.prospecto)" :to="{ name: 'crm-prospecto-detalle', params: { id: idReferencia(registro.prospecto) } }">{{ etiquetaReferencia(registro.prospecto) }}</RouterLink><span v-else>—</span></template>
     <template #campo-importeEstimado="{ registro }"><span data-testid="importe-oportunidad" :data-valor="registro.importeEstimado?.valor" :data-moneda="registro.importeEstimado?.moneda">{{ presentarPresupuesto(registro.importeEstimado, formatos.idioma.value) }}</span></template>
     <template #campo-probabilidad="{ registro }">{{ presentarProbabilidad(registro.probabilidad) }}</template>

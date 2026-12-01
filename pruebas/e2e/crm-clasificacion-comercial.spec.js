@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test'
+import { abrirCategoriaCrm } from './utilidades/abrirCategoriaCrm'
+
+test('clasifica oportunidades desde un origen explícito, filtra el pipeline y vincula solicitudes sin API empresarial', async ({ page }) => {
+  const api = []
+  const errores = []
+  page.on('request', (solicitud) => { if (new URL(solicitud.url()).pathname.startsWith('/api/')) api.push(solicitud.url()) })
+  page.on('pageerror', (error) => errores.push(error.message))
+
+  await page.goto('/autenticacion/iniciar-sesion')
+  await page.getByTestId('ingresar-demostracion').click()
+  await expect(page).toHaveURL(/\/panel$/)
+
+  const abrirCrm = () => page.getByTestId('navegacion-modulos').getByRole('link', { name: /CRM/ }).click()
+  await abrirCrm()
+  await abrirCategoriaCrm(page, 'Captación')
+  await page.getByRole('link', { name: 'Prospectos', exact: true }).first().click()
+  await expect(page.getByRole('row', { name: /Consulta comercial de demostración/ })).toContainText('Renta de aviones')
+  await expect(page.getByRole('row', { name: /Solicitud inicial de muestra/ })).toContainText('Sin clasificación')
+
+  await abrirCrm()
+  await abrirCategoriaCrm(page, 'Oportunidades')
+  await page.getByRole('link', { name: 'Oportunidades comerciales', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Nueva oportunidad' }).click()
+  await expect(page).toHaveURL(/\/crm\/oportunidades\/nueva$/)
+  await page.getByRole('textbox', { name: 'Título de la oportunidad', exact: true }).fill('Oportunidad clasificada E2E')
+  await page.getByLabel('ID de solicitud comercial de origen').fill('demo-solicitud-comercial-1')
+  await expect(page.getByRole('combobox', { name: 'Línea de negocio' })).not.toContainText('Renta de aviones')
+  await page.getByRole('button', { name: 'Copiar clasificación de la solicitud' }).click()
+  await expect(page.getByRole('combobox', { name: 'Línea de negocio' })).toContainText('Renta de aviones')
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await expect(page).toHaveURL(/\/crm\/oportunidades\/demo-oportunidad-\d+$/)
+  const id = new URL(page.url()).pathname.split('/').at(-1)
+  await expect(page.getByRole('link', { name: 'demo-solicitud-comercial-1', exact: true })).toBeVisible()
+
+  await page.getByRole('link', { name: 'demo-solicitud-comercial-1', exact: true }).click()
+  const guardar = page.getByRole('button', { name: 'Guardar vínculos' })
+  const campo = page.locator('form').filter({ has: guardar }).getByRole('textbox').last()
+  await campo.fill('oportunidad-inexistente')
+  await guardar.click()
+  await expect(page.locator('form').filter({ has: guardar }).getByRole('status')).toContainText(/disponible/i)
+  await campo.fill(id)
+  await guardar.click()
+  await expect(page.getByRole('link', { name: id, exact: true })).toBeVisible()
+
+  await abrirCrm()
+  await abrirCategoriaCrm(page, 'Oportunidades')
+  await page.getByRole('link', { name: 'Pipeline de ventas', exact: true }).first().click()
+  const tarjeta = page.locator(`[data-oportunidad-id="${id}"]`)
+  await expect(tarjeta).toContainText('Renta de aviones')
+  await page.getByRole('button', { name: 'Filtros', exact: true }).click()
+  const filtro = page.getByRole('combobox', { name: 'Línea de negocio' })
+  await filtro.click()
+  await page.getByRole('option', { name: 'Sin clasificación' }).click()
+  await page.getByRole('button', { name: 'Filtrar', exact: true }).click()
+  await expect(tarjeta).toHaveCount(0)
+  await filtro.click()
+  await page.getByRole('option', { name: 'Todas las líneas' }).click()
+  await page.getByRole('button', { name: 'Filtrar', exact: true }).click()
+  await expect(tarjeta).toBeVisible()
+  expect(api).toEqual([])
+  expect(errores).toEqual([])
+})

@@ -1,4 +1,22 @@
 :root {
+  /* Paleta corporativa Sky Group */
+  --erp-corporativo-azul-medianoche: #050d19;
+  --erp-corporativo-azul-marino: #08182c;
+  --erp-corporativo-azul-acero: #102842;
+  --erp-corporativo-azul-claro: #80b5e8;
+  --erp-corporativo-dorado-oscuro: #91682f;
+  --erp-corporativo-dorado: #c9a45c;
+  --erp-corporativo-dorado-claro: #e8c77f;
+  --erp-corporativo-dorado-brillante: #f8e2aa;
+  --erp-corporativo-blanco: #fff;
+  --erp-corporativo-plata: #cbd5e1;
+  --erp-corporativo-azul-tinta: #0a2342;
+  --erp-corporativo-azul-hielo: #eaf0f7;
+  --erp-corporativo-fondo-claro: #edf2f7;
+  --erp-corporativo-superficie-clara: #f8fbff;
+  --erp-corporativo-gris-azulado: #405773;
+  --erp-corporativo-azul-medio: #365b80;
+
   /* Colores empresariales */
   --erp-color-primario: #1e3a5f;
   --erp-color-primario-hover: #172c46;

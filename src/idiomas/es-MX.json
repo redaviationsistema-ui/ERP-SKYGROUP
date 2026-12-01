@@ -4,10 +4,137 @@
     "descripcion": "Sistema de gestión empresarial"
   },
   "crm": {
+    "asignacionesCotizacion": {
+      "responsable": "Ejecutivo responsable",
+      "estado": "Estado de asignación",
+      "vigente": "Vigente",
+      "sinAsignar": "Sin asignar",
+      "reemplazada": "Reemplazada",
+      "asignar": "Asignar ejecutivo",
+      "reasignar": "Reasignar ejecutivo",
+      "historial": "Historial de asignaciones",
+      "mias": "Mis cotizaciones",
+      "asignaciones": "Asignaciones comerciales",
+      "motivo": "Motivo",
+      "anterior": "Responsable anterior",
+      "usuario": "Usuario que asignó",
+      "fecha": "Fecha de asignación",
+      "confirmacion": "Confirmar responsable",
+      "confirmarResponsable": "¿Confirmas la asignación a {nombre}?",
+      "directorioNoDisponible": "No hay ejecutivos disponibles para esta asignación.",
+      "noDisponible": "El servicio de asignaciones de cotizaciones no está disponible.",
+      "conflicto": "La asignación cambió. Revisa el responsable vigente antes de continuar.",
+      "datosInvalidos": "Revisa el ejecutivo, el motivo y el estado de la asignación.",
+      "ejecutivoNoDisponible": "El ejecutivo no está activo o autorizado en esta sucursal.",
+      "sinHistorial": "Esta cotización aún no tiene historial de asignaciones."
+    },
+    "cotizaciones": {
+      "detalle": "Detalle de cotización",
+      "partidas": "Partidas de cotización",
+      "vincular": "Vincular cotización",
+      "guardar": "Guardar vínculos",
+      "buscar": "Buscar por folio o cliente",
+      "buscarConPartidas": "Buscar por folio, cliente o número de parte",
+      "noDisponible": "El servicio de cotizaciones del CRM no está disponible en el contexto actual.",
+      "relacionadas": "Cotizaciones relacionadas",
+      "sinRelacionadas": "No hay cotizaciones vinculadas a este registro.",
+      "cargando": "Cargando cotizaciones…",
+      "sinPartidas": "No hay partidas disponibles para esta cotización.",
+      "monedaNoConfirmada": "Moneda sin confirmar",
+      "valorVacio": "Vacío",
+      "valorNulo": "Nulo",
+      "vinculada": "Vinculada",
+      "disponible": "Sin vincular",
+      "identificadores": "Indica los identificadores CRM de los registros existentes que quieras vincular.",
+      "vinculoExistente": "Ya existe un vínculo para ese tipo de registro.",
+      "campos": {
+        "folio": "Folio",
+        "sistema": "Sistema de origen",
+        "identificador": "ID de origen",
+        "empresaId": "Empresa del contexto",
+        "sucursalId": "Sucursal del contexto",
+        "nombreCliente": "Cliente histórico",
+        "codigoClienteHistorico": "Código histórico de cliente",
+        "clienteHistoricoId": "ID histórico de cliente",
+        "correoCliente": "Correo del cliente",
+        "contactoCliente": "Contacto del cliente",
+        "telefonoCliente": "Teléfono del cliente",
+        "faxCliente": "Fax del cliente",
+        "referenciaCliente": "Referencia del cliente",
+        "exwCliente": "EXW del cliente",
+        "creadaEn": "Fecha de creación",
+        "enviadaEn": "Fecha de envío",
+        "estadoOriginal": "Estado original",
+        "estadoVentaOriginal": "Estado de venta histórico",
+        "descripcionValidacion": "Descripción de validación",
+        "moneda": "Moneda",
+        "empresa": "Empresa",
+        "calle": "Calle",
+        "numero": "Número",
+        "ciudad": "Ciudad",
+        "codigoPostal": "Código postal",
+        "pais": "País",
+        "correo": "Correo comercial",
+        "condiciones": "Condiciones",
+        "validaHasta": "Válida hasta",
+        "vendedorHistorico": "Vendedor histórico",
+        "inventarioId": "ID de inventario",
+        "numeroParte": "Número de parte",
+        "descripcion": "Descripción",
+        "aeronave": "Aeronave",
+        "codigo": "Código",
+        "codigoCondicion": "Código de condición",
+        "unidadMedida": "Unidad de medida",
+        "cantidad": "Cantidad",
+        "entrega": "Entrega",
+        "precioUnitario": "Precio unitario",
+        "valorOriginal": "Valor original",
+        "valorIntercambio": "Valor de intercambio",
+        "valorNucleo": "Valor del núcleo",
+        "tipoCertificado": "Tipo de certificado",
+        "empresaComercialId": "ID de empresa comercial",
+        "clienteId": "ID de cliente CRM",
+        "contactoId": "ID de contacto",
+        "prospectoId": "ID de prospecto",
+        "solicitudComercialId": "ID de solicitud comercial",
+        "oportunidadId": "ID de oportunidad",
+        "lineaNegocioId": "ID de línea de negocio",
+        "vinculos": "Vinculación CRM",
+        "desde": "Desde",
+        "hasta": "Hasta"
+      },
+      "secciones": {
+        "general": "Datos históricos",
+        "facturacion": "Dirección de facturación",
+        "envio": "Dirección de envío",
+        "destinoFinal": "Destino final",
+        "informacionComercial": "Información comercial histórica"
+      }
+    },
+    "clasificacion": {
+      "linea": "Línea de negocio",
+      "solicitud": "ID de solicitud comercial de origen",
+      "todas": "Todas las líneas",
+      "sinLinea": "Sin clasificación",
+      "precargarProspecto": "Copiar clasificación del prospecto",
+      "precargarSolicitud": "Copiar clasificación de la solicitud",
+      "precargaNoDisponible": "El origen no tiene una línea activa disponible en este contexto.",
+      "guardarVinculos": "Guardar vínculos",
+      "vinculosGuardados": "Vínculos actualizados."
+    },
     "titulo": "CRM empresarial",
     "descripcion": "Gestión de relaciones comerciales dentro del contexto empresarial activo.",
     "dashboard": {
-      "titulo": "Resumen comercial",
+      "gruposKpi": {
+        "cartera": "Cartera comercial",
+        "desempeno": "Desempeño comercial",
+        "seguimiento": "Seguimiento operativo",
+        "valorPipeline": "Valor estimado del pipeline"
+      },
+      "origenes": { "referencia": "Referencia" },
+      "etiquetaSinCatalogo": "Etiqueta no disponible",
+      "etiquetaSinCatalogoNumero": "Etiqueta no disponible ({numero})",
+      "titulo": "Dashboard comercial",
       "descripcion": "Indicadores y distribución actual de oportunidades autorizados para el contexto activo.",
       "actualizar": "Actualizar resumen",
       "demostracion": "Datos sintéticos locales de demostración; no representan actividad comercial real.",
@@ -18,25 +145,67 @@
       "distribucionActual": "Oportunidades actuales",
       "sinDistribucion": "No hay una distribución confirmada para mostrar.",
       "distribuciones": {
-        "prospectosOrigen": "Prospectos por origen actual", "oportunidadesCategoria": "Oportunidades por categoría actual",
-        "llamadasEstado": "Llamadas por estado actual", "seguimientosEstado": "Seguimientos por estado actual", "tareasEstado": "Tareas por estado actual"
+        "prospectosOrigen": "Prospectos por origen actual",
+        "oportunidadesCategoria": "Oportunidades por categoría actual",
+        "llamadasEstado": "Llamadas por estado actual",
+        "seguimientosEstado": "Seguimientos por estado actual",
+        "tareasEstado": "Tareas por estado actual"
       },
       "valoresSeparados": "Importes estimados del pipeline separados por moneda",
       "pipelineMoneda": "Pipeline estimado en {moneda}: {valor}",
       "indicadores": {
-        "clientesActivos": { "titulo": "Clientes activos", "descripcion": "Registros de clientes con estado activo." },
-        "prospectosNuevos": { "titulo": "Prospectos", "descripcion": "Prospectos incluidos en el conjunto consultado." },
-        "prospectosCalificados": { "titulo": "Prospectos calificados", "descripcion": "Prospectos con calificación comercial registrada." },
-        "oportunidadesAbiertas": { "titulo": "Oportunidades abiertas", "descripcion": "Oportunidades con estado abierto." },
-        "valorPipeline": { "titulo": "Pipeline estimado", "descripcion": "Importe estimado abierto en una sola moneda; no equivale a ventas ni ingresos." },
-        "oportunidadesGanadas": { "titulo": "Oportunidades ganadas", "descripcion": "Oportunidades confirmadas con estado ganado." },
-        "oportunidadesPerdidas": { "titulo": "Oportunidades perdidas", "descripcion": "Oportunidades confirmadas con estado perdido." },
-        "tasaConversion": { "titulo": "Conversión de oportunidades cerradas", "descripcion": "Ganadas entre oportunidades cerradas (ganadas o perdidas), dentro del conjunto consultado." },
-        "llamadasCompletadas": { "titulo": "Llamadas completadas", "descripcion": "Llamadas con estado completado." },
-        "seguimientosPendientes": { "titulo": "Seguimientos pendientes", "descripcion": "Seguimientos pendientes o programados." },
-        "seguimientosVencidos": { "titulo": "Seguimientos vencidos", "descripcion": "Seguimientos pendientes cuya fecha programada ya pasó." },
-        "tareasPendientes": { "titulo": "Tareas pendientes", "descripcion": "Tareas pendientes o en proceso." },
-        "tareasVencidas": { "titulo": "Tareas vencidas", "descripcion": "Tareas pendientes cuya fecha de vencimiento ya pasó." }
+        "clientesActivos": {
+          "titulo": "Clientes activos",
+          "descripcion": "Registros de clientes con estado activo."
+        },
+        "prospectosNuevos": {
+          "titulo": "Prospectos",
+          "descripcion": "Prospectos incluidos en el conjunto consultado."
+        },
+        "prospectosCalificados": {
+          "titulo": "Prospectos calificados",
+          "descripcion": "Prospectos con calificación comercial registrada."
+        },
+        "oportunidadesAbiertas": {
+          "titulo": "Oportunidades abiertas",
+          "descripcion": "Oportunidades con estado abierto."
+        },
+        "valorPipeline": {
+          "titulo": "Pipeline estimado",
+          "descripcion": "Importe estimado abierto en una sola moneda; no equivale a ventas ni ingresos."
+        },
+        "oportunidadesGanadas": {
+          "titulo": "Oportunidades ganadas",
+          "descripcion": "Oportunidades confirmadas con estado ganado."
+        },
+        "oportunidadesPerdidas": {
+          "titulo": "Oportunidades perdidas",
+          "descripcion": "Oportunidades confirmadas con estado perdido."
+        },
+        "tasaConversion": {
+          "titulo": "Conversión de oportunidades cerradas",
+          "descripcion": "Ganadas entre oportunidades cerradas (ganadas o perdidas), dentro del conjunto consultado."
+        },
+        "llamadasCompletadas": {
+          "titulo": "Llamadas completadas",
+          "descripcion": "Llamadas con estado completado."
+        },
+        "seguimientosPendientes": {
+          "titulo": "Seguimientos pendientes",
+          "descripcion": "Seguimientos pendientes o programados."
+        },
+        "seguimientosVencidos": {
+          "titulo": "Seguimientos vencidos",
+          "descripcion": "Seguimientos pendientes cuya fecha programada ya pasó."
+        },
+        "tareasPendientes": {
+          "titulo": "Tareas pendientes",
+          "descripcion": "Tareas pendientes o en proceso."
+        },
+        "tareasVencidas": {
+          "titulo": "Tareas vencidas",
+          "descripcion": "Tareas pendientes cuya fecha de vencimiento ya pasó."
+        }
       }
     },
     "reportes": {
@@ -50,7 +219,12 @@
       "error": "No fue posible consultar el reporte.",
       "totalConfirmado": "Registros confirmados: {total}",
       "conversionDefinicion": "Cerradas ganadas: {ganadas} de {cerradas}.",
-      "conversionGrafico": { "titulo": "Resultados de oportunidades cerradas", "ganadas": "Ganadas", "perdidas": "Perdidas", "serie": "Oportunidades" },
+      "conversionGrafico": {
+        "titulo": "Resultados de oportunidades cerradas",
+        "ganadas": "Ganadas",
+        "perdidas": "Perdidas",
+        "serie": "Oportunidades"
+      },
       "sinDenominador": "Sin denominador compatible",
       "pipelineMoneda": "Pipeline abierto estimado ({moneda}): {valor}",
       "sinRegistros": "No hay registros para los filtros aplicados.",
@@ -59,25 +233,73 @@
       "anterior": "Anterior",
       "siguiente": "Siguiente",
       "filtros": {
-        "fechaInicial": "Fecha inicial", "fechaFinal": "Fecha final", "estado": "Estado (código)",
-        "etapa": "Etapa (código)", "categoria": "Categoría (código)", "origen": "Origen (código)",
-        "responsable": "Responsable (ID)", "responsableNoDisponible": "El catálogo productivo de responsables aún no está disponible.", "moneda": "Moneda (ISO 4217)"
+        "fechaInicial": "Fecha inicial",
+        "fechaFinal": "Fecha final",
+        "estado": "Estado (código)",
+        "etapa": "Etapa (código)",
+        "categoria": "Categoría (código)",
+        "origen": "Origen (código)",
+        "responsable": "Responsable (ID)",
+        "responsableNoDisponible": "El catálogo productivo de responsables aún no está disponible.",
+        "moneda": "Moneda (ISO 4217)"
       },
       "columnas": {
-        "razonSocial": "Razón social", "nombre": "Nombre", "titulo": "Oportunidad", "asunto": "Asunto", "estado": "Estado",
-        "etapaComercial": "Etapa comercial", "categoriaComercial": "Categoría", "origenComercial": "Origen", "calificacionComercial": "Calificación",
-        "resultado": "Resultado", "fechaHoraProgramada": "Fecha programada", "prioridad": "Prioridad", "venceEn": "Vence", "responsableAsignado": "Responsable", "importeEstimado": "Importe estimado",
-        "prospectosAsignados": "Prospectos asignados", "oportunidadesGestionadas": "Oportunidades gestionadas", "oportunidadesGanadas": "Oportunidades ganadas", "llamadasCompletadas": "Llamadas completadas", "seguimientosRealizados": "Seguimientos realizados", "tareasAsignadas": "Tareas asignadas", "tareasCompletadas": "Tareas completadas"
+        "razonSocial": "Razón social",
+        "nombre": "Nombre",
+        "titulo": "Oportunidad",
+        "asunto": "Asunto",
+        "estado": "Estado",
+        "etapaComercial": "Etapa comercial",
+        "categoriaComercial": "Categoría",
+        "origenComercial": "Origen",
+        "calificacionComercial": "Calificación",
+        "resultado": "Resultado",
+        "fechaHoraProgramada": "Fecha programada",
+        "prioridad": "Prioridad",
+        "venceEn": "Vence",
+        "responsableAsignado": "Responsable",
+        "importeEstimado": "Importe estimado",
+        "prospectosAsignados": "Prospectos asignados",
+        "oportunidadesGestionadas": "Oportunidades gestionadas",
+        "oportunidadesGanadas": "Oportunidades ganadas",
+        "llamadasCompletadas": "Llamadas completadas",
+        "seguimientosRealizados": "Seguimientos realizados",
+        "tareasAsignadas": "Tareas asignadas",
+        "tareasCompletadas": "Tareas completadas"
       },
       "tipos": {
-        "clientes": { "titulo": "Clientes", "descripcion": "Clientes registrados en el contexto empresarial autorizado." },
-        "prospectos": { "titulo": "Prospectos", "descripcion": "Prospectos y su clasificación comercial registrada." },
-        "oportunidades": { "titulo": "Oportunidades", "descripcion": "Estado, etapa y pipeline estimado por moneda." },
-        "conversion": { "titulo": "Conversión", "descripcion": "Conversión de oportunidades ganadas frente a oportunidades cerradas." },
-        "llamadas": { "titulo": "Llamadas", "descripcion": "Llamadas registradas y sus resultados." },
-        "seguimientos": { "titulo": "Seguimientos", "descripcion": "Seguimientos y fechas programadas." },
-        "tareas": { "titulo": "Tareas", "descripcion": "Tareas, prioridades y vencimientos." },
-        "ejecutivos": { "titulo": "Rendimiento por ejecutivo", "descripcion": "Tareas atribuibles a un responsable explícitamente autorizado." }
+        "clientes": {
+          "titulo": "Clientes",
+          "descripcion": "Clientes registrados en el contexto empresarial autorizado."
+        },
+        "prospectos": {
+          "titulo": "Prospectos",
+          "descripcion": "Prospectos y su clasificación comercial registrada."
+        },
+        "oportunidades": {
+          "titulo": "Oportunidades",
+          "descripcion": "Estado, etapa y pipeline estimado por moneda."
+        },
+        "conversion": {
+          "titulo": "Conversión",
+          "descripcion": "Conversión de oportunidades ganadas frente a oportunidades cerradas."
+        },
+        "llamadas": {
+          "titulo": "Llamadas",
+          "descripcion": "Llamadas registradas y sus resultados."
+        },
+        "seguimientos": {
+          "titulo": "Seguimientos",
+          "descripcion": "Seguimientos y fechas programadas."
+        },
+        "tareas": {
+          "titulo": "Tareas",
+          "descripcion": "Tareas, prioridades y vencimientos."
+        },
+        "ejecutivos": {
+          "titulo": "Rendimiento por ejecutivo",
+          "descripcion": "Tareas atribuibles a un responsable explícitamente autorizado."
+        }
       }
     },
     "navegacion": "Secciones del CRM",
@@ -95,12 +317,18 @@
       "relacionNoDisponible": "La relación seleccionada no está disponible en el contexto empresarial activo."
     },
     "grupos": {
+      "captacion": "Captación",
+      "cotizaciones": "Cotizaciones",
       "gestionComercial": "Gestión comercial",
       "oportunidades": "Oportunidades",
       "actividades": "Actividades",
       "analisis": "Análisis"
     },
     "secciones": {
+      "cotizaciones": {
+        "titulo": "Cotizaciones vinculadas",
+        "descripcion": "Cotizaciones vinculadas al CRM"
+      },
       "empresas": {
         "titulo": "Empresas",
         "descripcion": "Administración de relaciones con empresas y cuentas comerciales."
@@ -148,6 +376,18 @@
       "reportes": {
         "titulo": "Reportes CRM",
         "descripcion": "Análisis e informes del proceso comercial."
+      },
+      "lineasNegocio": {
+        "titulo": "Líneas de negocio",
+        "descripcion": "Catálogo empresarial configurable de productos y servicios comerciales."
+      },
+      "solicitudesComerciales": {
+        "titulo": "Solicitudes comerciales",
+        "descripcion": "Recepción y seguimiento de solicitudes de productos y servicios comerciales."
+      },
+      "solicitudesWeb": {
+        "titulo": "Solicitudes web",
+        "descripcion": "Solicitudes comerciales recibidas a través del canal web."
       }
     },
     "empresas": {
@@ -398,6 +638,14 @@
       }
     },
     "llamadas": {
+      "cotizacion": {
+        "relacionadas": "Llamadas relacionadas",
+        "consultar": "Consultar llamadas",
+        "programar": "Programar llamada",
+        "volver": "Volver a llamadas de la cotización",
+        "buscar": "Buscar por asunto, teléfono o folio de cotización",
+        "fechaRequerida": "Indica la fecha y hora programadas para la llamada."
+      },
       "buscar": "Buscar llamadas por asunto o teléfono",
       "sinRegistros": "No hay llamadas registradas.",
       "noDisponible": "El servicio de llamadas todavía no está disponible en este entorno.",
@@ -422,6 +670,12 @@
         "gestion": "Gestión de la llamada"
       },
       "campos": {
+        "cotizacion": "Folio de cotización",
+        "ejecutivo": "Ejecutivo responsable",
+        "sistemaCotizacion": "Sistema de origen",
+        "lineaNegocio": "Línea de negocio",
+        "autorRegistro": "Registrada por",
+        "ejecutorLlamada": "Llamada realizada por",
         "id": "Identificador",
         "asunto": "Asunto",
         "direccion": "Dirección",
@@ -841,12 +1095,179 @@
       "resultados": "Eventos visibles {desde}–{hasta} de {total}",
       "anterior": "Página anterior",
       "siguiente": "Página siguiente",
-      "campos": { "tipo": "Tipo de evento", "recurso": "Recurso comercial", "responsable": "Responsable", "responsableId": "Responsable autorizado", "entidadTipo": "Tipo de entidad relacionada", "entidadId": "Identificador de entidad", "desde": "Desde", "hasta": "Hasta", "fecha": "Fecha y hora", "registro": "Registro relacionado", "descripcion": "Descripción", "estadoAnterior": "Estado anterior", "estadoPosterior": "Estado posterior", "resultado": "Resultado" },
-      "detalle": { "titulo": "Detalle del evento comercial" },
-      "entidad": { "titulo": "Historial de entidad comercial", "referenciaInvalida": "El tipo o identificador de entidad no es válido." },
-      "tipos": { "registroCreado": "Registro creado", "registroActualizado": "Registro actualizado", "etapaCambiada": "Cambio de etapa", "llamadaIniciada": "Llamada iniciada", "llamadaFinalizada": "Llamada finalizada", "seguimientoCompletado": "Seguimiento completado", "seguimientoReprogramado": "Seguimiento reprogramado", "actividadRegistrada": "Actividad registrada", "tareaAsignada": "Tarea asignada", "tareaReasignada": "Tarea reasignada", "tareaFinalizada": "Tarea finalizada", "tareaActualizada": "Tarea actualizada" }
+      "campos": {
+        "tipo": "Tipo de evento",
+        "recurso": "Recurso comercial",
+        "responsable": "Responsable",
+        "responsableId": "Responsable autorizado",
+        "entidadTipo": "Tipo de entidad relacionada",
+        "entidadId": "Identificador de entidad",
+        "desde": "Desde",
+        "hasta": "Hasta",
+        "fecha": "Fecha y hora",
+        "registro": "Registro relacionado",
+        "descripcion": "Descripción",
+        "estadoAnterior": "Estado anterior",
+        "estadoPosterior": "Estado posterior",
+        "resultado": "Resultado"
+      },
+      "detalle": {
+        "titulo": "Detalle del evento comercial"
+      },
+      "entidad": {
+        "titulo": "Historial de entidad comercial",
+        "referenciaInvalida": "El tipo o identificador de entidad no es válido."
+      },
+      "tipos": {
+        "registroCreado": "Registro creado",
+        "registroActualizado": "Registro actualizado",
+        "etapaCambiada": "Cambio de etapa",
+        "llamadaIniciada": "Llamada iniciada",
+        "llamadaFinalizada": "Llamada finalizada",
+        "seguimientoCompletado": "Seguimiento completado",
+        "seguimientoReprogramado": "Seguimiento reprogramado",
+        "actividadRegistrada": "Actividad registrada",
+        "tareaAsignada": "Tarea asignada",
+        "tareaReasignada": "Tarea reasignada",
+        "tareaFinalizada": "Tarea finalizada",
+        "tareaActualizada": "Tarea actualizada"
+      }
     },
-    "recursos": { "empresas": "Empresas", "clientes": "Clientes", "contactos": "Contactos", "prospectos": "Prospectos", "oportunidades": "Oportunidades", "llamadas": "Llamadas", "seguimientos": "Seguimientos", "actividades": "Actividades", "tareas": "Tareas" }
+    "recursos": {
+      "empresas": "Empresas",
+      "clientes": "Clientes",
+      "contactos": "Contactos",
+      "prospectos": "Prospectos",
+      "oportunidades": "Oportunidades",
+      "llamadas": "Llamadas",
+      "seguimientos": "Seguimientos",
+      "actividades": "Actividades",
+      "tareas": "Tareas"
+    },
+    "lineasNegocio": {
+      "titulo": "Líneas de negocio",
+      "descripcion": "Consulta y administra el catálogo disponible para el contexto empresarial activo.",
+      "buscar": "Buscar por código, nombre o grupo",
+      "sinRegistros": "No hay líneas de negocio que coincidan con la consulta.",
+      "noDisponible": "El catálogo no está disponible hasta que se configure el servicio empresarial autorizado.",
+      "errorConsulta": "No fue posible consultar las líneas de negocio.",
+      "errorDesactivar": "No fue posible desactivar la línea de negocio.",
+      "estadoActivo": "Activa",
+      "estadoInactivo": "Inactiva",
+      "campos": {
+        "id": "Identificador",
+        "empresa": "Empresa",
+        "codigo": "Código",
+        "nombre": "Nombre",
+        "descripcion": "Descripción",
+        "grupo": "Grupo",
+        "orden": "Orden",
+        "activo": "Estado",
+        "creadoEn": "Fecha de creación",
+        "actualizadoEn": "Fecha de actualización"
+      },
+      "formulario": {
+        "general": "Información general",
+        "contexto": "Contexto empresarial"
+      },
+      "crear": {
+        "titulo": "Crear línea de negocio",
+        "accion": "Nueva línea de negocio"
+      },
+      "editar": {
+        "titulo": "Editar línea de negocio",
+        "accion": "Editar"
+      },
+      "detalle": {
+        "titulo": "Detalle de línea de negocio",
+        "accion": "Consultar"
+      },
+      "desactivar": {
+        "accion": "Desactivar",
+        "confirmacionTitulo": "Desactivar línea de negocio",
+        "confirmacionDescripcion": "La línea dejará de estar disponible para nuevas operaciones. Las referencias históricas se conservarán."
+      }
+    },
+    "solicitudesComerciales": {
+      "titulo": "Solicitudes comerciales",
+      "descripcion": "Consulta, clasifica y atiende solicitudes dentro del contexto empresarial activo.",
+      "buscar": "Buscar por folio, asunto o interesado",
+      "sinRegistros": "No hay solicitudes que coincidan con la consulta.",
+      "noDisponible": "El servicio autorizado de solicitudes comerciales aún no está configurado.",
+      "errorConsulta": "No fue posible consultar las solicitudes comerciales.",
+      "campos": {
+        "folio": "Folio",
+        "empresaId": "Empresa",
+        "referenciaExterna": "Referencia externa",
+        "asunto": "Asunto",
+        "descripcion": "Descripción",
+        "lineaNegocio": "Línea de negocio",
+        "canal": "Canal",
+        "fuenteOrigen": "Fuente de origen",
+        "fechaRecepcion": "Fecha de recepción",
+        "interesado": "Interesado",
+        "nombreInteresado": "Nombre del interesado",
+        "empresaInteresado": "Empresa del interesado",
+        "correo": "Correo electrónico",
+        "telefono": "Teléfono",
+        "estadoAtencion": "Estado de atención",
+        "prioridad": "Prioridad",
+        "clienteId": "ID de cliente relacionado",
+        "prospectoId": "ID de prospecto relacionado",
+        "oportunidadId": "ID de oportunidad relacionada",
+        "ejecutivo": "Ejecutivo",
+        "observaciones": "Observaciones",
+        "creadoEn": "Fecha de creación",
+        "actualizadoEn": "Fecha de actualización",
+        "datosOriginales": "Datos originales",
+        "datosEspecializados": "Datos especializados"
+      },
+      "formulario": {
+        "solicitud": "Solicitud",
+        "interesado": "Datos del interesado",
+        "atencion": "Atención comercial",
+        "relaciones": "Relaciones y observaciones",
+        "contexto": "Contexto de la solicitud"
+      },
+      "crear": {
+        "titulo": "Registrar solicitud comercial",
+        "accion": "Nueva solicitud"
+      },
+      "editar": {
+        "titulo": "Editar solicitud comercial",
+        "accion": "Editar"
+      },
+      "detalle": {
+        "titulo": "Detalle de solicitud comercial",
+        "accion": "Consultar"
+      },
+      "opciones": {
+        "canal": {
+          "web": "Web",
+          "whatsapp": "WhatsApp",
+          "correo": "Correo electrónico",
+          "llamada": "Llamada",
+          "capturaAdministrativa": "Captura administrativa"
+        },
+        "estado": {
+          "recibida": "Recibida",
+          "enRevision": "En revisión",
+          "atendida": "Atendida",
+          "descartada": "Descartada"
+        },
+        "prioridad": {
+          "baja": "Baja",
+          "normal": "Normal",
+          "alta": "Alta",
+          "urgente": "Urgente"
+        }
+      },
+      "datosEstructurados": "Datos estructurados de la solicitud"
+    },
+    "solicitudesWeb": {
+      "titulo": "Solicitudes web",
+      "descripcion": "Solicitudes comerciales recibidas mediante el canal web."
+    }
   },
   "panel": {
     "descripcion": "Resumen del contexto empresarial activo.",
@@ -1239,6 +1660,24 @@
     "ingles": "Inglés"
   },
   "autenticacion": {
+    "erp": "ERP",
+    "empresa": "Sky Group Aviation",
+    "presentacion": "Sistema de gestión empresarial",
+    "tituloPresentacion": "Gestión empresarial en",
+    "tituloDestacado": "un solo lugar",
+    "descripcionPresentacion": "Centraliza la operación, información y control de tu organización con un ERP diseñado para la industria de la aviación.",
+    "titulosBeneficios": {
+      "beneficioModular": "Módulos organizados",
+      "beneficioContexto": "Gestión empresarial",
+      "beneficioPreferencias": "Experiencia personalizada"
+    },
+    "modulosEmpresariales": "Módulos empresariales",
+    "gestionComercial": "Gestión comercial",
+    "descripcionesBeneficios": {
+      "beneficioModular": "Accede a las herramientas correspondientes a tu área de trabajo.",
+      "beneficioContexto": "Consulta y administra la información de tu organización según tus permisos.",
+      "beneficioPreferencias": "Configura el idioma y la apariencia del sistema."
+    },
     "marca": "ERP Empresarial",
     "iniciarSesion": "Iniciar sesión",
     "errorTitulo": "No fue posible acceder",

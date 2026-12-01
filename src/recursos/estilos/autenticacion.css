@@ -1,0 +1,96 @@
+.layout-autenticacion--acceso {
+  --acceso-marino: var(--erp-corporativo-azul-medianoche);
+  --acceso-azul: var(--erp-corporativo-azul-marino);
+  --acceso-acero: var(--erp-corporativo-azul-acero);
+  --acceso-azul-claro: var(--erp-corporativo-azul-claro);
+  --acceso-dorado-sombra: var(--erp-corporativo-dorado-oscuro);
+  --acceso-dorado: var(--erp-corporativo-dorado);
+  --acceso-dorado-claro: var(--erp-corporativo-dorado-claro);
+  --acceso-dorado-brillante: var(--erp-corporativo-dorado-brillante);
+  --acceso-blanco: var(--erp-corporativo-blanco);
+  --acceso-plata: var(--erp-corporativo-plata);
+  --acceso-boton-texto: var(--erp-corporativo-azul-tinta);
+  --acceso-boton-hover: var(--erp-corporativo-azul-hielo);
+  --acceso-fondo: var(--erp-corporativo-fondo-claro);
+  --acceso-superficie: var(--erp-corporativo-superficie-clara);
+  --acceso-texto: var(--acceso-azul);
+  --acceso-secundario: var(--erp-corporativo-gris-azulado);
+  --acceso-acento: var(--erp-corporativo-azul-medio);
+  --acceso-borde: var(--acceso-dorado-sombra);
+  --acceso-foco: var(--acceso-dorado-sombra);
+  --acceso-cristal: color-mix(in srgb, var(--acceso-superficie) 86%, transparent);
+  --acceso-sombra: color-mix(in srgb, var(--acceso-marino) 21%, transparent);
+  --acceso-metal: linear-gradient(128deg, var(--acceso-dorado-sombra), var(--acceso-dorado-claro) 24%, var(--acceso-dorado-sombra) 48%, var(--acceso-dorado) 73%, var(--acceso-dorado-claro));
+  --acceso-margen: clamp(1rem, 4.2vw, 5rem);
+  --acceso-radio-panel: 1.75rem;
+  --acceso-radio-item: 1rem;
+  --acceso-radio-boton: .75rem;
+  --acceso-blur: 18px;
+  --acceso-transicion: 220ms ease;
+
+  isolation: isolate;
+  position: relative;
+  color: var(--acceso-texto);
+  background: var(--acceso-fondo);
+}
+
+.tema-oscuro .layout-autenticacion--acceso {
+  --acceso-fondo: var(--acceso-marino);
+  --acceso-superficie: var(--acceso-acero);
+  --acceso-texto: var(--acceso-blanco);
+  --acceso-secundario: var(--acceso-plata);
+  --acceso-acento: var(--acceso-azul-claro);
+  --acceso-borde: var(--acceso-dorado);
+  --acceso-foco: var(--acceso-dorado-brillante);
+  --acceso-cristal: color-mix(in srgb, var(--acceso-superficie) 68%, transparent);
+  --acceso-sombra: color-mix(in srgb, var(--acceso-marino) 54%, transparent);
+}
+
+.acceso-contorno {
+  position: relative;
+  border: 1px solid var(--acceso-borde);
+  background-color: var(--acceso-cristal);
+  transition: background-color var(--acceso-transicion), border-color var(--acceso-transicion);
+}
+
+@supports (mask-composite: exclude) {
+  .acceso-contorno { border-color: transparent; }
+  .acceso-contorno::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--acceso-metal);
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+.acceso-panel-cristal {
+  border-radius: var(--acceso-radio-panel);
+  box-shadow: 0 16px 45px var(--acceso-sombra);
+  backdrop-filter: blur(var(--acceso-blur));
+}
+
+.acceso-icono-llave {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(2.65rem, 4vw, 3.35rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--acceso-azul-claro) 44%, transparent);
+  border-radius: var(--acceso-radio-boton);
+  background: linear-gradient(145deg, var(--acceso-acero), var(--acceso-azul));
+  color: var(--acceso-azul-claro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-autenticacion--acceso *,
+  .layout-autenticacion--acceso *::before,
+  .layout-autenticacion--acceso *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

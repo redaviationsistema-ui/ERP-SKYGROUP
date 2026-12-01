@@ -5,7 +5,8 @@ import { useAlmacenSesion } from '@/almacenes/sesion.almacen'
 import { EmpresaActualizacionSchema, EmpresaCreacionSchema } from '../contratos/empresas.contratos'
 
 const servicioApi = crearServicioCrm(RECURSOS_CRM.empresas)
-const permisoDemo = Object.freeze({ roles: ['Administrador de demostración'], alcanceEmpresarial: 'empresa' })
+const permisoDemo = import.meta.env.DEV && !import.meta.env.PROD
+  ? Object.freeze({ roles: ['Administrador de demostración'], alcanceEmpresarial: 'empresa' }) : null
 const cargarAdaptadorDemo = import.meta.env.DEV && !import.meta.env.PROD
   && import.meta.env.VITE_MODO_DEMOSTRACION === 'true'
   ? () => import('@/desarrollo/crm/empresas.adaptador') : null

@@ -55,6 +55,7 @@ onBeforeUnmount(() => { if (temporizador !== null) clearInterval(temporizador) }
       <BotonBase v-if="registro.operacionIncierta.value" :etiqueta="t('crm.llamadas.reconciliar')" variante="secundario" @click="registro.reconciliar()" />
     </template>
     <template #contenido-adicional><p v-if="registro.puedeEscribir.value" class="aviso-demostracion" role="status">{{ t('crm.empresas.demostracion') }}</p><p v-if="error" role="alert">{{ t(error) }}</p><p v-if="llamada && llamada.estado !== 'enCurso'" role="status">{{ t('crm.llamadas.registroNoActivo') }}</p></template>
+    <template #campo-responsableComercial="{ registro: actual }">{{ actual.ejecutivoHistorico?.nombre ?? actual.responsableComercial?.nombre ?? actual.responsableComercial ?? '—' }}</template>
     <template #campo-direccion="{ registro: llamadaActual }">{{ t(`crm.llamadas.direcciones.${llamadaActual.direccion}`) }}</template>
     <template #campo-estado="{ registro: llamadaActual }">{{ t(`crm.llamadas.estados.${llamadaActual.estado}`) }}</template>
     <template #campo-resultado="{ registro: llamadaActual }">{{ llamadaActual.resultado ? t(`crm.llamadas.resultados.${llamadaActual.resultado}`) : '—' }}</template>

@@ -8,6 +8,8 @@ import { rutasModulos } from '@/rutas/modulos'
 import { crearI18nPrueba } from '../utilidades/crearI18nPrueba'
 import { crearRouterPrueba } from '../utilidades/crearRouterPrueba'
 import { montarComponente } from '../utilidades/montarComponente'
+import { crearPiniaPrueba } from '../utilidades/crearPiniaPrueba'
+import { useAlmacenSesion } from '@/almacenes/sesion.almacen'
 
 const vista = { template: '<div />' }
 
@@ -16,8 +18,14 @@ async function montarNavegacion(ubicacion) {
   rutas.find(({ name }) => name === 'ventas').children = [{ path: 'detalle', name: 'detalle-ventas', component: vista }]
   rutas.push({ path: '/ventas-adicionales', component: vista })
   const enrutador = await crearRouterPrueba({ rutas, ubicacion })
+  const pinia = crearPiniaPrueba()
+  useAlmacenSesion(pinia).$patch({
+    usuario: { id: 'usuario-menu-prueba', permisos: ['crm.consultar'], roles: [] },
+    sesion: { autenticada: true, contextoEmpresarial: { empresaId: 'empresa-menu-prueba', sucursalId: 'sucursal-menu-prueba' } },
+    estado: 'autenticada',
+  })
   const internacionalizacion = crearI18nPrueba()
-  const montaje = await montarComponente(NavegacionModulos, { enrutador, internacionalizacion, attachTo: document.body })
+  const montaje = await montarComponente(NavegacionModulos, { pinia, enrutador, internacionalizacion, attachTo: document.body })
   return { ...montaje, enrutador, internacionalizacion }
 }
 

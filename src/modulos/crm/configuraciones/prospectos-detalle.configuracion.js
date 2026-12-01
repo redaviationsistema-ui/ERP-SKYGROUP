@@ -14,5 +14,9 @@ export const prospectosDetalle = Object.freeze({
     { id: 'presupuesto', claveTitulo: 'crm.prospectos.formulario.presupuesto', orden: 30 },
     { id: 'gestion', claveTitulo: 'crm.prospectos.formulario.gestion', orden: 40 },
   ]),
-  campos: Object.freeze(campos.map(([id, campo, seccion]) => ({ id, campo, claveEtiqueta: `crm.prospectos.campos.${campo}`, seccion }))),
+  campos: Object.freeze([
+    { id: 'lineaNegocioId', campo: 'lineaNegocioId', claveEtiqueta: 'crm.clasificacion.linea', seccion: 'interes' },
+    { id: 'solicitudComercialId', campo: 'solicitudComercialId', claveEtiqueta: 'crm.clasificacion.solicitud', seccion: 'interes' },
+    ...campos.map(([id, campo, seccion]) => ({ id, campo, claveEtiqueta: `crm.prospectos.campos.${campo}`, seccion })),
+  ]),
 })

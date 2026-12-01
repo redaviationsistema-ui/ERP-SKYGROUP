@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { presentarPresupuesto } from '../../utilidades/presentarPresupuesto'
 
 const propiedades = defineProps({
+  linea: { type: String, default: null },
   oportunidad: { type: Object, required: true },
   etapa: { type: Object, required: true },
   etapasPermitidas: { type: Array, default: () => [] },
@@ -27,6 +28,7 @@ function cambiar(evento) {
       <RouterLink :to="{ name: 'crm-oportunidad-detalle', params: { id: oportunidad.id } }">{{ oportunidad.titulo }}</RouterLink>
     </div>
     <dl class="tarjeta-oportunidad__datos">
+      <dt>{{ t('crm.clasificacion.linea') }}</dt><dd>{{ linea ?? t('crm.clasificacion.sinLinea') }}</dd>
       <template v-if="oportunidad.empresa"><dt>{{ t('crm.oportunidades.campos.empresa') }}</dt><dd>{{ referencia(oportunidad.empresa) }}</dd></template>
       <template v-if="oportunidad.cliente"><dt>{{ t('crm.oportunidades.campos.cliente') }}</dt><dd>{{ referencia(oportunidad.cliente) }}</dd></template>
       <template v-if="oportunidad.prospecto"><dt>{{ t('crm.oportunidades.campos.prospecto') }}</dt><dd>{{ referencia(oportunidad.prospecto) }}</dd></template>

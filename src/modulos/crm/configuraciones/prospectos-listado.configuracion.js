@@ -1,5 +1,6 @@
 export const prospectosListado = Object.freeze({
   columnas: Object.freeze([
+    { identificador: 'lineaNegocio', campo: 'lineaNegocioId', claveTitulo: 'crm.clasificacion.linea' },
     { identificador: 'id', campo: 'id', claveTitulo: 'crm.prospectos.campos.id', ordenable: true },
     { identificador: 'nombre', campo: 'nombre', claveTitulo: 'crm.prospectos.campos.nombre', ordenable: true },
     { identificador: 'empresa', campo: 'empresaComercial.nombre', claveTitulo: 'crm.prospectos.campos.empresa' },

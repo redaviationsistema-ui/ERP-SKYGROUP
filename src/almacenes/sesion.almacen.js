@@ -1,3 +1,4 @@
+import { modoDemostracionDisponible } from '@/aplicacion/configuracion/demostracion'
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import {
@@ -229,12 +230,9 @@ export const useAlmacenSesion = defineStore('sesion', () => {
   }
 
   function iniciarSesionDemostracion() {
-    const habilitadoEnCompilacion = import.meta.env.DEV === true
-      && import.meta.env.PROD === false
-      && import.meta.env.MODE === 'development'
-      && import.meta.env.VITE_MODO_DEMOSTRACION === 'true'
-    if (!habilitadoEnCompilacion || operacionActiva) return Promise.resolve(false)
-    return iniciarOperacion('autenticar', 'autenticando', async ({ signal }) => {
+    if (import.meta.env.DEV && !import.meta.env.PROD) {
+      if (!modoDemostracionDisponible || operacionActiva) return Promise.resolve(false)
+      return iniciarOperacion('autenticar', 'autenticando', async ({ signal }) => {
       limpiarIdentidad()
       try {
         const { crearServicioDemostracion } = await import('@/desarrollo/demostracion.servicio')
@@ -280,10 +278,12 @@ export const useAlmacenSesion = defineStore('sesion', () => {
         inicializado.value = true
         return false
       }
-    }, () => {
-      limpiarIdentidad()
-      limpiarModoDemostracion()
-    })
+      }, () => {
+        limpiarIdentidad()
+        limpiarModoDemostracion()
+      })
+    }
+    return Promise.resolve(false)
   }
 
   function cerrarSesion() {
@@ -429,12 +429,7 @@ export const useAlmacenSesion = defineStore('sesion', () => {
     verificarSesion,
     inicializarSesion: verificarSesion,
     iniciarSesion,
-    ...(import.meta.env.DEV === true
-      && import.meta.env.PROD === false
-      && import.meta.env.MODE === 'development'
-      && import.meta.env.VITE_MODO_DEMOSTRACION === 'true'
-      ? { iniciarSesionDemostracion }
-      : {}),
+    ...(modoDemostracionDisponible ? { iniciarSesionDemostracion } : {}),
     cerrarSesion,
     consultarUsuario,
     solicitarRecuperacionContrasena,

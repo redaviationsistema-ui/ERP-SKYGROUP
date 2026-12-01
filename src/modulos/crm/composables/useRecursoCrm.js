@@ -13,6 +13,8 @@ import {
   servicioSeguimientos,
   servicioActividades,
   servicioTareas,
+  servicioLineasNegocio,
+  servicioSolicitudesComerciales,
 } from '../servicios'
 
 const servicios = Object.freeze({
@@ -25,6 +27,8 @@ const servicios = Object.freeze({
   seguimientos: servicioSeguimientos,
   actividades: servicioActividades,
   tareas: servicioTareas,
+  lineasNegocio: servicioLineasNegocio,
+  solicitudesComerciales: servicioSolicitudesComerciales,
 })
 
 const MODOS_RECURSO = Object.freeze(['consulta', 'registro', 'formulario', 'recurso'])

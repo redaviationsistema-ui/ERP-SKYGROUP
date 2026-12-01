@@ -2,7 +2,8 @@ import { computed } from 'vue'
 import { useSesion } from '@/compartido/composables/useSesion'
 import { servicioEmpresas } from '../../servicios'
 
-export const autorizacionEscrituraDemostracion = Object.freeze({ roles: ['Administrador de demostración'], alcanceEmpresarial: 'empresa' })
+export const autorizacionEscrituraDemostracion = import.meta.env.DEV && !import.meta.env.PROD
+  ? Object.freeze({ roles: ['Administrador de demostración'], alcanceEmpresarial: 'empresa' }) : null
 export function useEstadoEmpresas() {
   const sesion = useSesion()
   const demostracion = computed(() => import.meta.env.DEV && !import.meta.env.PROD

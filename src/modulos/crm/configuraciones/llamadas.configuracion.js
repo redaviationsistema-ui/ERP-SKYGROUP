@@ -32,3 +32,14 @@ export const filtrosLlamadas = Object.freeze([
 export function transicionLlamadaPermitida(operacion, estado) {
   return transicionesLlamadaDemostracion.find((transicion) => transicion.operacion === operacion && transicion.origen === estado) ?? null
 }
+
+export const PERMISOS_LLAMADAS_COTIZACION = Object.freeze({
+  consultar: 'crm.cotizaciones.llamadas.consultar',
+  consultarTodas: 'crm.cotizaciones.llamadas.consultar-todas',
+  vincular: 'crm.cotizaciones.llamadas.vincular',
+})
+
+export const filtrosLlamadasCotizacion = Object.freeze([
+  { identificador: 'cotizacion', campo: 'cotizacion.folio', tipo: 'texto', operador: 'igual' },
+  { identificador: 'ejecutivo', campo: 'ejecutivoHistorico', tipo: 'seleccion', operador: 'igual' },
+])

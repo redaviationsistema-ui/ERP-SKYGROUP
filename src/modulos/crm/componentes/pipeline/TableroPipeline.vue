@@ -81,7 +81,7 @@ function reconciliar() { void pipeline.cargar({ reconciliar: true }) }
     <p v-if="!pipeline.disponible.value" class="tablero-pipeline__aviso" role="status">{{ t('crm.pipeline.noDisponible') }}</p>
     <p v-else-if="pipeline.errorCatalogo.value" class="tablero-pipeline__aviso" role="alert">{{ t('crm.pipeline.catalogoNoDisponible') }}</p>
     <template v-else-if="pipeline.catalogoDisponible.value">
-      <FiltrosPipeline :consulta="pipeline.consulta" :etapas="pipeline.etapas.value" :deshabilitado="pipeline.consulta.coleccion.cargando.value" />
+      <FiltrosPipeline :consulta="pipeline.consulta" :etapas="pipeline.etapas.value" :lineas="pipeline.catalogoLineas.lineas.value" :deshabilitado="pipeline.consulta.coleccion.cargando.value" />
       <p v-if="pipeline.parcial.value" class="tablero-pipeline__parcial" role="status">{{ t('crm.pipeline.resultadosParciales', { visibles: pipeline.registros.value.length, total: pipeline.totalRegistros.value }) }}</p>
       <p v-else-if="pipeline.totalRegistros.value !== undefined" class="tablero-pipeline__parcial" role="status">{{ t('crm.pipeline.totalConfirmado', { total: pipeline.totalRegistros.value }) }}</p>
       <p v-if="pipeline.consulta.coleccion.error.value" class="tablero-pipeline__aviso" role="alert">{{ t('crm.pipeline.errorConsulta') }}</p>
@@ -93,7 +93,7 @@ function reconciliar() { void pipeline.cargar({ reconciliar: true }) }
       <p v-if="errorArrastre" class="tablero-pipeline__nota">{{ t('crm.pipeline.arrastreNoDisponible') }}</p>
       <p v-else-if="pipeline.puedeEscribir.value" class="tablero-pipeline__nota">{{ t('crm.pipeline.alternativaAccesible') }}</p>
       <div ref="contenedor" class="tablero-pipeline__columnas" :aria-label="t('crm.pipeline.titulo')">
-        <ColumnaPipeline v-for="columna in pipeline.columnas.value" :key="columna.id" :etapa="columna" :cargando="pipeline.consulta.coleccion.cargando.value" :error="pipeline.consulta.coleccion.error.value" :sin-registros-globales="pipeline.totalRegistros.value === 0" :parcial="pipeline.parcial.value" :idioma="formatos.idioma.value" :puede-cambiar="pipeline.puedeEscribir.value" :operaciones-en-curso="pipeline.operacionesEnCurso.value" :operaciones-inciertas="pipeline.operacionesInciertas.value" :transiciones-desde="pipeline.transicionesDesde" @cambiar-etapa="cambiarEtapa" />
+        <ColumnaPipeline v-for="columna in pipeline.columnas.value" :key="columna.id" :etapa="columna" :nombre-linea="pipeline.catalogoLineas.nombreLinea" :cargando="pipeline.consulta.coleccion.cargando.value" :error="pipeline.consulta.coleccion.error.value" :sin-registros-globales="pipeline.totalRegistros.value === 0" :parcial="pipeline.parcial.value" :idioma="formatos.idioma.value" :puede-cambiar="pipeline.puedeEscribir.value" :operaciones-en-curso="pipeline.operacionesEnCurso.value" :operaciones-inciertas="pipeline.operacionesInciertas.value" :transiciones-desde="pipeline.transicionesDesde" @cambiar-etapa="cambiarEtapa" />
       </div>
       <PaginacionBase :modelo="pipeline.consulta.paginacion" :deshabilitado="pipeline.consulta.coleccion.cargando.value" @cambiar="cambiarPagina" />
     </template>

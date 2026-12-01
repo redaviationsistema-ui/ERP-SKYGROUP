@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { autorizarEnSesionActual } from '@/compartido/composables/useAutorizacion'
+import { useCatalogoLineasSolicitud } from './useCatalogoLineasSolicitud'
 import { useOportunidades } from './useOportunidades'
 import { useEstadoCrm, autorizacionEscrituraDemostracionCrm } from './useEstadoCrm'
 import { filtrosPipeline, validarCatalogoEtapas, validarTransicionesPipeline } from '../configuraciones/pipeline.configuracion'
@@ -11,9 +12,10 @@ const cargarAdaptadorDemo = import.meta.env.DEV && !import.meta.env.PROD
 
 export function usePipeline() {
   const { sesion, demostracion } = useEstadoCrm()
+  const catalogoLineas = useCatalogoLineasSolicitud({ incluirInactivas: true })
   const consulta = useOportunidades({
     filtros: filtrosPipeline,
-    camposPermitidos: ['titulo', 'empresa', 'cliente', 'prospecto', 'categoriaComercial', 'estado', 'etapaComercial', 'importeEstimado.moneda', 'ejecutivoResponsable', 'fechaEstimadaCierre'],
+    camposPermitidos: ['lineaNegocioId', 'titulo', 'empresa', 'cliente', 'prospecto', 'categoriaComercial', 'estado', 'etapaComercial', 'importeEstimado.moneda', 'ejecutivoResponsable', 'fechaEstimadaCierre'],
     busqueda: { debounce: true, intervalo: 300 },
     porPagina: 25,
     tamanosPermitidos: [25],
@@ -38,14 +40,13 @@ export function usePipeline() {
   })))
   let epochContexto = 0
   let montado = true
-  const retirarObservadorContexto = watch(() => sesion.contextoEmpresarial.value?.empresaId, (actual, anterior) => {
-    if (actual === anterior) return
+  const retirarObservadorContexto = watch([() => sesion.contextoEmpresarial.value?.empresaId, () => sesion.contextoEmpresarial.value?.sucursalId], ([empresaId]) => {
     epochContexto += 1
     operacionesEnCurso.value = new Map()
     operacionesInciertas.value = new Set()
     resultadoMutacion.value = null
     consulta.restablecerConsulta()
-    if (actual && montado) void cargar()
+    if (empresaId && montado) void cargar()
   })
 
   function idReferencia(valor) { return valor && typeof valor === 'object' ? valor.id : valor }
@@ -103,14 +104,15 @@ export function usePipeline() {
     }
     const token = Symbol(identificador)
     const versionContexto = epochContexto
-    const contexto = sesion.contextoEmpresarial.value?.empresaId
+    const contexto = sesion.contextoEmpresarial.value
+    const contextoOperacion = { ...contexto, usuarioId: sesion.usuarioActual.value?.id }
     operacionesEnCurso.value = new Map(operacionesEnCurso.value).set(identificador, token)
     resultadoMutacion.value = { tipo: 'procesando', id: identificador }
     try {
       if (!cargarAdaptadorDemo) throw Object.assign(new Error('No hay operación productiva para cambiar la etapa.'), { api: { tipo: 'disponibilidad', estado: 503 } })
       const adaptador = await cargarAdaptadorDemo()
-      const respuesta = await adaptador.oportunidadesDemostracionAdaptador.cambiarEtapa(contexto, identificador, etapaOrigen, etapaDestino)
-      if (versionContexto !== epochContexto || String(sesion.contextoEmpresarial.value?.empresaId) !== String(contexto)) return false
+      const respuesta = await adaptador.oportunidadesDemostracionAdaptador.cambiarEtapa(contextoOperacion, identificador, etapaOrigen, etapaDestino)
+      if (versionContexto !== epochContexto || sesion.contextoEmpresarial.value !== contexto) return false
       if (!respuesta?.confirmado || !respuesta?.datos) throw Object.assign(new Error('El servicio no confirmó el cambio de etapa.'), { api: { tipo: 'incierto' } })
       resultadoMutacion.value = { tipo: 'confirmada', id: identificador }
       await cargar()
@@ -147,7 +149,7 @@ export function usePipeline() {
   })
 
   return {
-    consulta, etapas, columnas, registros, totalRegistros, parcial, disponible, demostracion,
+    consulta, catalogoLineas, etapas, columnas, registros, totalRegistros, parcial, disponible, demostracion,
     puedeEscribir, catalogoDisponible, errorCatalogo, cargandoCatalogo, resultadoMutacion,
     operacionesEnCurso, operacionesInciertas, transicionesDesde, cargar, cargarCatalogo, cambiarEtapa,
   }

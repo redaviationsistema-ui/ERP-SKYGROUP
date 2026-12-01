@@ -13,12 +13,12 @@ const periodo = { fechaInicial: '2026-01-01', fechaFinal: '2026-01-31', zonaHora
 const indicador = (opciones = {}) => ({ identificador: 'indicador-ventas', valor: '12345678901234567890.1200', tipo: 'monetario', moneda: 'MXN', periodo, disponibilidad: 'disponible', ...opciones })
 let alcancePrueba
 
-function crearPanel(servicio) {
+function crearPanel(servicio, { permisos = [] } = {}) {
   const pinia = crearPiniaPrueba()
   setActivePinia(pinia)
   const sesion = useAlmacenSesion(pinia)
   sesion.$patch({
-    usuario: { id: 'usuario-indicadores', permisos: [], roles: [] },
+    usuario: { id: 'usuario-indicadores', permisos, roles: [] },
     sesion: { autenticada: true, contextoEmpresarial: { empresaId: 'empresa-indicadores', sucursalId: 'sucursal-indicadores', moneda: 'MXN' } },
     estado: 'autenticada',
   })
@@ -103,12 +103,14 @@ describe('contratos y servicio de indicadores del panel', () => {
   it('consulta una sola respuesta para el contexto confirmado y expone los datos reactivos', async () => {
     const respuesta = { indicadores: [indicador()], metadatos: { empresaId: 'empresa-indicadores', sucursalId: 'sucursal-indicadores' } }
     const consultarResumenPanel = vi.fn().mockResolvedValue(respuesta)
-    const { panel } = crearPanel({ consultarResumenPanel })
+    const { panel } = crearPanel({ consultarResumenPanel }, { permisos: ['crm.consultar'] })
     await panel.consultar(periodo)
     expect(consultarResumenPanel).toHaveBeenCalledTimes(1)
     expect(consultarResumenPanel.mock.calls[0][0].identificadores).toHaveLength(6)
     expect(consultarResumenPanel.mock.calls[0][0].graficoIds).toHaveLength(3)
-    expect(consultarResumenPanel.mock.calls[0][0].resumenesSolicitados).toHaveLength(8)
+    expect(consultarResumenPanel.mock.calls[0][0].resumenesSolicitados).toEqual([
+      'crm', 'ventas', 'inventario', 'compras', 'finanzas', 'facturacion', 'recursos-humanos', 'proyectos',
+    ])
     expect(panel.obtenerIndicador('indicador-ventas').valor).toBe('12345678901234567890.1200')
     expect(panel.contextoConsultado.value).toEqual({ empresaId: 'empresa-indicadores', sucursalId: 'sucursal-indicadores' })
   })

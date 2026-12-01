@@ -7,10 +7,13 @@ import {
   EstadoComercialSchema,
   FechaCalendarioCrmSchema,
   ImporteMonetarioCrmSchema,
+  IdentificadorCrmSchema,
   ReferenciaEntidadCrmSchema,
 } from './crm.contratos'
 
 const camposProspecto = z.strictObject({
+  lineaNegocioId: IdentificadorCrmSchema.nullable().optional(),
+  solicitudComercialId: IdentificadorCrmSchema.nullable().optional(),
   nombre: z.string().trim().min(1),
   empresa: z.string().trim().min(1).nullable().optional(),
   empresaComercial: ReferenciaEntidadCrmSchema.nullable().optional(),
@@ -34,7 +37,7 @@ export const ProspectoLecturaSchema = crearContratoLectura(camposProspecto)
 /** Normaliza los controles opcionales sin convertir importes ausentes en cero. */
 export function normalizarFormularioProspecto(valores) {
   const datos = structuredClone(valores)
-  for (const campo of ['empresaComercial', 'origenComercial', 'categoriaInteres', 'productoServicioSolicitado', 'calificacionComercial', 'estado', 'ejecutivoAsignado', 'fechaProximoSeguimiento', 'observaciones']) {
+  for (const campo of ['lineaNegocioId', 'solicitudComercialId', 'empresaComercial', 'origenComercial', 'categoriaInteres', 'productoServicioSolicitado', 'calificacionComercial', 'estado', 'ejecutivoAsignado', 'fechaProximoSeguimiento', 'observaciones']) {
     if (datos[campo] === '') datos[campo] = null
   }
   const contacto = datos.datosContacto

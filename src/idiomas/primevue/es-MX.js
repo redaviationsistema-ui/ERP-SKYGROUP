@@ -102,7 +102,6 @@ export const localePrimeVueEspanol = Object.freeze({
     collapseRow: 'Fila contraída',
     showFilterMenu: 'Mostrar menú de filtros',
     hideFilterMenu: 'Ocultar menú de filtros',
-    filter: 'Filtrar',
     filterOperator: 'Operador de filtro',
     filterConstraint: 'Condición de filtro',
     editRow: 'Editar fila',

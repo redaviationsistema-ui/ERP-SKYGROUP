@@ -10,7 +10,12 @@ afterEach(() => establecerTransporteDemostracion(false))
 
 describe('aislamiento del modo demostración', () => {
   it('requiere simultáneamente desarrollo, modo development y bandera explícita', () => {
-    expect(evaluarModoDemostracion({ DEV: true, PROD: false, MODE: 'development', VITE_MODO_DEMOSTRACION: 'true' })).toBe(true)
+    const entornoDemo = { DEV: true, PROD: false, MODE: 'development', VITE_MODO_DEMOSTRACION: 'true' }
+    expect(evaluarModoDemostracion(entornoDemo, 'localhost')).toBe(true)
+    expect(evaluarModoDemostracion(entornoDemo, '127.0.0.1')).toBe(true)
+    expect(evaluarModoDemostracion(entornoDemo, '::1')).toBe(true)
+    expect(evaluarModoDemostracion(entornoDemo, 'erp.example.com')).toBe(false)
+    expect(evaluarModoDemostracion(entornoDemo, '192.168.1.20')).toBe(false)
     expect(evaluarModoDemostracion({ DEV: false, PROD: true, MODE: 'production', VITE_MODO_DEMOSTRACION: 'true' })).toBe(false)
     expect(evaluarModoDemostracion({ DEV: true, PROD: false, MODE: 'test', VITE_MODO_DEMOSTRACION: 'true' })).toBe(false)
     expect(evaluarModoDemostracion({ DEV: true, PROD: false, MODE: 'development', VITE_MODO_DEMOSTRACION: 'false' })).toBe(false)

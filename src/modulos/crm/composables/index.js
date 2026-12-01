@@ -1,4 +1,6 @@
 export { useRecursoCrm } from './useRecursoCrm'
+export { useLineasNegocio } from './useLineasNegocio'
+export { useSolicitudesComerciales } from './useSolicitudesComerciales'
 export { useEmpresas } from './useEmpresas'
 export { useClientes } from './useClientes'
 export { useContactos } from './useContactos'

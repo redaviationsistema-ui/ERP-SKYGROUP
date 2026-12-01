@@ -88,7 +88,7 @@ test('los accesos, el historial del navegador y los módulos recientes mantienen
 test('abre directamente las 16 rutas registradas y conserva sus títulos', async ({ page }) => {
   await page.goto('/')
   const enlacesMenu = page.getByTestId('navegacion-modulos').getByRole('link')
-  await expect(enlacesMenu).toHaveCount(15)
+  await expect(enlacesMenu).toHaveCount(14)
   const modulos = await enlacesMenu.evaluateAll((enlaces) =>
     enlaces.map((enlace) => ({
       ruta: enlace.getAttribute('href'),

@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import TarjetaOportunidad from './TarjetaOportunidad.vue'
 
 defineProps({
+  nombreLinea: { type: Function, default: (id) => id },
   etapa: { type: Object, required: true }, cargando: Boolean, error: { type: Object, default: null },
   sinRegistrosGlobales: Boolean, parcial: Boolean, idioma: { type: String, default: 'es-MX' },
   puedeCambiar: Boolean, operacionesEnCurso: { type: Object, default: () => new Map() },
@@ -24,7 +25,7 @@ const { t } = useI18n({ useScope: 'global' })
     <p v-else-if="sinRegistrosGlobales" class="columna-pipeline__mensaje">{{ t('crm.pipeline.etapaVacia') }}</p>
     <p v-else-if="etapa.registros.length === 0" class="columna-pipeline__mensaje">{{ t(parcial ? 'crm.pipeline.sinRegistrosVisibles' : 'crm.pipeline.etapaVacia') }}</p>
     <div class="columna-pipeline__tarjetas" :data-pipeline-etapa="etapa.id" :aria-label="t('crm.pipeline.tarjetasDeEtapa', { etapa: t(etapa.claveNombre) })">
-      <TarjetaOportunidad v-for="oportunidad in etapa.registros" :key="oportunidad.id" :data-id="oportunidad.id" :oportunidad="oportunidad" :etapa="etapa" :idioma="idioma" :puede-cambiar="puedeCambiar" :procesando="operacionesEnCurso.has(String(oportunidad.id))" :incierta="operacionesInciertas.has(String(oportunidad.id))" :etapas-permitidas="transicionesDesde(etapa.id)" @cambiar-etapa="(...argumentos) => emitir('cambiarEtapa', ...argumentos)" />
+      <TarjetaOportunidad v-for="oportunidad in etapa.registros" :key="oportunidad.id" :data-id="oportunidad.id" :oportunidad="oportunidad" :linea="nombreLinea(oportunidad.lineaNegocioId)" :etapa="etapa" :idioma="idioma" :puede-cambiar="puedeCambiar" :procesando="operacionesEnCurso.has(String(oportunidad.id))" :incierta="operacionesInciertas.has(String(oportunidad.id))" :etapas-permitidas="transicionesDesde(etapa.id)" @cambiar-etapa="(...argumentos) => emitir('cambiarEtapa', ...argumentos)" />
     </div>
   </section>
 </template>

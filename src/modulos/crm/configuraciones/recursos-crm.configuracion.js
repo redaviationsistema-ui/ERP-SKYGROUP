@@ -33,6 +33,14 @@ import { LlamadaActualizacionParcialSchema, LlamadaActualizacionSchema, LlamadaC
 import { SeguimientoActualizacionParcialSchema, SeguimientoActualizacionSchema, SeguimientoCreacionSchema, SeguimientoLecturaSchema } from '../contratos/seguimientos.contratos'
 import { ActividadActualizacionParcialSchema, ActividadActualizacionSchema, ActividadCreacionSchema, ActividadLecturaSchema } from '../contratos/actividades.contratos'
 import { TareaActualizacionParcialSchema, TareaActualizacionSchema, TareaCreacionSchema, TareaLecturaSchema } from '../contratos/tareas.contratos'
+import {
+  LineaNegocioActualizacionParcialSchema,
+  LineaNegocioActualizacionSchema,
+  LineaNegocioCreacionSchema,
+  LineaNegocioLecturaSchema,
+} from '../contratos/lineas-negocio.contratos'
+import { RECURSO_LINEAS_NEGOCIO } from './lineas-negocio.configuracion'
+import { RECURSO_SOLICITUDES_COMERCIALES } from './solicitudes-comerciales.configuracion'
 
 const operacionesConsulta = Object.freeze(['listar', 'consultar'])
 const respuestas = Object.freeze({ listar: 'automatica', consultar: 'automatica', crear: 'automatica', actualizar: 'automatica', actualizarParcial: 'automatica', eliminar: 'automatica' })
@@ -89,4 +97,6 @@ export const RECURSOS_CRM = Object.freeze({
     registro: TareaLecturaSchema, crear: TareaCreacionSchema,
     actualizar: TareaActualizacionSchema, actualizarParcial: TareaActualizacionParcialSchema,
   }),
+  lineasNegocio: RECURSO_LINEAS_NEGOCIO,
+  solicitudesComerciales: RECURSO_SOLICITUDES_COMERCIALES,
 })
